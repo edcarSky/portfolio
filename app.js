@@ -222,7 +222,7 @@
  document.querySelectorAll("[data-copy-message]").forEach(link=>link.addEventListener("click",async()=>{if(await copyStarterMessage())link.title="Message copied. Paste it into the chat if it does not appear automatically.";}));
  const aiToggle=$("#aiDemoToggle"),aiPanel=$("#aiDemoPanel"),shareToggle=$("#sharePortfolioToggle"),sharePanel=$("#sharePortfolioPanel");
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
- let aiChatHistory=[];
+ let aiChatHistory=[],aiChatSending=false;
  const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
  const openAiChat=()=>{
   if(!aiPanel)return;
@@ -266,15 +266,16 @@
  aiChatInput?.addEventListener("keydown",event=>{
   if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
    event.preventDefault();
-   if(!aiChatSend?.disabled)aiChatForm?.requestSubmit();
+   if(!aiChatSending&&aiChatInput?.value.trim())aiChatForm?.requestSubmit();
   }
  });
  aiChatForm?.addEventListener("submit",async event=>{
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
-  if(!message||!client||!aiChatSend)return;
+  if(!message||aiChatSending||!client||!aiChatSend)return;
   if(!aiAvailabilityChecked||!aiConfigured){await checkAiAvailability(true);if(!aiConfigured)return;}
-  addAiChatMessage("user",message);aiChatInput.value="";aiChatSend.disabled=true;
+  aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
+  addAiChatMessage("user",message);aiChatInput.value="";
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
   try{
    const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:aiChatHistory}});
@@ -289,7 +290,7 @@
    const friendly=detail.includes("GEMINI_API_KEY")||detail.includes("Gemini is not connected")?"AI service setup is incomplete. The owner needs to add the Gemini API key to Supabase Edge Function Secrets.":detail.includes("429")||detail.toLowerCase().includes("quota")?"Gemini Free Tier limit reached. Please try again later. No paid service will be used.":"The AI service did not respond. Please try again later.";
    addAiChatMessage("bot",friendly);
    if(aiChatStatus)aiChatStatus.textContent="Request not completed.";
-  }finally{aiChatSend.disabled=false;aiChatInput?.focus();}
+  }finally{aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!aiConfigured;aiChatInput?.focus();}
  });
  shareToggle?.addEventListener("click",async()=>{
    if(aiPanel)aiPanel.hidden=true;
