@@ -238,7 +238,7 @@
  let aiAvailabilityChecked=false,aiConfigured=false,aiHealthCheck=null;
  const checkAiAvailability=async(force=false)=>{
   if(aiHealthCheck&&!force)return aiHealthCheck;
-  aiChatSend.disabled=true;
+  aiChatSend.disabled=!client;
   if(aiChatStatus)aiChatStatus.textContent="Checking secure Gemini connection...";
   aiHealthCheck=(async()=>{
    try{
@@ -252,13 +252,13 @@
      aiChatSend.disabled=false;
      if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide · Respectful language only.";
     }else{
-     aiChatSend.disabled=true;
-     if(aiChatStatus)aiChatStatus.textContent="The AI assistant is temporarily unavailable. Please try again shortly or use one of the contact icons for a direct reply.";
+     aiChatSend.disabled=!client;
+     if(aiChatStatus)aiChatStatus.textContent=" ";
     }
    }catch(error){
     aiAvailabilityChecked=false;aiConfigured=false;
-    aiChatSend.disabled=true;
-    if(aiChatStatus)aiChatStatus.textContent="The AI assistant is temporarily unavailable. Please try again shortly or use one of the contact icons for a direct reply.";
+    aiChatSend.disabled=!client;
+    if(aiChatStatus)aiChatStatus.textContent=" ";
    }finally{aiHealthCheck=null;}
   })();
   return aiHealthCheck;
@@ -278,10 +278,10 @@
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!client||!aiChatSend)return;
-  aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
+  aiChatSending=true;aiChatSend.disabled=!client;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
   addAiChatMessage("user",message);aiChatInput.value="";
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
-  if(!aiAvailabilityChecked||!aiConfigured){await checkAiAvailability(true);if(!aiConfigured){addAiChatMessage("bot","The AI service is not ready yet. Please try again later.");return;}}
+  
   try{
    const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:aiChatHistory}});
    if(error)throw error;
@@ -292,10 +292,10 @@
    if(aiChatStatus)aiChatStatus.textContent="Connected · "+(data.model||"Gemini")+". Public portfolio guide.";
   }catch(error){
    const detail=String(error?.message||"");
-   const friendly=detail.includes("GEMINI_API_KEY")||detail.includes("Gemini is not connected")?"AI service setup is incomplete. The owner needs to add the Gemini API key to Supabase Edge Function Secrets.":detail.includes("429")||detail.toLowerCase().includes("quota")?"Gemini Free Tier limit reached. Please try again later. No paid service will be used.":"The AI service did not respond. Please try again later.";
+   const friendly=detail.includes("429")||detail.toLowerCase().includes("quota")?"Gemini is busy. Please try again in a moment.":"I couldn't complete that response. Please try again.";
    addAiChatMessage("bot",friendly);
-   if(aiChatStatus)aiChatStatus.textContent="Request not completed.";
-  }finally{aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!aiConfigured;aiChatInput?.focus();}
+   if(aiChatStatus)aiChatStatus.textContent=" ";
+  }finally{aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client;aiChatInput?.focus();}
  });
  shareToggle?.addEventListener("click",async()=>{
    if(aiPanel)aiPanel.hidden=true;
