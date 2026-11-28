@@ -250,7 +250,7 @@
     aiAvailabilityChecked=true;
     if(aiConfigured){
      aiChatSend.disabled=false;
-     if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio information only.";
+     if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide · Respectful language only.";
     }else{
      aiChatSend.disabled=true;
      if(aiChatStatus)aiChatStatus.textContent="Gemini API key is not configured in Supabase. The assistant is connected to its server but is not ready to answer yet.";
@@ -277,7 +277,7 @@
    const answer=String(data?.answer||"I did not receive a response. Please try again.");
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
-   if(aiChatStatus)aiChatStatus.textContent="Connected · "+(data.model||"Gemini")+". Public information only.";
+   if(aiChatStatus)aiChatStatus.textContent="Connected · "+(data.model||"Gemini")+". Public portfolio guide.";
   }catch(error){
    const detail=String(error?.message||"");
    const friendly=detail.includes("GEMINI_API_KEY")||detail.includes("Gemini is not connected")?"AI service setup is incomplete. The owner needs to add the Gemini API key to Supabase Edge Function Secrets.":detail.includes("429")||detail.toLowerCase().includes("quota")?"Gemini Free Tier limit reached. Please try again later. No paid service will be used.":"The AI service did not respond. Please try again later.";
