@@ -25,13 +25,18 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: { ...corsHeaders, "Access-Control-Allow-Origin": origin || ALLOWED_ORIGIN } });
   if (req.method === "GET") {
     const key = Deno.env.get("GEMINI_API_KEY");
-    if (!key) return json({ ok: true, configured: false, model: MODEL, assistant: "visitor" });
+    if (!key) return json({ ok: true, configured: false, reason: "missing_secret", model: MODEL, assistant: "visitor" });
     try {
       const check = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}?key=${encodeURIComponent(key)}`);
-      if (!check.ok) return json({ ok: true, configured: false, model: MODEL, assistant: "visitor", providerStatus: check.status });
-      return json({ ok: true, configured: true, model: MODEL, assistant: "visitor" });
+      if (!check.ok) {
+        const reason = check.status === 401 || check.status === 403 ? "key_rejected" :
+          check.status === 404 ? "model_unavailable" :
+          check.status === 429 ? "quota" : "provider_unavailable";
+        return json({ ok: true, configured: false, reason, providerStatus: check.status, model: MODEL, assistant: "visitor" });
+      }
+      return json({ ok: true, configured: true, modelCheck: true, model: MODEL, assistant: "visitor" });
     } catch {
-      return json({ ok: true, configured: false, model: MODEL, assistant: "visitor" });
+      return json({ ok: true, configured: false, reason: "provider_unavailable", model: MODEL, assistant: "visitor" });
     }
   }
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
