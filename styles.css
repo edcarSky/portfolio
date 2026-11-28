@@ -1560,3 +1560,38 @@ body.document-access-open{overflow:hidden}
 .ai-chat-direct-icons a:hover,.ai-chat-direct-icons a:focus-visible{background:#f2c0ca;transform:translateY(-1px);outline:2px solid #a94358;outline-offset:2px}
 .ai-chat-direct-icons .brand-icon{display:block;width:16px;height:16px}
 @media(max-width:620px){.ai-chat-direct{padding:7px 10px}.ai-chat-direct-icons{gap:7px}}
+
+
+/* 29 Nov 2026: refined edcarSky AI chat, logo-first identity, contrast and send feedback. */
+.ai-chat-panel{width:min(410px,calc(100vw - 82px));border:1px solid #B9C9D7!important;border-radius:20px!important;background:#F7FAFC!important;color:#172B3A!important;box-shadow:0 24px 70px rgba(5,18,31,.34)!important;}
+.ai-chat-head{min-height:76px;padding:14px 16px!important;background:linear-gradient(125deg,#142B3E 0%,#244A62 58%,#34435B 100%)!important;color:#FFFFFF!important;border-bottom:1px solid rgba(255,255,255,.16)}
+.ai-chat-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.ai-chat-logo{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:50%;background:#FFFFFF;padding:3px;border:2px solid #D98D9D;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ai-chat-brand-copy{min-width:0}
+.ai-chat-head strong{font:800 14px/1.25 Manrope,sans-serif!important;letter-spacing:-.015em;color:#FFFFFF!important}
+.ai-chat-head small{font:600 10px/1.4 "DM Sans",sans-serif!important;color:#E6EEF4!important;opacity:1!important;margin-top:5px!important}
+.ai-chat-head button{width:32px!important;height:32px!important;flex:0 0 32px;border:1px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.12)!important;color:#FFFFFF!important}
+.ai-chat-direct{padding:9px 14px!important;background:#E7EEF3!important;border-bottom:1px solid #C8D5DE!important}
+.ai-chat-direct>span{color:#263F51!important;font-size:10px!important;font-weight:800!important}
+.ai-chat-direct-icons a{width:30px!important;height:30px!important;border:1px solid #B7C6D1!important;background:#FFFFFF!important}
+.ai-chat-direct-icons a:focus-visible{outline:2px solid #8B344B!important;outline-offset:2px}
+.ai-chat-messages{height:320px;gap:11px!important;padding:16px!important;background:#F1F5F8!important;overscroll-behavior:contain}
+.ai-chat-bubble{max-width:88%;padding:11px 13px!important;border-radius:14px!important;font:13px/1.6 "DM Sans",sans-serif!important;box-shadow:0 2px 8px rgba(28,49,66,.055)}
+.ai-chat-bubble.bot{background:#FFFFFF!important;border:1px solid #CCD8E0!important;color:#203748!important;border-bottom-left-radius:5px!important}
+.ai-chat-bubble.user{background:#244A62!important;border:1px solid #244A62!important;color:#FFFFFF!important;border-bottom-right-radius:5px!important}
+.ai-chat-compose{align-items:flex-end!important;gap:9px!important;padding:12px!important;background:#FFFFFF!important;border-top:1px solid #D2DDE5!important}
+.ai-chat-compose textarea{min-height:46px!important;max-height:120px!important;resize:vertical!important;padding:12px 13px!important;border:1px solid #AEBFCB!important;border-radius:12px!important;background:#FFFFFF!important;color:#172B3A!important;font:13px/1.5 "DM Sans",sans-serif!important;outline:none}
+.ai-chat-compose textarea::placeholder{color:#617585!important;opacity:1!important}
+.ai-chat-compose textarea:focus{border-color:#315F7C!important;box-shadow:0 0 0 3px rgba(49,95,124,.15)!important}
+.ai-chat-compose button{width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:13px!important;background:#244A62!important;color:#FFFFFF!important;box-shadow:0 5px 13px rgba(25,58,79,.22);font:800 12px "DM Sans",sans-serif!important;transition:transform .15s ease,background .15s ease}
+.ai-chat-compose button:hover:not(:disabled){background:#17374D!important;transform:translateY(-1px)}
+.ai-send-icon{font:800 26px/1 "DM Sans",sans-serif!important;color:#FFFFFF!important;transform:translateY(-1px)}
+.ai-send-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.ai-chat-compose button.is-loading{cursor:wait!important;opacity:1!important;background:#244A62!important}
+.ai-chat-compose button.is-loading .ai-send-icon,.ai-chat-compose button.is-loading .ai-send-label{display:none!important}
+.ai-chat-compose button.is-loading:after{content:"";width:19px;height:19px;border:2px solid rgba(255,255,255,.38);border-top-color:#FFFFFF;border-radius:50%;animation:ai-chat-spin .72s linear infinite}
+.ai-chat-compose button:disabled:not(.is-loading){opacity:.52!important;cursor:not-allowed!important}
+.ai-chat-status{padding:0 14px 12px!important;background:#FFFFFF!important;color:#435A6B!important;font:10px/1.5 "DM Sans",sans-serif!important}
+@keyframes ai-chat-spin{to{transform:rotate(360deg)}}
+@media(max-width:620px){.ai-chat-panel{width:min(370px,calc(100vw - 68px));right:47px;border-radius:17px!important}.ai-chat-logo{width:43px;height:43px;flex-basis:43px}.ai-chat-messages{height:270px;padding:13px!important}.ai-chat-bubble{font-size:12px!important}.ai-chat-compose{padding:10px!important}.ai-chat-compose textarea{font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){.ai-chat-compose button.is-loading:after{animation-duration:1.8s}}
