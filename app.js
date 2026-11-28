@@ -258,7 +258,7 @@
    }catch(error){
     aiAvailabilityChecked=false;aiConfigured=false;
     aiChatSend.disabled=true;
-    if(aiChatStatus)aiChatStatus.textContent="AI connection check failed. Please retry.";
+    if(aiChatStatus)aiChatStatus.textContent="AI connection check failed. Please retry. If this continues, the owner needs to check the Gemini service setup.";
    }finally{aiHealthCheck=null;}
   })();
   return aiHealthCheck;
