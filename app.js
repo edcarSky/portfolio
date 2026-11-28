@@ -50,7 +50,7 @@
  applyTheme(current);
  $("#themeRefresh").addEventListener("click",()=>{const choices=themes.filter(x=>x!==document.body.dataset.theme);applyTheme(choices[Math.floor(Math.random()*choices.length)]);});
  async function loadPublicContent(){
-  if(!client){$("#formMessage").textContent="Inquiry form setup is pending. Please contact me through WhatsApp, Messenger or email for now.";return;}
+  if(!client){$("#formMessage").textContent="Inquiry form setup is pending. Please use the private Messenger or WhatsApp contact links.";return;}
   const {data:settings}=await client.from("site_settings").select("value").eq("key","profile_photo").maybeSingle();
   {const hero=$("#heroPhoto");if(hero){hero.innerHTML="";const img=document.createElement("img");img.src=settings?.value||"assets/edcar-profile.webp";img.alt="Edcar Aguirre Tenedero";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:inherit";hero.append(img);}}
   if(settings?.value){
@@ -69,26 +69,32 @@
  }
  
  const documentAccessStatus=$("#documentAccessStatus");
- const documentAuthGate=$("#documentAuthGate");
- const documentLibrary=$("#documentLibrary");
+ const documentAccessModal=$("#documentAccessModal");
  const documentAuthMessage=$("#documentAuthMessage");
  let documentAuthUser=null;
+ let pendingDocumentAction=null;
  const allowedDocumentProviders=new Set(["google","facebook","custom:tiktok","custom:instagram","linkedin_oidc"]);
+ const closeDocumentAccess=()=>{
+  if(documentAccessModal)documentAccessModal.hidden=true;
+  document.body.classList.remove("document-access-open");
+ };
+ const openDocumentAccess=(type,action)=>{
+  pendingDocumentAction={type,action};
+  try{sessionStorage.setItem("edcarsky-pending-document",JSON.stringify(pendingDocumentAction));}catch(e){}
+  if(documentAuthMessage)documentAuthMessage.textContent="Connect one social account to continue. Your account details are not displayed publicly.";
+  if(documentAccessModal){documentAccessModal.hidden=false;document.body.classList.add("document-access-open");documentAccessModal.querySelector(".document-access-close")?.focus();}
+ };
+ documentAccessModal?.querySelectorAll("[data-close-document-auth]").forEach(button=>button.addEventListener("click",closeDocumentAccess));
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&documentAccessModal&&!documentAccessModal.hidden)closeDocumentAccess();});
  const updateDocumentAccess=(user)=>{
   const appMeta=user?.app_metadata||{};
   const linkedProviders=[appMeta.provider,...(Array.isArray(appMeta.providers)?appMeta.providers:[])].filter(Boolean);
   documentAuthUser=user&&linkedProviders.some(provider=>allowedDocumentProviders.has(provider))?user:null;
-  if(documentAuthGate)documentAuthGate.hidden=!!documentAuthUser;
-  if(documentLibrary)documentLibrary.hidden=!documentAuthUser;
-  if(documentAuthUser&&documentAccessStatus)documentAccessStatus.textContent="Identity verified. Published CV and cover-letter access enabled.";
+  if(documentAuthUser)closeDocumentAccess();
  };
  const deliverDocument=async(type,action,button)=>{
-  if(!documentAuthUser){
-   if(documentAuthMessage)documentAuthMessage.textContent="Connect one of the listed social accounts first to access this document.";
-   documentAuthGate?.scrollIntoView({behavior:"smooth",block:"center"});
-   return;
-  }
-  if(!client){if(documentAuthMessage)documentAuthMessage.textContent="Document service is temporarily unavailable. Please contact the portfolio owner.";return;}
+  if(!documentAuthUser){openDocumentAccess(type,action);return;}
+  if(!client){if(documentAccessStatus)documentAccessStatus.textContent="Document service is temporarily unavailable.";return;}
   const original=button?.textContent;
   if(button){button.disabled=true;button.textContent="Preparing secure link...";}
   if(documentAccessStatus)documentAccessStatus.textContent="Checking the published document...";
@@ -112,6 +118,16 @@
  document.querySelectorAll("[data-document-action]").forEach(button=>{
   button.addEventListener("click",()=>deliverDocument(button.dataset.documentType,button.dataset.documentAction,button));
  });
+ const resumePendingDocument=()=>{
+  if(!documentAuthUser)return;
+  let pending=pendingDocumentAction;
+  try{pending=pending||JSON.parse(sessionStorage.getItem("edcarsky-pending-document")||"null");}catch(e){}
+  if(!pending?.type||!pending?.action)return;
+  pendingDocumentAction=null;
+  try{sessionStorage.removeItem("edcarsky-pending-document");}catch(e){}
+  const trigger=document.querySelector('[data-document-action="'+pending.action+'"][data-document-type="'+pending.type+'"]');
+  deliverDocument(pending.type,pending.action,trigger);
+ };
  const inquiryForm=$("#inquiryForm");
  const socialMessage=$("#socialAuthMessage");
  const inquiryExpand=$("#inquiryExpand");
@@ -150,11 +166,12 @@
    if(!error){
     updateDocumentAccess(data.user);
     if(data.user)applySocialProfile(data.user);
+    resumePendingDocument();
    }
   });
   client.auth.onAuthStateChange((event,session)=>{
    updateDocumentAccess(session?.user||null);
-   if(event==="SIGNED_IN"&&session?.user)applySocialProfile(session.user);
+   if(event==="SIGNED_IN"&&session?.user){applySocialProfile(session.user);resumePendingDocument();}
   });
   document.querySelectorAll("[data-oauth-provider]").forEach(button=>{
    button.addEventListener("click",async()=>{
@@ -170,6 +187,7 @@
     const isDocumentGate=button.dataset.oauthReturn==="documents";
     const messageTarget=isDocumentGate?documentAuthMessage:socialMessage;
     if(messageTarget)messageTarget.textContent="Connecting securely to "+providerLabel+"...";
+    if(isDocumentGate&&pendingDocumentAction){try{sessionStorage.setItem("edcarsky-pending-document",JSON.stringify(pendingDocumentAction));}catch(e){}}
     const returnHash=isDocumentGate?"#documents":"#contact";
     const options={redirectTo:window.location.origin+window.location.pathname+returnHash};
     if(provider==="google")options.scopes="email profile";
@@ -177,6 +195,7 @@
     if(provider==="linkedin_oidc")options.scopes="openid profile email";
     const {error}=await client.auth.signInWithOAuth({provider,options});
     if(error&&messageTarget){
+     if(isDocumentGate){try{sessionStorage.removeItem("edcarsky-pending-document");}catch(e){}}
      const setupHint=(provider==="custom:tiktok"||provider==="custom:instagram")?" Check that the matching custom OAuth provider is created and enabled in Supabase Auth.":" Check that this provider is enabled in Supabase Auth.";
      messageTarget.textContent=providerLabel+" sign-in failed. "+error.message+"."+setupHint;
     }
@@ -185,7 +204,7 @@
  }else{
   updateDocumentAccess(null);
   if(socialMessage)socialMessage.textContent="Social account connection is not active until Supabase is configured. You may complete the form manually.";
-  if(documentAuthMessage)documentAuthMessage.textContent="Social sign-in is unavailable because the document service is not configured. Please contact the portfolio owner.";
+  if(documentAuthMessage)documentAuthMessage.textContent="Social sign-in is unavailable because the document service is not configured. Please use the private inquiry form.";
  }
  $("#inquiryForm").addEventListener("submit",async e=>{
   e.preventDefault();
