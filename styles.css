@@ -1519,3 +1519,24 @@ body.portfolio-fade-transition[data-link-transition="blur"]::after{background:rg
 .ai-tech-footnote{max-width:900px;margin:20px 0 0;color:#BFCFDC!important;font-size:11px;line-height:1.6}
 @media(max-width:760px){.document-auth-social-grid{grid-template-columns:1fr}.ai-tech-heading,.ai-tech-program-grid{grid-template-columns:1fr}.ai-tech-heading{gap:12px}.ai-tech-heading h2{font-size:36px}.ai-tech-lead{font-size:14px;line-height:1.7}.ai-tech-card{padding:20px}}
 @media(max-width:620px){#community .community-logo-frame{width:150px;max-width:150px;margin:0}#community .community-logo-inline{width:100%!important;height:100%!important}.ai-technologies-section .section-wrap{padding-top:58px;padding-bottom:58px}}
+
+/* 29 Nov 2026: document actions open a compact social-verification modal only on demand. */
+.document-access-modal[hidden]{display:none!important}
+.document-access-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px}
+.document-access-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(7,17,31,.78);backdrop-filter:blur(5px);cursor:pointer}
+.document-access-dialog{position:relative;width:min(430px,100%);max-height:min(86vh,650px);overflow:auto;padding:25px 22px 22px;border:1px solid #C9D5DF;border-radius:16px;background:#fff;color:#263746;box-shadow:0 22px 70px rgba(0,0,0,.35)}
+.document-access-dialog h3{margin:10px 36px 10px 0;color:#263746!important;font-size:21px;line-height:1.25}
+.document-access-dialog p{color:#455967!important;font-size:13px;line-height:1.6}
+.document-access-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border:1px solid #C7D2DC;border-radius:50%;background:#F3F6F8;color:#263746;font-size:23px;line-height:1;cursor:pointer}
+.document-access-dialog .document-auth-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.document-access-dialog .social-auth-button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;min-height:44px;padding:9px 10px;border:1px solid #C7D2DC;border-radius:8px;background:#F7F9FB;color:#263746;font-size:12px;font-weight:750;text-align:left;cursor:pointer}
+.document-access-dialog .social-auth-button img{width:19px;height:19px;object-fit:contain;flex:0 0 19px}
+.document-access-dialog .social-auth-button:hover{background:#E9F0F5;border-color:#8FA4B5}
+.document-access-dialog .document-auth-message{margin:8px 0 0;color:#455967!important;font-size:11px}
+body.document-access-open{overflow:hidden}
+#documents .document-cards{display:grid}
+#documents .document-cards[hidden]{display:none!important}
+#documents .document-card .doc-link{display:inline-flex;margin:6px 8px 0 0}
+#documents .document-access-status{color:#E1E8ED!important}
+.footer-contact-icon{width:16px;height:16px;vertical-align:middle;margin-right:5px;object-fit:contain}
+@media(max-width:520px){.document-access-dialog{padding:23px 16px 18px}.document-access-dialog .document-auth-social-grid{grid-template-columns:1fr}.document-access-dialog .social-auth-button{min-height:42px}}
