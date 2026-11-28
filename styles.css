@@ -1566,7 +1566,8 @@ body.document-access-open{overflow:hidden}
 .ai-chat-panel{width:min(410px,calc(100vw - 82px));border:1px solid #B9C9D7!important;border-radius:20px!important;background:#F7FAFC!important;color:#172B3A!important;box-shadow:0 24px 70px rgba(5,18,31,.34)!important;}
 .ai-chat-head{min-height:76px;padding:14px 16px!important;background:linear-gradient(125deg,#142B3E 0%,#244A62 58%,#34435B 100%)!important;color:#FFFFFF!important;border-bottom:1px solid rgba(255,255,255,.16)}
 .ai-chat-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.ai-chat-logo{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:50%;background:#FFFFFF;padding:3px;border:2px solid #D98D9D;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ai-chat-logo{display:flex;width:48px;height:48px;flex:0 0 48px;align-items:center;justify-content:center;border-radius:50%;background:#FFFFFF;border:2px solid #D98D9D;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ai-chat-avatar svg{width:25px;height:25px;fill:none;stroke:#536B82;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ai-chat-brand-copy{min-width:0}
 .ai-chat-head strong{font:800 14px/1.25 Manrope,sans-serif!important;letter-spacing:-.015em;color:#FFFFFF!important}
 .ai-chat-head small{font:600 10px/1.4 "DM Sans",sans-serif!important;color:#E6EEF4!important;opacity:1!important;margin-top:5px!important}
