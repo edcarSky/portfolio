@@ -81,7 +81,7 @@
  };
  const deliverDocument=async(type,action,button)=>{
   if(!documentAuthUser){
-   if(documentAuthMessage)documentAuthMessage.textContent="Connect with Google or Facebook first to access this document.";
+   if(documentAuthMessage)documentAuthMessage.textContent="Connect one of the listed social accounts first to access this document.";
    documentAuthGate?.scrollIntoView({behavior:"smooth",block:"center"});
    return;
   }
@@ -118,15 +118,24 @@
   inquiryExtra.hidden=false;
   inquiryExpand.setAttribute("aria-expanded","true");
   inquiryExpand.innerHTML='Hide optional details <span aria-hidden="true">−</span>';
+  setInquiryExtraRequirements(true);
  };
  const hideInquiryDetails=()=>{
   if(!inquiryExtra||!inquiryExpand||inquiryExtra.hidden)return;
   inquiryExtra.hidden=true;
   inquiryExpand.setAttribute("aria-expanded","false");
   inquiryExpand.innerHTML='Add details or connect an account <span aria-hidden="true">＋</span>';
+  setInquiryExtraRequirements(false);
  };
  inquiryExpand?.addEventListener("click",()=>inquiryExtra?.hidden?revealInquiryDetails():hideInquiryDetails());
- inquiryForm?.querySelector(".inquiry-primary")?.addEventListener("focusin",revealInquiryDetails);
+ const inquiryTypeField=inquiryForm?.elements.inquiry_type;
+ const inquiryConsentField=inquiryForm?.elements.consent;
+ const setInquiryExtraRequirements=(enabled)=>{
+  if(inquiryTypeField)inquiryTypeField.required=enabled;
+  if(inquiryConsentField)inquiryConsentField.required=enabled;
+ };
+ const originalRevealInquiryDetails=revealInquiryDetails;
+ const originalHideInquiryDetails=hideInquiryDetails;
  const applySocialProfile=async(user)=>{
   if(!user)return;
   const meta=user.user_metadata||{};
@@ -149,15 +158,27 @@
   document.querySelectorAll("[data-oauth-provider]").forEach(button=>{
    button.addEventListener("click",async()=>{
     const provider=button.dataset.oauthProvider;
+    const providerLabels={
+     google:"YouTube / Google",
+     facebook:"Facebook",
+     "custom:tiktok":"TikTok",
+     "custom:instagram":"Instagram",
+     linkedin_oidc:"LinkedIn"
+    };
+    const providerLabel=providerLabels[provider]||provider;
     const isDocumentGate=button.dataset.oauthReturn==="documents";
     const messageTarget=isDocumentGate?documentAuthMessage:socialMessage;
-    if(messageTarget)messageTarget.textContent="Connecting securely to "+(provider==="google"?"Google":"Facebook")+"...";
+    if(messageTarget)messageTarget.textContent="Connecting securely to "+providerLabel+"...";
     const returnHash=isDocumentGate?"#documents":"#contact";
     const options={redirectTo:window.location.origin+window.location.pathname+returnHash};
     if(provider==="google")options.scopes="email profile";
     if(provider==="facebook")options.scopes="email public_profile";
+    if(provider==="linkedin_oidc")options.scopes="openid profile email";
     const {error}=await client.auth.signInWithOAuth({provider,options});
-    if(error&&messageTarget)messageTarget.textContent="Connection failed: "+error.message+". Please try the other sign-in option or contact the portfolio owner.";
+    if(error&&messageTarget){
+     const setupHint=(provider==="custom:tiktok"||provider==="custom:instagram")?" Check that the matching custom OAuth provider is created and enabled in Supabase Auth.":" Check that this provider is enabled in Supabase Auth.";
+     messageTarget.textContent=providerLabel+" sign-in failed. "+error.message+"."+setupHint;
+    }
    });
   });
  }else{
@@ -165,7 +186,16 @@
   if(socialMessage)socialMessage.textContent="Social account connection is not active until Supabase is configured. You may complete the form manually.";
   if(documentAuthMessage)documentAuthMessage.textContent="Social sign-in is unavailable because the document service is not configured. Please contact the portfolio owner.";
  }
- $("#inquiryForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,msg=$("#formMessage");if(!client){msg.textContent="This form is not connected yet. Use WhatsApp, Messenger or email until backend setup is complete.";return;}const fd=new FormData(form);const payload={full_name:fd.get("full_name").trim(),company:fd.get("company").trim()||null,affiliation:fd.get("affiliation").trim()||null,email:fd.get("email").trim(),phone:fd.get("phone").trim()||null,inquiry_type:fd.get("inquiry_type"),message:fd.get("message").trim(),consent:fd.get("consent")==="on"};const {error}=await client.from("inquiries").insert(payload);if(error){msg.textContent="Your inquiry was not sent. Please use WhatsApp, Messenger or email.";return;}form.reset();msg.textContent="Thank you. Your inquiry was submitted privately.";});
+ $("#inquiryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,msg=$("#formMessage");
+  if(inquiryExtra?.hidden){
+   revealInquiryDetails();
+   msg.textContent="Review the inquiry type and privacy consent before sending your private inquiry.";
+   inquiryExtra?.scrollIntoView({behavior:"smooth",block:"center"});
+   return;
+  }
+  if(!client){msg.textContent="This form is not connected yet. Use WhatsApp, Messenger or email until backend setup is complete.";return;}const fd=new FormData(form);const payload={full_name:fd.get("full_name").trim(),company:fd.get("company").trim()||null,affiliation:fd.get("affiliation").trim()||null,email:fd.get("email").trim(),phone:fd.get("phone").trim()||null,inquiry_type:fd.get("inquiry_type"),message:fd.get("message").trim(),consent:fd.get("consent")==="on"};const {error}=await client.from("inquiries").insert(payload);if(error){msg.textContent="Your inquiry was not sent. Please use WhatsApp, Messenger or email.";return;}form.reset();hideInquiryDetails();msg.textContent="Thank you. Your inquiry was submitted privately.";});
  const portfolioUrl="https://edcarsky.github.io/portfolio/";
  const starterMessage="Hi Edcar, I am here at your Professional Online Portfolio. I have a question to ask.";
  const copyStarterMessage=async()=>{try{await navigator.clipboard.writeText(starterMessage);return true;}catch(e){return false;}};
