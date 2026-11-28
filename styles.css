@@ -1462,3 +1462,60 @@ body.portfolio-fade-transition[data-link-transition="blur"]::after{background:rg
 
 /* Original brand marks in the public social profile cards. */
 .social-grid .brand-icon{display:block;width:20px;height:20px;object-fit:contain}
+
+
+/* 29 Nov 2026: verified contrast, compact social-auth gate, inquiry disclosure and AI section. */
+#creator{background:#E6EBEF!important;color:#263746!important}
+#creator .section-kicker,#creator .section-heading .section-kicker{color:#526573!important}
+#creator .section-heading h2,#creator .section-heading h2 em{color:#263746!important}
+#creator .section-heading p{color:#354653!important}
+#creator .section-heading .story-text-link{color:#963E54!important}
+#creator .section-heading>.button{background:#263746!important;color:#F7F9FB!important;border-color:#263746!important}
+#creator .video-card{background:#FFFFFF!important;color:#263746!important;border:1px solid #B8C7D2!important}
+#creator .video-card h3,#creator .video-card p,#creator .video-card small{color:#263746!important}
+#creator .video-card p{opacity:1!important}
+#community .community-logo-frame{width:100%;max-width:230px;aspect-ratio:1/1;display:grid;place-items:center;margin:auto;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:hidden}
+#community .community-logo-inline{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;padding:0!important;mix-blend-mode:normal}
+#contact .inquiry-form{background:#FFFFFF!important;color:#263746!important;border:1px solid #AEBCC7!important}
+#contact .inquiry-form .form-heading span{color:#263746!important}
+#contact .inquiry-form .form-heading small{color:#526573!important}
+#contact .inquiry-form label{color:#263746!important}
+#contact .inquiry-form input:not([type=checkbox]),#contact .inquiry-form textarea,#contact .inquiry-form select{background:#FFFFFF!important;color:#172B3A!important;border:1px solid #9EADB9!important}
+#contact .inquiry-form input::placeholder,#contact .inquiry-form textarea::placeholder{color:#647583!important;opacity:1!important}
+#contact .inquiry-form .social-connect-title,#contact .inquiry-form .manual-entry-label{color:#263746!important;font-weight:850}
+#contact .inquiry-form .social-connect-copy,#contact .inquiry-form .social-auth-note,#contact .inquiry-form .social-auth-message{color:#455967!important}
+#contact .inquiry-form .consent,#contact .inquiry-form .consent span{color:#354653!important}
+#contact .inquiry-form .consent a{color:#8D3048!important}
+#contact .inquiry-form .form-message{color:#354653!important}
+#contact .inquiry-expand{color:#263746!important;background:#E6EBEF!important;border:1px solid #AEBCC7!important}
+#contact .inquiry-extra[hidden],#documentLibrary[hidden]{display:none!important}
+.document-auth-gate{background:#FFFFFF!important;color:#263746!important;border:1px solid #C2CFD8!important}
+.document-auth-gate h3,.document-auth-gate p,.document-auth-gate .document-auth-kicker{color:#263746!important}
+.document-auth-gate .document-auth-intro{color:#455967!important;line-height:1.6}
+.document-auth-social-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
+.document-auth-social-grid .social-auth-button{width:100%!important;min-width:0!important;height:auto!important;min-height:48px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:10px 12px!important;border:1px solid #C4D0D9!important;border-radius:9px!important;background:#F8FAFC!important;color:#263746!important;font-size:12px!important;font-weight:750!important;text-align:left}
+.document-auth-social-grid .social-auth-button img{width:19px;height:19px;object-fit:contain;flex:0 0 19px}
+.document-auth-social-grid .social-auth-button:hover{background:#EAF0F4!important;border-color:#8FA4B5!important}
+.document-auth-message{color:#455967!important;line-height:1.5}
+.social-connect-buttons .social-auth-button{background:#F8FAFC!important;border-color:#B8C6D1!important}
+.social-connect-buttons .social-auth-button img{width:20px;height:20px;object-fit:contain}
+.linkedin-auth .auth-mark{color:#0A66C2}
+.ai-technologies-section{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 15% 18%,rgba(72,151,201,.25),transparent 36%),radial-gradient(ellipse at 88% 80%,rgba(183,91,143,.2),transparent 34%),linear-gradient(135deg,#081725 0%,#102b40 48%,#1b2540 100%)!important;color:#F4F8FC!important}
+.ai-technologies-section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(170,207,230,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(170,207,230,.075) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),transparent 95%)}
+.ai-tech-wrap{position:relative;z-index:1}
+.ai-tech-heading{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:end;margin:18px 0 34px}
+.ai-tech-eyebrow,.ai-tech-label{font-size:10px;letter-spacing:.14em;font-weight:850;color:#9FC9E5!important}
+.ai-tech-heading h2{font-size:clamp(34px,4.5vw,58px);line-height:1.05;color:#F4F8FC!important;margin:12px 0 0}
+.ai-tech-heading h2 em{color:#A9D6F0!important}
+.ai-tech-lead{font-size:15px;line-height:1.75;color:#D7E5F0!important;margin:0}
+.ai-tech-program-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ai-tech-card{position:relative;min-width:0;padding:clamp(20px,3vw,32px);border:1px solid rgba(174,211,238,.28);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));box-shadow:0 18px 45px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+.ai-tech-number{position:absolute;top:18px;right:20px;color:#A9D6F0;font-size:13px;font-weight:850}
+.ai-tech-card .ai-tech-label{padding-right:45px}
+.ai-tech-card h3{font-size:clamp(22px,2.4vw,30px);color:#FFFFFF!important;margin:10px 0 12px}
+.ai-tech-card>p:not(.ai-tech-label){font-size:13px;line-height:1.75;color:#DCE8F1!important}
+.ai-tech-text-link{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding-bottom:4px;border-bottom:1px solid #9FC9E5;color:#B9DDF2!important;font-size:11px;font-weight:850;letter-spacing:.08em;text-decoration:none}
+.ai-tech-text-link:hover{color:#FFFFFF!important;border-color:#FFFFFF}
+.ai-tech-footnote{max-width:900px;margin:20px 0 0;color:#BFCFDC!important;font-size:11px;line-height:1.6}
+@media(max-width:760px){.document-auth-social-grid{grid-template-columns:1fr}.ai-tech-heading,.ai-tech-program-grid{grid-template-columns:1fr}.ai-tech-heading{gap:12px}.ai-tech-heading h2{font-size:36px}.ai-tech-lead{font-size:14px;line-height:1.7}.ai-tech-card{padding:20px}}
+@media(max-width:620px){#community .community-logo-frame{width:150px;max-width:150px;margin:0}#community .community-logo-inline{width:100%!important;height:100%!important}.ai-technologies-section .section-wrap{padding-top:58px;padding-bottom:58px}}
