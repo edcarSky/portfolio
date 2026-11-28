@@ -73,7 +73,7 @@
  const documentAuthMessage=$("#documentAuthMessage");
  let documentAuthUser=null;
  let pendingDocumentAction=null;
- const allowedDocumentProviders=new Set(["google","facebook","custom:tiktok","custom:instagram","linkedin_oidc"]);
+ const allowedDocumentProviders=new Set(["google","facebook","linkedin_oidc","twitter"]);
  const closeDocumentAccess=()=>{
   if(documentAccessModal)documentAccessModal.hidden=true;
   document.body.classList.remove("document-access-open");
@@ -179,9 +179,8 @@
     const providerLabels={
      google:"YouTube / Google",
      facebook:"Facebook",
-     "custom:tiktok":"TikTok",
-     "custom:instagram":"Instagram",
-     linkedin_oidc:"LinkedIn"
+     linkedin_oidc:"LinkedIn",
+     twitter:"X"
     };
     const providerLabel=providerLabels[provider]||provider;
     const isDocumentGate=button.dataset.oauthReturn==="documents";
@@ -193,11 +192,13 @@
     if(provider==="google")options.scopes="email profile";
     if(provider==="facebook")options.scopes="email public_profile";
     if(provider==="linkedin_oidc")options.scopes="openid profile email";
-    const {error}=await client.auth.signInWithOAuth({provider,options});
-    if(error&&messageTarget){
+    if(provider==="twitter")options.scopes="users.read tweet.read";
+    try{
+     const {error}=await client.auth.signInWithOAuth({provider,options});
+     if(error)throw error;
+    }catch(error){
      if(isDocumentGate){try{sessionStorage.removeItem("edcarsky-pending-document");}catch(e){}}
-     const setupHint=(provider==="custom:tiktok"||provider==="custom:instagram")?" Check that the matching custom OAuth provider is created and enabled in Supabase Auth.":" Check that this provider is enabled in Supabase Auth.";
-     messageTarget.textContent=providerLabel+" sign-in failed. "+error.message+"."+setupHint;
+     if(messageTarget)messageTarget.textContent=providerLabel+" sign-in is not configured in Supabase Auth. "+(error?.message||"Please try another connected provider.");
     }
    });
   });
