@@ -224,13 +224,50 @@
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
  let aiChatHistory=[];
  const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
- const openAiChat=()=>{if(!aiPanel)return;aiPanel.hidden=false;if(sharePanel)sharePanel.hidden=true;aiChatInput?.focus();};
+ const openAiChat=()=>{
+  if(!aiPanel)return;
+  aiPanel.hidden=false;
+  if(sharePanel)sharePanel.hidden=true;
+  aiChatInput?.focus();
+  checkAiAvailability();
+ };
+ const communityAiOpen=$("#communityAiOpen");
  aiToggle?.addEventListener("click",()=>aiPanel?.hidden?openAiChat():(aiPanel.hidden=true));
+ communityAiOpen?.addEventListener("click",openAiChat);
  aiChatClose?.addEventListener("click",()=>{if(aiPanel)aiPanel.hidden=true;});
+ let aiAvailabilityChecked=false,aiConfigured=false,aiHealthCheck=null;
+ const checkAiAvailability=async(force=false)=>{
+  if(aiHealthCheck&&!force)return aiHealthCheck;
+  aiChatSend.disabled=true;
+  if(aiChatStatus)aiChatStatus.textContent="Checking secure Gemini connection...";
+  aiHealthCheck=(async()=>{
+   try{
+    const response=await fetch(cfg.SUPABASE_URL+"/functions/v1/portfolio-ai-chat",{
+     method:"GET",headers:{apikey:cfg.SUPABASE_ANON_KEY},cache:"no-store"
+    });
+    const data=await response.json();
+    aiConfigured=response.ok&&data?.ok===true&&data?.configured===true;
+    aiAvailabilityChecked=true;
+    if(aiConfigured){
+     aiChatSend.disabled=false;
+     if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio information only.";
+    }else{
+     aiChatSend.disabled=true;
+     if(aiChatStatus)aiChatStatus.textContent="Gemini API key is not configured in Supabase. The assistant is connected to its server but is not ready to answer yet.";
+    }
+   }catch(error){
+    aiAvailabilityChecked=false;aiConfigured=false;
+    aiChatSend.disabled=true;
+    if(aiChatStatus)aiChatStatus.textContent="AI connection check failed. Please retry.";
+   }finally{aiHealthCheck=null;}
+  })();
+  return aiHealthCheck;
+ };
  aiChatForm?.addEventListener("submit",async event=>{
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||!client||!aiChatSend)return;
+  if(!aiAvailabilityChecked||!aiConfigured){await checkAiAvailability(true);if(!aiConfigured)return;}
   addAiChatMessage("user",message);aiChatInput.value="";aiChatSend.disabled=true;
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
   try{
@@ -257,7 +294,7 @@
    }else if(sharePanel){sharePanel.hidden=!sharePanel.hidden;}
  });
  $("#copyPortfolioLink")?.addEventListener("click",async()=>{const button=$("#copyPortfolioLink");try{await navigator.clipboard.writeText(portfolioUrl);button.textContent="Link copied";}catch(e){button.textContent="Copy unavailable in this browser";}});
- document.addEventListener("click",event=>{if(!event.target.closest(".floating-contact")){if(aiPanel)aiPanel.hidden=true;if(sharePanel)sharePanel.hidden=true;}});
+ document.addEventListener("click",event=>{if(!event.target.closest(".floating-contact")&&!event.target.closest("#communityAiOpen")){if(aiPanel)aiPanel.hidden=true;if(sharePanel)sharePanel.hidden=true;}});
  document.querySelectorAll(".video-thumb img").forEach(img=>img.addEventListener("error",()=>img.closest(".video-thumb")?.classList.add("is-fallback"),{once:true}));
  loadPublicContent();
  renderTestimonials();
