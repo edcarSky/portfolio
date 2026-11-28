@@ -263,20 +263,25 @@
   })();
   return aiHealthCheck;
  };
- aiChatInput?.addEventListener("keydown",event=>{
-  if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
-   event.preventDefault();
-   if(!aiChatSending&&aiChatInput?.value.trim())aiChatForm?.requestSubmit();
+ aiChatForm?.addEventListener("keydown",event=>{
+  if(event.target!==aiChatInput||event.key!=="Enter"||event.shiftKey||event.isComposing)return;
+  event.preventDefault();
+  if(aiChatInput.value.trim()&&!aiChatSending){
+   if(aiChatForm.requestSubmit)aiChatForm.requestSubmit(aiChatSend);
+   else aiChatSend?.click();
   }
+},true);
+ aiChatInput?.addEventListener("keyup",event=>{
+  if(event.key==="Enter"&&!event.shiftKey&&event.isComposing===false)event.preventDefault();
  });
  aiChatForm?.addEventListener("submit",async event=>{
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!client||!aiChatSend)return;
-  if(!aiAvailabilityChecked||!aiConfigured){await checkAiAvailability(true);if(!aiConfigured)return;}
   aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
   addAiChatMessage("user",message);aiChatInput.value="";
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
+  if(!aiAvailabilityChecked||!aiConfigured){await checkAiAvailability(true);if(!aiConfigured){addAiChatMessage("bot","The AI service is not ready yet. Please try again later.");return;}}
   try{
    const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:aiChatHistory}});
    if(error)throw error;
