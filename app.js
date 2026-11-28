@@ -236,10 +236,16 @@
  aiToggle?.addEventListener("click",()=>aiPanel?.hidden?openAiChat():(aiPanel.hidden=true));
  communityAiOpen?.addEventListener("click",openAiChat);
  aiChatClose?.addEventListener("click",()=>{if(aiPanel)aiPanel.hidden=true;});
- let aiAvailabilityChecked=false,aiConfigured=false,aiHealthCheck=null;
+ let aiConfigured=false,aiHealthCheck=null;
+ if(aiChatSend)aiChatSend.disabled=true;
  const checkAiAvailability=async(force=false)=>{
   if(aiHealthCheck&&!force)return aiHealthCheck;
-  aiChatSend.disabled=!client;
+  aiConfigured=false;
+  if(aiChatSend)aiChatSend.disabled=true;
+  if(!client){
+   if(aiChatStatus)aiChatStatus.textContent="AI is offline. Supabase connection is not configured.";
+   return;
+  }
   if(aiChatStatus)aiChatStatus.textContent="Checking secure Gemini connection...";
   aiHealthCheck=(async()=>{
    try{
@@ -248,19 +254,26 @@
     });
     const data=await response.json();
     aiConfigured=response.ok&&data?.ok===true&&data?.configured===true;
-    aiAvailabilityChecked=true;
     if(aiConfigured){
-     aiChatSend.disabled=false;
-     if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide · Respectful language only.";
+     if(aiChatSend)aiChatSend.disabled=false;
+     if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide.";
     }else{
-     aiChatSend.disabled=true;
-     if(aiChatStatus)aiChatStatus.textContent="AI is offline. The owner must add GEMINI_API_KEY in Supabase Edge Function Secrets.";
+     const reason=data?.reason||"not_configured";
+     const messages={
+      missing_secret:"AI is offline. Add GEMINI_API_KEY in Supabase Edge Function Secrets.",
+      key_rejected:"AI is offline. Gemini rejected the API key. Check the Google AI Studio key and project access.",
+      model_unavailable:"AI is offline. Gemini did not grant access to the configured model.",
+      quota:"AI is temporarily unavailable because the Gemini quota is exhausted."
+     };
+     if(aiChatStatus)aiChatStatus.textContent=messages[reason]||"AI is offline. Check the Gemini API key and model access in Supabase.";
     }
    }catch(error){
-    aiAvailabilityChecked=false;aiConfigured=false;
-    aiChatSend.disabled=true;
-    if(aiChatStatus)aiChatStatus.textContent="AI connection unavailable. Check the Supabase Edge Function deployment.";
-   }finally{aiHealthCheck=null;}
+    aiConfigured=false;
+    if(aiChatStatus)aiChatStatus.textContent="AI connection unavailable. Check the Supabase Edge Function and network connection.";
+   }finally{
+    if(aiChatSend)aiChatSend.disabled=!aiConfigured;
+    aiHealthCheck=null;
+   }
   })();
   return aiHealthCheck;
  };
@@ -271,7 +284,7 @@
    if(aiChatForm.requestSubmit)aiChatForm.requestSubmit(aiChatSend);
    else aiChatSend?.click();
   }
-},true);
+ },true);
  aiChatInput?.addEventListener("keyup",event=>{
   if(event.key==="Enter"&&!event.shiftKey&&event.isComposing===false)event.preventDefault();
  });
@@ -279,26 +292,34 @@
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!client||!aiChatSend)return;
-  if(!aiConfigured){if(aiChatStatus)aiChatStatus.textContent="AI is offline. GEMINI_API_KEY is missing from Supabase Edge Function Secrets.";await checkAiAvailability(true);return;}
-  aiChatSending=true;aiChatSend.disabled=!client;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
-  addAiChatMessage("user",message);aiChatInput.value="";
+  if(!aiConfigured){await checkAiAvailability(true);if(!aiConfigured)return;}
+  aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
+  addAiChatMessage("user",message);
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
-  
   try{
    const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:aiChatHistory}});
-   if(error)throw error;
+   if(error){
+    let serverMessage="";
+    try{if(error.context&&typeof error.context.clone==="function"){const detail=await error.context.clone().json();serverMessage=String(detail?.error||"");}}catch(e){}
+    throw new Error(serverMessage||error.message||"AI request failed.");
+   }
    if(data?.error)throw new Error(data.error);
    const answer=String(data?.answer||"I did not receive a response. Please try again.");
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
+   aiChatInput.value="";
    if(aiChatStatus)aiChatStatus.textContent="Connected · "+(data.model||"Gemini")+". Public portfolio guide.";
   }catch(error){
    const detail=String(error?.message||"");
-   const friendly=detail.includes("429")||detail.toLowerCase().includes("quota")?"Gemini is busy. Please try again in a moment.":"I couldn't complete that response. Please try again.";
+   const lower=detail.toLowerCase();
+   const friendly=detail.includes("429")||lower.includes("quota")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"AI is offline. The owner needs to configure the Gemini API key in Supabase.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
    addAiChatMessage("bot",friendly);
-   if(aiChatStatus)aiChatStatus.textContent=" ";
-  }finally{aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client||!aiConfigured;aiChatInput?.focus();}
+   if(aiChatStatus)aiChatStatus.textContent=friendly;
+  }finally{
+   aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client||!aiConfigured;aiChatInput?.focus();
+  }
  });
+ checkAiAvailability();
  shareToggle?.addEventListener("click",async()=>{
    if(aiPanel)aiPanel.hidden=true;
    const shareData={title:"edcarSky Professional Online Portfolio",text:"Visit edcarSky Professional Online Portfolio.",url:portfolioUrl};
