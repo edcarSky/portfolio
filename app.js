@@ -253,12 +253,12 @@
      if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide · Respectful language only.";
     }else{
      aiChatSend.disabled=true;
-     if(aiChatStatus)aiChatStatus.textContent="Gemini API key is not configured in Supabase. The assistant is connected to its server but is not ready to answer yet.";
+     if(aiChatStatus)aiChatStatus.textContent="The AI assistant is temporarily unavailable. Please try again shortly or use one of the contact icons for a direct reply.";
     }
    }catch(error){
     aiAvailabilityChecked=false;aiConfigured=false;
     aiChatSend.disabled=true;
-    if(aiChatStatus)aiChatStatus.textContent="AI connection check failed. Please retry. If this continues, the owner needs to check the Gemini service setup.";
+    if(aiChatStatus)aiChatStatus.textContent="The AI assistant is temporarily unavailable. Please try again shortly or use one of the contact icons for a direct reply.";
    }finally{aiHealthCheck=null;}
   })();
   return aiHealthCheck;
