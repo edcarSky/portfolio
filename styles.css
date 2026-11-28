@@ -1622,3 +1622,10 @@ body.document-access-open{overflow:hidden}
 .ai-chat-compose button,.ai-chat-compose button.is-loading{background:#557FA3!important;color:#FFFFFF!important}
 .ai-chat-compose button:hover:not(:disabled){background:#3F688D!important}
 .ai-chat-status{background:#F8FBFE!important;color:#49647B!important}
+
+
+/* AI chat fixes: profile photo and readable direct-contact label. */
+.ai-chat-direct>span{color:#000000!important;font-weight:850!important}
+.ai-chat-status{color:#000000!important}
+.ai-chat-logo.ai-chat-avatar{display:block!important;width:48px!important;height:48px!important;flex:0 0 48px!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;overflow:hidden!important;background:#fff!important}
+@media(max-width:620px){.ai-chat-logo.ai-chat-avatar{width:43px!important;height:43px!important;flex-basis:43px!important}}
