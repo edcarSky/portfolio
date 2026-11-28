@@ -73,8 +73,11 @@
  const documentLibrary=$("#documentLibrary");
  const documentAuthMessage=$("#documentAuthMessage");
  let documentAuthUser=null;
+ const allowedDocumentProviders=new Set(["google","facebook","custom:tiktok","custom:instagram","linkedin_oidc"]);
  const updateDocumentAccess=(user)=>{
-  documentAuthUser=user||null;
+  const appMeta=user?.app_metadata||{};
+  const linkedProviders=[appMeta.provider,...(Array.isArray(appMeta.providers)?appMeta.providers:[])].filter(Boolean);
+  documentAuthUser=user&&linkedProviders.some(provider=>allowedDocumentProviders.has(provider))?user:null;
   if(documentAuthGate)documentAuthGate.hidden=!!documentAuthUser;
   if(documentLibrary)documentLibrary.hidden=!documentAuthUser;
   if(documentAuthUser&&documentAccessStatus)documentAccessStatus.textContent="Identity verified. Published CV and cover-letter access enabled.";
@@ -134,8 +137,6 @@
   if(inquiryTypeField)inquiryTypeField.required=enabled;
   if(inquiryConsentField)inquiryConsentField.required=enabled;
  };
- const originalRevealInquiryDetails=revealInquiryDetails;
- const originalHideInquiryDetails=hideInquiryDetails;
  const applySocialProfile=async(user)=>{
   if(!user)return;
   const meta=user.user_metadata||{};
