@@ -263,6 +263,12 @@
   })();
   return aiHealthCheck;
  };
+ aiChatInput?.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
+   event.preventDefault();
+   if(!aiChatSend?.disabled)aiChatForm?.requestSubmit();
+  }
+ });
  aiChatForm?.addEventListener("submit",async event=>{
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
