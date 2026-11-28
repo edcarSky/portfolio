@@ -1595,3 +1595,29 @@ body.document-access-open{overflow:hidden}
 @keyframes ai-chat-spin{to{transform:rotate(360deg)}}
 @media(max-width:620px){.ai-chat-panel{width:min(370px,calc(100vw - 68px));right:47px;border-radius:17px!important}.ai-chat-logo{width:43px;height:43px;flex-basis:43px}.ai-chat-messages{height:270px;padding:13px!important}.ai-chat-bubble{font-size:12px!important}.ai-chat-compose{padding:10px!important}.ai-chat-compose textarea{font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){.ai-chat-compose button.is-loading:after{animation-duration:1.8s}}
+
+
+/* 29 Nov 2026: clickable AA+/SSP+ cards, profile-photo identity, lighter chat palette. */
+.ai-tech-card{position:relative;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.ai-tech-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(30,55,80,.14)}
+.ai-tech-card:focus-within{outline:3px solid #8CAFCB;outline-offset:3px}
+.ai-tech-card-link{position:absolute;inset:0;z-index:2;display:block;border-radius:inherit;text-decoration:none!important;color:transparent!important;font-size:0!important;outline-offset:4px}
+.ai-tech-card-link:focus-visible{outline:3px solid #7EA9CF}
+.ai-tech-card .ai-tech-text-link{display:none!important}
+.ai-chat-panel{background:#F4F8FD!important;border-color:#B9D0E4!important;color:#233B52!important}
+.ai-chat-head{background:linear-gradient(125deg,#DCEBFA 0%,#C8DDF1 58%,#EADCE6 100%)!important;border-bottom:1px solid #B5CADC!important;color:#203A53!important}
+.ai-chat-head strong{color:#203A53!important}
+.ai-chat-head small{color:#3D5870!important}
+.ai-chat-head button{background:#FFFFFFB8!important;border-color:#9DB8CE!important;color:#29445E!important}
+.ai-chat-logo{background:transparent!important;border:2px solid #FFFFFF!important;box-shadow:0 2px 10px rgba(36,65,91,.16)!important;object-fit:cover!important;padding:0!important}
+.ai-chat-direct{background:#EAF1F8!important;border-color:#CFDCE8!important}
+.ai-chat-direct>span{color:#29465F!important}
+.ai-chat-messages{background:#EDF4FA!important}
+.ai-chat-bubble.bot{background:#FFFFFF!important;border-color:#C8D8E5!important;color:#243E55!important}
+.ai-chat-bubble.user{background:#CFE2F4!important;border-color:#AFC9E0!important;color:#1E3B55!important}
+.ai-chat-compose{background:#F8FBFE!important;border-color:#D0DDE8!important}
+.ai-chat-compose textarea{background:#FFFFFF!important;color:#203B53!important;border-color:#AFC4D5!important}
+.ai-chat-compose textarea::placeholder{color:#617B91!important}
+.ai-chat-compose button,.ai-chat-compose button.is-loading{background:#557FA3!important;color:#FFFFFF!important}
+.ai-chat-compose button:hover:not(:disabled){background:#3F688D!important}
+.ai-chat-status{background:#F8FBFE!important;color:#49647B!important}
