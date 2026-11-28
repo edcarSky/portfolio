@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://edcarsky.github.io/portfolio/styles.css?v=20261128-final3">
+<link rel="stylesheet" href="https://edcarsky.github.io/portfolio/styles.css?v=20261129-socialai1">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/slides.css?v=20261128-final3">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/details.css?v=20261128-final3">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/story-layout.css?v=20261128-final3">
@@ -416,11 +416,15 @@ body{color:var(--section-ink)}
       <span class="document-auth-kicker">PROFESSIONAL DOCUMENT ACCESS</span>
       <h3 id="documentAuthTitle">Connect to continue.</h3>
       <p id="documentAuthDescription">Connect one of your social accounts to verify your identity before viewing or downloading the requested document. Your account is used for access verification, not public display.</p>
-      <div class="document-auth-options">
-        <button type="button" class="social-auth-button google-auth" data-oauth-provider="google" data-oauth-return="documents" aria-label="Continue with Google" title="Continue with Google"><span class="auth-mark">G</span><span>Continue with Google</span></button>
-        <button type="button" class="social-auth-button facebook-auth" data-oauth-provider="facebook" data-oauth-return="documents" aria-label="Continue with Facebook" title="Continue with Facebook"><span class="auth-mark">f</span><span>Continue with Facebook</span></button>
+      <p class="document-auth-intro">Connect one social account before viewing or downloading your CV and cover letter. Your account details are used for access verification and are not displayed publicly.</p>
+      <div class="document-auth-options document-auth-social-grid">
+        <button type="button" class="social-auth-button google-auth" data-oauth-provider="google" data-oauth-return="documents" aria-label="Connect YouTube with Google" title="Connect YouTube with Google"><img src="https://cdn.simpleicons.org/youtube/FF0033" alt=""><span>Connect YouTube / Google</span></button>
+        <button type="button" class="social-auth-button facebook-auth" data-oauth-provider="facebook" data-oauth-return="documents" aria-label="Connect Facebook" title="Connect Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt=""><span>Connect Facebook</span></button>
+        <button type="button" class="social-auth-button tiktok-auth" data-oauth-provider="custom:tiktok" data-oauth-return="documents" aria-label="Connect TikTok" title="Connect TikTok"><img src="https://cdn.simpleicons.org/tiktok/111111" alt=""><span>Connect TikTok</span></button>
+        <button type="button" class="social-auth-button instagram-auth" data-oauth-provider="custom:instagram" data-oauth-return="documents" aria-label="Connect Instagram" title="Connect Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt=""><span>Connect Instagram</span></button>
+        <button type="button" class="social-auth-button linkedin-auth" data-oauth-provider="linkedin_oidc" data-oauth-return="documents" aria-label="Connect LinkedIn" title="Connect LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt=""><span>Connect LinkedIn</span></button>
       </div>
-      <p id="documentAuthMessage" class="document-auth-message" role="status" aria-live="polite">Choose Google or Facebook to verify access. Your profile details will not appear publicly.</p>
+      <p id="documentAuthMessage" class="document-auth-message" role="status" aria-live="polite">Choose one account to continue. You will return to this section after sign-in.</p>
     </div>
     <div id="documentLibrary" class="document-cards" hidden>
       <p id="documentAccessStatus" class="document-access-status" role="status" aria-live="polite">Identity verified. Published documents are available.</p>
@@ -692,7 +696,7 @@ body{color:var(--section-ink)}
       <div class="form-heading"><span>EMPLOYER & CLIENT INQUIRY</span><small>Private submission</small></div>
       <div class="inquiry-primary">
         <label>Full name<input name="full_name" required maxlength="120" autocomplete="name" placeholder="Your full name"></label>
-        <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@company.com"></label>
+        <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="yours@youremail.com"></label>
         <label>Brief message<textarea name="message" required maxlength="3000" rows="3" placeholder="How may we connect?"></textarea></label>
       </div>
       <button type="button" class="inquiry-expand" id="inquiryExpand" aria-expanded="false" aria-controls="inquiryExtra">Add details or connect an account <span aria-hidden="true">＋</span></button>
@@ -701,21 +705,21 @@ body{color:var(--section-ink)}
           <p class="social-connect-title">CONNECT WITH AN ACCOUNT</p>
           <p class="social-connect-copy">Connect to prefill available name and email details. Review the details before sending your inquiry.</p>
           <div class="social-connect-buttons">
-            <button type="button" class="social-auth-button google-auth" data-oauth-provider="google" aria-label="Continue with Google" title="Continue with Google"><span class="auth-mark">G</span></button>
-            <button type="button" class="social-auth-button facebook-auth" data-oauth-provider="facebook" aria-label="Continue with Facebook" title="Continue with Facebook"><span class="auth-mark">f</span></button>
-            <a class="social-auth-button tiktok-auth social-profile-link" href="https://www.tiktok.com/@edcarsky" target="_blank" rel="noopener" aria-label="Visit TikTok profile" title="Visit TikTok profile"><span class="auth-mark">♪</span></a>
-            <a class="social-auth-button instagram-auth social-profile-link" href="https://www.instagram.com/edcarsky/" target="_blank" rel="noopener" aria-label="Visit Instagram profile" title="Visit Instagram profile"><span class="auth-mark">◎</span></a>
-            <button type="button" class="social-auth-button x-auth" disabled aria-label="X sign-in unavailable" title="X sign-in unavailable"><span class="auth-mark">𝕏</span></button>
+            <button type="button" class="social-auth-button google-auth" data-oauth-provider="google" aria-label="Connect YouTube with Google" title="Connect YouTube with Google"><img src="https://cdn.simpleicons.org/youtube/FF0033" alt=""></button>
+            <button type="button" class="social-auth-button facebook-auth" data-oauth-provider="facebook" aria-label="Connect Facebook" title="Connect Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt=""></button>
+            <button type="button" class="social-auth-button tiktok-auth" data-oauth-provider="custom:tiktok" aria-label="Connect TikTok" title="Connect TikTok"><img src="https://cdn.simpleicons.org/tiktok/111111" alt=""></button>
+            <button type="button" class="social-auth-button instagram-auth" data-oauth-provider="custom:instagram" aria-label="Connect Instagram" title="Connect Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt=""></button>
+            <button type="button" class="social-auth-button linkedin-auth" data-oauth-provider="linkedin_oidc" aria-label="Connect LinkedIn" title="Connect LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt=""></button>
           </div>
-          <small id="tiktokAuthNote" class="social-auth-note">Google and Facebook sign-in are used for document access when enabled. TikTok and Instagram buttons open your public profiles, they are not sign-in providers. Social sign-in is optional.</small>
+          <small id="tiktokAuthNote" class="social-auth-note">YouTube sign-in uses Google. Review the details returned by your selected account before sending.</small>
           <p id="socialAuthMessage" class="social-auth-message" aria-live="polite">You may also complete the form manually below.</p>
         </div>
         <div class="manual-entry-label">OPTIONAL DETAILS</div>
         <label>Company / organization<input name="company" maxlength="160" autocomplete="organization" placeholder="Company or organization"></label>
         <label>Professional affiliation / position<input name="affiliation" maxlength="120" placeholder="HR Manager, Recruiter, Client, etc."></label>
         <label>Contact number<input name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+63"></label>
-        <label>Inquiry type<select name="inquiry_type" required><option value="">Select one</option><option>Employment opportunity</option><option>Client / business inquiry</option><option>Professional collaboration</option><option>Portfolio feedback</option><option>Other</option></select></label>
-        <label class="consent"><input type="checkbox" name="consent" required><span>I have read the <a href="https://edcarsky.github.io/portfolio/privacy.html" target="_blank">Privacy Notice</a> and consent to the processing of my information to respond to this inquiry.</span></label>
+        <label>Inquiry type<select name="inquiry_type"><option value="">Select one</option><option>Employment opportunity</option><option>Client / business inquiry</option><option>Professional collaboration</option><option>Portfolio feedback</option><option>Other</option></select></label>
+        <label class="consent"><input type="checkbox" name="consent"><span>I have read the <a href="https://edcarsky.github.io/portfolio/privacy.html" target="_blank">Privacy Notice</a> and consent to the processing of my information to respond to this inquiry.</span></label>
         <button class="button button-dark submit-button" type="submit">Send private inquiry ↗</button>
         <p id="formMessage" class="form-message" aria-live="polite">Your inquiry is private and will not appear publicly.</p>
       </div>
@@ -725,6 +729,36 @@ body{color:var(--section-ink)}
 
 <section id="recommendations" class="testimonial-section">
  <div class="section-wrap testimonial-inner"><div><div class="section-kicker">13 / PROFESSIONAL RECOMMENDATIONS</div><h2>Words from<br><em>people I've worked with.</em></h2><p data-content-key="testimonial_intro">Read professional feedback here without leaving this portfolio. Select a recommendation to open the complete comment, then use the details link to review the wider professional background.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="recommendations-story">Explore details <span aria-hidden="true">↗</span></a></div><div id="testimonials" class="testimonial-list" aria-live="polite"></div></div>
+</section>
+
+<section id="ai-technologies" class="ai-technologies-section">
+  <div class="section-wrap ai-tech-wrap">
+    <div class="section-kicker">14 / AI TECHNOLOGIES</div>
+    <div class="ai-tech-heading">
+      <div>
+        <p class="ai-tech-eyebrow">THE AI ERA · HUMAN PURPOSE · RESPONSIBLE USE</p>
+        <h2>Technology that helps us<br><em>move work forward.</em></h2>
+      </div>
+      <p class="ai-tech-lead">We are now part of the AI era. Used responsibly, AI helps turn ideas into useful work, speeds up everyday tasks and supports better decisions. In content creation, it assists with video improvement, thumbnail concepts, editing, research, planning and promotion. Human judgment, originality, privacy and platform rules must guide every use. AI should help people do good work, never support harm, deception or abuse.</p>
+    </div>
+    <div class="ai-tech-program-grid">
+      <article class="ai-tech-card ai-aa-card">
+        <span class="ai-tech-number">01</span>
+        <p class="ai-tech-label">ANALYTICS & CHANNEL ACTIVATION</p>
+        <h3>AA+ Programs</h3>
+        <p>AA+ is Team edcarSky's proprietary analytics and channel-activation framework. It helps creators interpret available channel data through content diagnostics, audience fit, topic research, title and thumbnail packaging, opening-hook review, retention analysis, traffic sources, returning viewers, SEO and monetization readiness. The goal is clearer performance signals and better-informed content decisions across supported platforms. Platform systems independently control discovery, ranking and monetization.</p>
+        <a href="#portfolioDetailModal" class="ai-tech-text-link" data-detail-story="AA+ Programs">AA+ PROGRAMS <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="ai-tech-card ai-ssp-card">
+        <span class="ai-tech-number">02</span>
+        <p class="ai-tech-label">SOCIAL SHARING & PROMOTION</p>
+        <h3>SSP+ Programs</h3>
+        <p>SSP+ provides structured campaign planning, audience discovery, selected-video promotion, social distribution workflows and post-campaign performance review. It helps place content before relevant audiences and organize organic sharing, with paid distribution clearly identified when used. The purpose is genuine discovery and real audience interest, not artificial activity or inflated metrics.</p>
+        <a href="#portfolioDetailModal" class="ai-tech-text-link" data-detail-story="SSP+ Programs">SSP+ PROGRAMS <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+    <p class="ai-tech-footnote">AI and creator-support tools assist the work. They do not replace human responsibility or guarantee reach, views, subscribers, watch hours, revenue or monetization approval.</p>
+  </div>
 </section>
 <div id="testimonialModal" class="testimonial-modal" hidden role="dialog" aria-modal="true" aria-labelledby="testimonialModalTitle"><div class="testimonial-modal-backdrop" data-close-testimonial></div><div class="testimonial-modal-panel"><button type="button" class="testimonial-modal-close" data-close-testimonial aria-label="Close testimonial">×</button><div class="section-kicker">PROFESSIONAL TESTIMONIAL</div><h2 id="testimonialModalTitle">Recommendation</h2><blockquote id="testimonialModalQuote"></blockquote><p id="testimonialModalAuthor"></p></div></div>
 </main>
@@ -758,7 +792,7 @@ body{color:var(--section-ink)}
 <script src="https://edcarsky.github.io/portfolio/config.js"></script>
 <script data-goatcounter="https://edcarsky.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261128-final3"></script>
-<script src="https://edcarsky.github.io/portfolio/app.js?v=20261128-authgate1"></script>
+<script src="https://edcarsky.github.io/portfolio/app.js?v=20261129-socialai1"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261128-final3" defer></script>
 
 </body></html>
