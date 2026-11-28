@@ -253,13 +253,13 @@
      aiChatSend.disabled=false;
      if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide · Respectful language only.";
     }else{
-     aiChatSend.disabled=!client;
-     if(aiChatStatus)aiChatStatus.textContent=" ";
+     aiChatSend.disabled=true;
+     if(aiChatStatus)aiChatStatus.textContent="AI is offline. The owner must add GEMINI_API_KEY in Supabase Edge Function Secrets.";
     }
    }catch(error){
     aiAvailabilityChecked=false;aiConfigured=false;
-    aiChatSend.disabled=!client;
-    if(aiChatStatus)aiChatStatus.textContent=" ";
+    aiChatSend.disabled=true;
+    if(aiChatStatus)aiChatStatus.textContent="AI connection unavailable. Check the Supabase Edge Function deployment.";
    }finally{aiHealthCheck=null;}
   })();
   return aiHealthCheck;
@@ -279,6 +279,7 @@
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!client||!aiChatSend)return;
+  if(!aiConfigured){if(aiChatStatus)aiChatStatus.textContent="AI is offline. GEMINI_API_KEY is missing from Supabase Edge Function Secrets.";await checkAiAvailability(true);return;}
   aiChatSending=true;aiChatSend.disabled=!client;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
   addAiChatMessage("user",message);aiChatInput.value="";
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
@@ -296,7 +297,7 @@
    const friendly=detail.includes("429")||detail.toLowerCase().includes("quota")?"Gemini is busy. Please try again in a moment.":"I couldn't complete that response. Please try again.";
    addAiChatMessage("bot",friendly);
    if(aiChatStatus)aiChatStatus.textContent=" ";
-  }finally{aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client;aiChatInput?.focus();}
+  }finally{aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client||!aiConfigured;aiChatInput?.focus();}
  });
  shareToggle?.addEventListener("click",async()=>{
    if(aiPanel)aiPanel.hidden=true;
