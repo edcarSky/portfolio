@@ -4,11 +4,11 @@ create policy "Portfolio owner only job documents"
 on public.job_documents as restrictive for all to authenticated
 using (
   owner_id = (select auth.uid())
-  and ((select auth.jwt())->>'email') = 'edcarsky@gmail.com'
+  and (select public.is_portfolio_owner())
 )
 with check (
   owner_id = (select auth.uid())
-  and ((select auth.jwt())->>'email') = 'edcarsky@gmail.com'
+  and (select public.is_portfolio_owner())
 );
 
 drop policy if exists "Portfolio owner only job applications" on public.job_applications;
@@ -16,11 +16,11 @@ create policy "Portfolio owner only job applications"
 on public.job_applications as restrictive for all to authenticated
 using (
   owner_id = (select auth.uid())
-  and ((select auth.jwt())->>'email') = 'edcarsky@gmail.com'
+  and (select public.is_portfolio_owner())
 )
 with check (
   owner_id = (select auth.uid())
-  and ((select auth.jwt())->>'email') = 'edcarsky@gmail.com'
+  and (select public.is_portfolio_owner())
 );
 
 drop policy if exists "Portfolio owner only private job storage" on storage.objects;
@@ -29,14 +29,14 @@ on storage.objects as restrictive for all to authenticated
 using (
   bucket_id <> 'job-application-private'
   or (
-    ((select auth.jwt())->>'email') = 'edcarsky@gmail.com'
+    (select public.is_portfolio_owner())
     and (storage.foldername(name))[1] = (select auth.uid())::text
   )
 )
 with check (
   bucket_id <> 'job-application-private'
   or (
-    ((select auth.jwt())->>'email') = 'edcarsky@gmail.com'
+    (select public.is_portfolio_owner())
     and (storage.foldername(name))[1] = (select auth.uid())::text
   )
 );
