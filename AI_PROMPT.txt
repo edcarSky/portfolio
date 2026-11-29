@@ -40,10 +40,10 @@ Instagram: https://www.instagram.com/edcarsky/
 LinkedIn recommendations: https://www.linkedin.com/in/edcarsky/details/recommendations/?detailScreenTabIndex=2
 
 Contact:
-WhatsApp: https://wa.me/639177832874
+WhatsApp: [PRIVATE WHATSAPP DESTINATION REMOVED. USE AN OWNER-APPROVED NUMBER-FREE SHORT LINK.]
 Facebook Messenger: https://m.me/edcarSkyglive
-Email: edcarsky@yahoo.com
-Admin account email supplied by owner: edcarsky@gmail.com
+Email: [PRIVATE EMAIL REMOVED]
+Admin account email supplied by owner: [OWNER IDENTITY MUST BE CONFIGURED SERVER-SIDE. DO NOT PUBLISH OWNER EMAIL.]
 
 Test every supplied link for correct destination, redirects, mobile behavior and visible link text. The YouTube channel URL above is the owner's corrected official URL. Remove obsolete YouTube handle URLs wherever they remain. Do not silently change supplied URLs.
 
@@ -307,7 +307,7 @@ The public section must show one testimonial bubble/card at a time, labeled “T
 Footer currently uses GoatCounter visit_count with path TOTAL. The live footer displays “Counter unavailable” per owner's report. Verify GoatCounter's “Allow adding visitor counts on your website” setting and actual TOTAL count endpoint. Do not fabricate a count. Current code's retry loop alone does not prove service availability.
 
 10. ADMIN / SUPABASE PASSWORD DISTINCTION
-The Supabase SQL Editor/database password is not the same as the website Admin user's Auth password. Never invent or place a password in the repository. Confirm whether the user is blocked at Supabase Dashboard login, database password prompt, or the portfolio Admin sign-in. The website Admin account must exist in Supabase Authentication with the authorized email edcarsky@gmail.com. If it does not exist, an authorized project owner must create it or use the Supabase password recovery flow. Never expose the database password or service-role key.
+The Supabase SQL Editor/database password is not the same as the website Admin user's Auth password. Never invent or place a password in the repository. Confirm whether the user is blocked at Supabase Dashboard login, database password prompt, or the portfolio Admin sign-in. The website Admin account must exist in Supabase Authentication with the authorized email [OWNER IDENTITY MUST BE CONFIGURED SERVER-SIDE. DO NOT PUBLISH OWNER EMAIL.]. If it does not exist, an authorized project owner must create it or use the Supabase password recovery flow. Never expose the database password or service-role key.
 
 11. MOBILE AND DESKTOP QA
 Owner requires browser verification on desktop and mobile. Report each feature PASS/FAIL/BLOCKED/NOT TESTED with evidence. GitHub Pages workflow success is deployment evidence only, not proof of browser rendering, OAuth, database, document links, counter, or mobile visual correctness. Do not claim browser QA complete without real browser screenshots or automation.
@@ -350,7 +350,7 @@ Official social links:
 - TikTok: https://www.tiktok.com/@edcarsky
 - Instagram: https://www.instagram.com/edcarsky/
 - Messenger: https://www.m.me/edcarSkyglive
-- WhatsApp: https://wa.me/639177832874
+- WhatsApp: [PRIVATE WHATSAPP DESTINATION REMOVED. USE AN OWNER-APPROVED NUMBER-FREE SHORT LINK.]
 - Daily LIVE: https://youtu.be/Lr1EhZJfoXM
 - Team intro: https://www.youtube.com/watch?v=JRnKG9kY1cI
 - SSP+ tactics: https://www.youtube.com/watch?v=XAaHeeI-HCg
