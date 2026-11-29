@@ -151,7 +151,7 @@
  const inquiryConsentField=inquiryForm?.elements.consent;
  const setInquiryExtraRequirements=(enabled)=>{
   if(inquiryTypeField)inquiryTypeField.required=enabled;
-  if(inquiryConsentField)inquiryConsentField.required=enabled;
+  if(inquiryConsentField)inquiryConsentField.required=true;
  };
  const applySocialProfile=async(user)=>{
   if(!user)return;
