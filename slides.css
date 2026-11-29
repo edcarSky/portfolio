@@ -497,3 +497,6 @@
 @media(max-width:800px){
   .intro-deck .deck-slide{height:auto!important;max-height:none!important;min-height:calc(100svh - 65px)!important}
 }
+
+/* Hero footer text stays readable over the dark slide surface. */
+.intro-deck .deck-slide .hero-bottom{color:#c0d0e2!important}
