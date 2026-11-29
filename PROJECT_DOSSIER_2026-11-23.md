@@ -23,7 +23,7 @@ The exact owner-supplied red “edcarSky g! live” logo has not been recovered 
 - TikTok: https://www.tiktok.com/@edcarsky
 - Instagram: https://www.instagram.com/edcarsky/
 - Messenger: https://www.m.me/edcarSkyglive
-- WhatsApp: https://wa.me/639177832874
+- WhatsApp: [WhatsApp direct link paused until a number-free public link is approved]
 - Daily LIVE: https://youtu.be/Lr1EhZJfoXM
 - Team introduction: https://www.youtube.com/watch?v=JRnKG9kY1cI
 - SSP+ program tactics: https://www.youtube.com/watch?v=XAaHeeI-HCg
@@ -41,7 +41,7 @@ The exact owner-supplied red “edcarSky g! live” logo has not been recovered 
 | Team milestones | QUALIFIED | User-supplied/team-reported historic figures; clearly labeled unaudited, not guarantees. |
 | CV and cover letter pages | PASS - source | cv.html and cover-letter.html exist; index links to them. Public browser rendering still needs verification. |
 | Supabase CV/cover-letter PDF records | NOT PRESENT / NOT VERIFIED | No published PDF records/files were found in prior Supabase inspection. HTML pages are the current fallback, not uploaded PDFs. |
-| Admin owner account | BLOCKED | No Auth user for edcarsky@gmail.com was found in prior check. Do not claim Admin login/upload works. |
+| Admin owner account | BLOCKED | Owner Auth account exists and the server-enforced portfolio_owner claim is set. Fresh sign-in and live Admin operations still require browser verification. |
 | Supabase Storage upload | NOT TESTED | No owner-authenticated Admin upload session completed. |
 | Contact form | BLOCKED | Supabase config/OAuth/database end-to-end submission not verified. Use WhatsApp, Messenger or email as current contact alternatives. |
 | Google/Facebook OAuth | NOT TESTED | UI exists; provider credentials/callback and end-to-end login remain unverified. |
@@ -102,7 +102,7 @@ Verification: source fetched after update; confirmed three teaser cards, three n
 - Security advisor: no findings.
 - Performance advisor: one INFO unused index on testimonials.inquiry_id_idx; one WARN multiple permissive INSERT policies on inquiries (visitor insert plus owner-management policy). This is a performance advisory, not a confirmed security exposure. Review policy consolidation separately.
 - Database currently has zero inquiry, public_documents and testimonial rows. site_settings contains profile_photo but its value is empty.
-- Auth query returned no owner user for edcarsky@gmail.com. Admin login is therefore not ready for owner use until the account is created/invited and sign-in is verified.
+- The owner Auth account now has the portfolio_owner app_metadata claim. Sign out and sign in again to refresh the JWT, then test Admin and upload operations in the live interface.
 
 ### Feature audit status
 - Source present: hero, creator videos, professional profile, journey, social links, CV/cover-letter HTML pages, Community teaser cards with expandable details, Messenger AI CTA, inquiry form markup, testimonials host, GoatCounter counter hook, theme selector, admin dashboard UI, PDF upload code and profile-image upload code.
