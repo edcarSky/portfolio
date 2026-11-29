@@ -449,3 +449,43 @@ Minimum QA checks:
 - Mobile QA: pending.
 - Functional browser QA: pending.
 - Offline ZIP: pending. Build it from the exact successful deployed commit, then inspect ZIP integrity and verify the final file path before sharing.
+
+
+## 29 November 2026 — Full audit and controlled repair update
+
+### Repository and service baseline
+- Canonical production homepage: `index.html`. `color.html` remains a reference page and is not the production homepage.
+- The current repository tree and dated project reports were reviewed. The master AI instructions were consolidated into Version 7.0 in `AI_PROMPT.txt`.
+- A permanent issue register was added at `PORTFOLIO_AUDIT_REGISTER.md`.
+- Supabase project is active. `portfolio-ai-chat` is active at version 7.
+
+### Security and privacy corrections
+- Replaced hardcoded owner-email policy checks with a server-controlled Auth `app_metadata.role` claim and `public.is_portfolio_owner()`. Admin, Edit Page and Job Center source now use the owner-role RPC.
+- The owner claim is set in Supabase. Sign out and sign in again to refresh the owner's JWT before testing.
+- Replaced broad authenticated document Storage reads with a published-record-only authenticated read policy. Removed anonymous CV object access. The resulting policy was queried after migration.
+- Made the Privacy Notice source publicly readable without social login.
+- Removed phone-number-based WhatsApp, Viber and Telegram destinations from current homepage and reference-page source. Their controls currently fall back to the private inquiry form until the owner supplies number-free public links.
+- Removed private email and mobile values from current tracked text files and SQL runbooks. Earlier Git commits still retain historical values; a history rewrite is a separate destructive operation and requires owner approval.
+
+### Design and editing corrections
+- Removed conflicting square-corner CSS declarations for the Community logo and centered the mobile logo.
+- Created `assets/edcarsky-glive-logo.png`, a transparent circular PNG derived from the owner-supplied artwork, and changed the homepage and reference page to use it.
+- Replaced identified brown and warm beige theme values in the homepage, shared styles, slide styles, Admin and reference pages with cool blue-gray and slate values.
+- Improved Admin labels, helper text, input sizing and status readability.
+- Improved Edit Page labels, helper text, textareas, status feedback sizing and mobile layout. The Edit Page remains text-only.
+
+### AI Assistant runtime diagnosis
+- Supabase logs show six actual POST requests to `portfolio-ai-chat`, all HTTP 503, with no HTTP 200 response in the inspected log set.
+- The deployed function source returns HTTP 503 when `GEMINI_API_KEY` is missing.
+- The secret value was not inspected and must never be exposed. Verify the secret in Supabase Edge Function Secrets, then test a real visitor message and visible answer.
+- The private AI test page now uses the deployed `portfolio-ai-chat` endpoint and the owner-role check. Owner AI and Business Development AI options are disabled because separate deployed endpoints are not registered.
+
+### Remaining acceptance work
+- Confirm GitHub Pages deployment for the latest commit and verify the deployed page.
+- Test owner, authenticated non-owner and anonymous access to documents and private records.
+- Test the actual AI POST after the Gemini secret is configured.
+- Restore direct WhatsApp, Viber and Telegram app links only after number-free public destinations are supplied.
+- Verify the circular PNG logo and all text/background contrast in the rendered site.
+- Test all social links, OAuth providers, forms, testimonials, visitor counter, Admin operations and Job Center.
+- Test desktop, tablet, Android Chrome and iOS Safari at the approved viewport sizes.
+- Create and verify the offline ZIP from the exact final production commit.
