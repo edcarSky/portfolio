@@ -12,12 +12,16 @@
     "500+": "Earlier Team edcarSky materials reported support and management activity involving more than 500 YouTube channels. The later 2026 Official Creator Guide reports 3,000+ channels assisted through monetization and organic-growth programs. These figures come from different program reporting periods and definitions, so the website now uses the latest 2026 figure for the main milestone display.",
     "200+": "Team edcarSky reports that more than 200 channels received support through monetization-related work. Platform approval and monetization decisions remain with the platform. The figure describes supported outcomes, not a guarantee for future participants.",
     "2,000+": "More than 2,000 channel or content promotion activities have been reported through Team edcarSky organic programs. Promotion focuses on content discovery and distribution. It does not mean guaranteed views, subscribers, watch hours or revenue.",
-    "100+": "In 2026, Team edcarSky reported supporting more than 100 demonetized channels through repair and recovery work. Support includes reviewing channel issues, policy-aware guidance and recovery steps. YouTube independently reviews appeals and decides whether monetization is restored.",
+    "100+": "TEAM EDCARSKY CHANNEL RECOVERY\n\nTeam edcarSky reports supporting more than 100 demonetized channels through channel review, policy-aware guidance and recovery work. The reported outcomes include channels that regained monetization after corrective work and platform review. YouTube independently assesses each channel and makes every final decision.\n\nWHAT THE SUPPORT COVERS\n\nReview channel notices and available analytics, identify content or channel issues for the owner to assess, organize policy-aware remediation steps, and help creators understand the appeal or reapplication process. No recovery outcome is guaranteed.",
+    "2020–2023": "PROGRAM FOUNDATION\n\nThe 2020–2023 period covers the early program foundation, creator-support activity and development of analytics-led channel guidance. The focus was to help creators understand channel performance and identify practical improvements.",
+    "2024–2026": "STRUCTURED CREATOR SUPPORT\n\nThe 2024–2026 period brought AA+ channel reviews, SSP+ selected-content promotion, creator education and ongoing community support into a more structured service approach. Team edcarSky reports recovery support for more than 100 demonetized channels during 2026. Individual platform decisions remain independent.",
+    "2027–ACTIVE": "CONTINUING CHANNEL-CARE SUPPORT\n\nThis card describes the planned continuation of Team edcarSky services from 2027 onward. Support is intended to include ongoing channel-health reviews, content and metadata clean-up with the owner's approval, AA+ analytics and SSP+ selected-content promotion for active members and clients. It is a forward-looking service plan, not a claim that future results have already occurred.",
+    "GLOBAL CLIENTS": "LOCAL AND INTERNATIONAL CLIENTS\n\nTeam edcarSky has worked with local and international creators, including current and former clients who entrusted the team with creator-support services. Their identities and private channel information are not published. Services are discussed according to each client's needs, available channel data and applicable platform rules.",
     "Verified YouTube Channels": "Selected creator outcomes include clients whose YouTube channels achieved the platform's verification milestone. Verification is decided by YouTube and is not issued or controlled by Team edcarSky.",
     "1.8M+ Views": "A client content milestone reported by Team edcarSky exceeded 1.8 million views. This is an individual campaign or content outcome. Results vary by channel, topic, audience and platform distribution.",
     "8 Months Continuous Earning": "A reported client outcome involved eight consecutive months of earnings while participating in organic programs. This is an individual historical result, not a promise of income or a typical result for every creator.",
-    "AA+ Programs": "AA+ provides structured channel analytics, monitoring and performance support. It reviews available metrics such as views, impressions, click-through rate (CTR), audience retention, watch time and traffic sources. It identifies older, underperforming and low-visibility videos for human review, then provides data-based recommendations on titles, thumbnails, audience fit, content structure and discoverability. Technical support organizes video URLs, monitoring records, session records, error diagnostics and channel-performance reports. Reporting compares results over time. Reports must separate actual YouTube data from calculated recommendations and unavailable metrics. This public description does not present automated playback as a legitimate growth method. Automated playback intended to increase views or watch hours is not a legitimate YouTube Partner Program growth method. Pros include organized reviews, reports and performance insights. Limitations include dependence on accurate available data and regular review. No ranking, reach or monetization result is guaranteed.",
-    "SSP+ Programs": "SSP+ means Social Sharing and Promotion. It provides structured promotional distribution for selected videos through legitimate promotional channels. Support includes campaign planning, audience discovery, social-sharing workflows, selected-video distribution and post-campaign performance review. AA+ helps creators understand what is happening in their channel data; SSP+ helps distribute selected content to support additional opportunities for relevant discovery. Organic reach and paid distribution, where used, must be identified separately. Pros include additional promotional exposure and discovery opportunities. Limitations include no guaranteed views, retention, subscribers, watch hours or monetization. Regular YouTube livestream sessions give creators an opportunity to ask questions, discuss channel concerns and learn from shared experiences.",
+    "AA+ Programs": "AA+ ANALYTICS & CHANNEL HEALTH\n\nAA+ provides structured channel analytics, monitoring and performance support. It reviews available metrics such as impressions, views, click-through rate (CTR), audience retention, watch time and traffic sources.\n\nWHAT WE REVIEW\n\nThe team checks dormant or underperforming videos, changes in audience response, unclear channel positioning, outdated titles or descriptions, thumbnail presentation and publishing patterns. Where channel notices or policy concerns exist, the owner receives guidance to review the issue against the platform's own rules. Analytics alone do not prove a policy violation or guarantee that a platform will recommend a video.\n\nHOW AA+ HELPS\n\nAA+ organizes available channel data, identifies areas for human review and provides practical recommendations on content presentation, metadata, audience fit and discoverability. It supports channel clean-up and ongoing performance reviews with the channel owner's approval. Reports separate actual platform data from recommendations and unavailable metrics. Automated playback intended to increase views or watch hours is not a legitimate YouTube Partner Program growth method. No ranking, reach or monetization result is guaranteed.",
+    "SSP+ Programs": "SSP+ SOCIAL SHARING & PROMOTION\n\nSSP+ provides structured promotion and distribution for selected content through legitimate promotional channels. Support includes campaign planning, audience discovery, social-sharing workflows, selected-video distribution and post-campaign performance review.\n\nHOW AA+ AND SSP+ WORK TOGETHER\n\nAA+ helps creators understand channel data and identify content or channel issues for review. SSP+ supports distribution of selected content to relevant audiences. When a channel is clearer, active and aligned with its intended audience, its content has a better basis for genuine discovery. Platform recommendation systems independently decide what to surface. Team edcarSky does not control or trigger those systems.\n\nOrganic reach and paid distribution, where used, must be identified separately. Regular YouTube livestream sessions give creators a place to ask questions and discuss channel concerns. No views, retention, subscribers, watch hours, recommendations or monetization are guaranteed.",
     "SUB+ / FF+ Programs": "SUB+ and FF+ refer to subscriber and follower/fan audience-development support. The focus is on channel and profile presentation, audience-fit review, content discovery planning, publishing consistency, clear calls to action and performance review across supported platforms. This is not sub-for-sub or follow-for-follow exchange. No purchased followers, bots, automated interactions or guaranteed follower counts are offered. Each platform independently validates its audience and engagement.",
     "WH+ Watchtime Program": "WH+ focuses on content strategy and viewer retention. Support includes topic and format planning, opening hooks, pacing, playlists and series structure, accessible titles and thumbnails, distribution planning and retention analysis. It does not promise watch hours. Monetized creators must not self-watch, use repeated personal playback or rely on incentivized viewing. Platforms determine which views and watch hours qualify for analytics and monetization.",
     "APP+ Programs": "APP+ is part of the Team edcarSky creator-program ecosystem and refers to application-based creator tools, participation features and workflows that support access to services. The program overview is featured in the Team edcarSky v5.1.1 presentation. Specific features, availability and requirements depend on the published program terms.",
@@ -59,10 +63,42 @@
     document.body.classList.remove("modal-open");
     if (previousFocus && previousFocus.focus) previousFocus.focus();
   }
+  function renderDescription(description) {
+    bodyEl.replaceChildren();
+    const raw = String(description || "").replace(/\r\n?/g, "\n").trim();
+    const blocks = raw.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+    const isHeading = value => {
+      const letters = value.replace(/[^A-Za-z]/g, "");
+      return value.length <= 150 && letters.length >= 3 && value === value.toUpperCase() && /[A-Z]/.test(value);
+    };
+    const addParagraph = (text, parent) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      parent.append(p);
+    };
+    blocks.forEach(block => {
+      const group = document.createElement("section");
+      group.className = "detail-content-block";
+      const lines = block.split("\n").map(x => x.trim()).filter(Boolean);
+      if (lines.length && isHeading(lines[0])) {
+        const h = document.createElement("h3");
+        h.textContent = lines.shift();
+        group.append(h);
+      }
+      const body = lines.join(" ");
+      const sentences = body.split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
+      if (sentences.length > 3 && !body.includes(":")) {
+        for (let i = 0; i < sentences.length; i += 2) addParagraph(sentences.slice(i, i + 2).join(" "), group);
+      } else if (body) {
+        addParagraph(body, group);
+      }
+      if (group.childNodes.length) bodyEl.append(group);
+    });
+  }
   function open(title, description, trigger) {
     previousFocus = trigger || document.activeElement;
     titleEl.textContent = title;
-    bodyEl.textContent = description;
+    renderDescription(description);
     modal.hidden = false;
     document.body.classList.add("modal-open");
     modal.querySelector(".detail-close").focus();
@@ -138,7 +174,12 @@
       if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
       if (event.type === "keydown") event.preventDefault();
       if (event.type === "click") event.preventDefault();
-      const title = key.replace(/-/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
+      const storyTitles = {
+        "bitl-freelance-story":"Business Partner & Executive Technology Advisor",
+        "online-freelance-story":"Operations & Executive Support | Digital Marketing & SEO | Project Coordinator | Content Creator",
+        "recommendations-story":"Professional Recommendations"
+      };
+      const title = storyTitles[key] || key.replace(/-/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
       open(title, descriptions[key], trigger, storySources[key]);
     };
     trigger.addEventListener("click", launchStory);
