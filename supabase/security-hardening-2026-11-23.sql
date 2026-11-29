@@ -1,3 +1,8 @@
+-- HISTORICAL RUNBOOK. Superseded on 29 November 2026.
+-- Do not rerun this file. Its earlier policy layout was replaced by
+-- supabase/migrations/20261129093000_consolidate_rls_policy_access.sql.
+-- Keep this file only as a record of the earlier hardening operation.
+
 -- Owner access is controlled by a server-managed Auth app_metadata claim.
 create or replace function public.is_portfolio_owner()
 returns boolean
