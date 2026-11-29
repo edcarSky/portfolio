@@ -134,14 +134,19 @@
  async function loadOwner() {
    if (!sb) { $("#ownerMessage").textContent = "Supabase connection is not configured."; return; }
    const { data: { user } } = await sb.auth.getUser();
-   if (user?.email?.toLowerCase() === ownerEmail) { owner = user; showWorkspace(); }
+   if (user) {
+      const { data: allowed, error } = await sb.rpc("is_portfolio_owner");
+      if (!error && allowed === true) { owner = user; showWorkspace(); }
+      else $("#ownerMessage").textContent = "This account is not authorized for the private workspace.";
+    }
  }
  $("#ownerSignIn").addEventListener("click", async () => {
    if (!sb) return;
    $("#ownerMessage").textContent = "Signing in...";
    const { data, error } = await sb.auth.signInWithPassword({ email: $("#ownerEmail").value.trim(), password: $("#ownerPassword").value });
    if (error) { $("#ownerMessage").textContent = error.message; return; }
-   if (data.user?.email?.toLowerCase() !== ownerEmail) { await sb.auth.signOut(); $("#ownerMessage").textContent = "This private workspace is restricted to the portfolio owner."; return; }
+   const { data: allowed, error: roleError } = await sb.rpc("is_portfolio_owner");
+    if (roleError || allowed !== true) { await sb.auth.signOut(); $("#ownerMessage").textContent = "This account is not authorized for the private workspace."; return; }
    owner = data.user; $("#ownerMessage").textContent = ""; showWorkspace();
  });
  $("#ownerSignOut").addEventListener("click", async () => { await sb.auth.signOut(); owner = null; documents = []; $("#ownerWorkspace").classList.add("hidden"); $("#ownerLogin").classList.remove("hidden"); jobs = jobs; renderJobs(); });
@@ -364,8 +369,16 @@
      else loadApplications();
    }));
  }
- sb?.auth.onAuthStateChange((_event, session) => {
-   if (session?.user?.email?.toLowerCase() === ownerEmail) { owner = session.user; showWorkspace(); }
- });
+ sb?.auth.onAuthStateChange(async (event, session) => {
+    if (event === "SIGNED_IN" && session?.user) {
+      const { data: allowed, error } = await sb.rpc("is_portfolio_owner");
+      if (!error && allowed === true) { owner = session.user; showWorkspace(); }
+    }
+    if (event === "SIGNED_OUT") {
+      owner = null;
+      $("#ownerWorkspace").classList.add("hidden");
+      $("#ownerLogin").classList.remove("hidden");
+    }
+  });
  loadOwner();
 })();
