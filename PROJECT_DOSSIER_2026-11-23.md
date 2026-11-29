@@ -522,3 +522,7 @@ The `public_documents` table and `portfolio-documents` Storage objects are now o
 ### AI function security and Gemini request repair — 29 November 2026
 The public Visitor AI function is active at version 9. Its request no longer sends the unsupported `temperature` parameter for Gemini 3.8 Flash and retries one temporary provider 503. The UI now reports `Configured` after a metadata check, not `Online`; only a real non-empty generation response counts as working.
 The private AI test function is active at version 4 and requires JWT verification plus the owner role. The private ATS CV assistant is active at version 3, now requires JWT verification and server-side owner-role authorization instead of a hardcoded email, validates input lengths and requires explicit Google AI data consent. All three use the same server-side `GEMINI_API_KEY`. No successful generation response has been recorded after these deployments; secret verification and a live POST test remain pending.
+
+
+### Canonical homepage reconciliation — 29 November 2026
+Compared `index.html` and `color.html` directly. `index.html` is the current production page with the approved 100% LEGIT / SAFE & ORGANIC hero, current section order and AI Technologies section. `color.html` is an older color mockup with the former ONE PORTFOLIO / MANY STORIES hero and no AI Technologies section. The live root remains `index.html`; the older mockup was not promoted because doing so would roll back approved content. A `main.html` redirect alias is optional and requires owner confirmation.
