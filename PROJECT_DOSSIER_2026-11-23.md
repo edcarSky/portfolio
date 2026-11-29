@@ -478,7 +478,7 @@ Minimum QA checks:
 - Supabase logs show six actual POST requests to `portfolio-ai-chat`, all HTTP 503, with no HTTP 200 response in the inspected log set.
 - The deployed function source returns HTTP 503 when `GEMINI_API_KEY` is missing.
 - The secret value was not inspected and must never be exposed. Verify the secret in Supabase Edge Function Secrets, then test a real visitor message and visible answer.
-- The private AI test page now uses the deployed `portfolio-ai-chat` endpoint and the owner-role check. Owner AI and Business Development AI options are disabled because separate deployed endpoints are not registered.
+- The private `portfolio-ai-test` function is active at version 3 and now checks the server-controlled `app_metadata.role` instead of a hardcoded email. The owner test page uses the role RPC and restores Visitor, Owner and Business Development prompt modes. These modes are prompt tests only and have no external tools. The public Visitor AI function is active at version 8.
 
 ### Remaining acceptance work
 - Confirm GitHub Pages deployment for the latest commit and verify the deployed page.
