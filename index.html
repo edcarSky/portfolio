@@ -324,7 +324,7 @@ body{color:var(--section-ink)}
  .testimonial-inner{gap:18px!important}.testimonial-list{width:100%;min-width:0;min-height:0}.testimonial-card{width:100%;min-width:0;padding:16px!important}.testimonial-card blockquote{font-size:14px!important;line-height:1.65;overflow-wrap:anywhere}.testimonial-controls{justify-content:flex-start;flex-wrap:wrap}.testimonial-controls button,.testimonial-source-link{min-height:38px}
  .footer-main{align-items:flex-start;flex-direction:column;gap:12px}.footer-links{margin-left:0;display:flex;flex-wrap:wrap;gap:10px 15px}.copyright{line-height:1.7;overflow-wrap:anywhere}
  .floating-contact{right:9px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;gap:7px!important}.floating-contact>a,.floating-contact>button{width:39px!important;height:39px!important;min-width:39px!important}
- .float-ai-panel,.float-share-panel{right:47px!important;width:min(300px,calc(100vw - 68px))!important;max-height:65svh;overflow-y:auto}.ai-chat-panel{width:min(300px,calc(100vw - 68px))!important}
+ .float-ai-panel,.float-share-panel{right:47px!important;width:min(370px,calc(100vw - 68px))!important;max-height:72svh;overflow-y:auto}.ai-chat-panel{width:min(370px,calc(100vw - 68px))!important}
 }
 @media(max-width:390px){
  .section-wrap{padding-left:15px!important;padding-right:15px!important}.hero{padding-left:15px!important;padding-right:15px!important}
@@ -355,19 +355,8 @@ body{color:#263746!important}
 #recommendations .testimonial-card :is(blockquote,p,b,strong,small){color:#263746!important}
 #recommendations .testimonial-inner>div:first-child :is(p,small){color:#EAF0F6!important}
 #recommendations .testimonial-source-link{color:#263746!important}
-.ai-chat-panel{color:#203748!important}
-.ai-chat-head{background:linear-gradient(125deg,#DCEBFA 0%,#C8DDF1 58%,#EADCE6 100%)!important;color:#203A53!important}
-.ai-chat-head strong{color:#203A53!important}
-.ai-chat-head small{color:#344D63!important;opacity:1!important}
-.ai-chat-direct{background:#EAF1F8!important}
-.ai-chat-direct>span{color:#000000!important;font-size:12px!important;font-weight:850!important;opacity:1!important}
-.ai-chat-messages{background:#EDF4FA!important}
-.ai-chat-bubble.bot{background:#FFFFFF!important;color:#203748!important;border-color:#C8D8E5!important;font-size:14px!important}
-.ai-chat-bubble.user{background:#244A62!important;color:#FFFFFF!important;border-color:#244A62!important;font-size:14px!important}
-.ai-chat-compose textarea{background:#FFFFFF!important;color:#203748!important}
-.ai-chat-compose textarea::placeholder{color:#405366!important;opacity:1!important}
-.ai-chat-status{background:#F8FBFE!important;color:#263746!important;font-size:11px!important;opacity:1!important}
-@media(max-width:620px){.ai-chat-direct>span{font-size:12px!important}.ai-chat-bubble{font-size:14px!important}.ai-chat-status{font-size:11px!important}}
+/* AI assistant appearance is controlled by styles.css and formal-theme.css.
+   Keep one navy/slate chat theme instead of overriding it with a second palette. */
 </style>
 
 <style id="community-circle-logo-and-contact-fixes">
@@ -605,6 +594,15 @@ body{color:#263746!important}
         <article class="milestone-recovery"><strong>100+</strong><span>Demonetized channels supported through recovery work in 2026</span></article>
         <article><strong>Nearly 500+</strong><span>Active and former community members, as stated in the 2026 terms</span></article>
       </div>
+      <div class="community-milestone-heading">
+        <span class="milestone-trophy" aria-hidden="true">▣</span>
+        <div><h3>AA+ and SSP+ Program History</h3><p>Program roots, Team edcarSky activity and ongoing creator support</p></div>
+      </div>
+      <div class="community-milestone-grid" aria-label="AA+ and SSP+ program history">
+        <article><strong>2020</strong><span>Early program foundation and the stated goal of helping creators understand channel performance and improve through consistent analysis</span></article>
+        <article><strong>2021</strong><span>Team edcarSky creator-support activity began, bringing analytics, promotion guidance and creator community support into a structured program</span></article>
+        <article><strong>Ongoing</strong><span>AA+ performance reviews, SSP+ selected-content promotion and regular YouTube livestream discussions for creator questions and shared learning</span></article>
+      </div>
     </div>
 
     <div class="client-success-panel" aria-labelledby="clientSuccessTitle">
@@ -666,8 +664,11 @@ body{color:#263746!important}
         <details class="community-more">
           <summary>Explore AA+ services</summary>
           <div class="community-more-content">
-            <p>AA+ brings together channel and content diagnostics, audience fit, topic research, title and thumbnail packaging, opening-hook review, retention, engagement, traffic sources, returning viewers, SEO and monetization readiness.</p>
-            <p>It is designed to help creators understand the signals that matter to platform discovery and audience response. Platform systems make their own decisions. No ranking, reach or monetization result is guaranteed.</p>
+            <p>AA+ provides structured channel analytics, monitoring and performance support. It reviews available metrics such as views, impressions, click-through rate (CTR), audience retention, watch time and traffic sources.</p>
+            <p><strong>Sleeping-video identification:</strong> identify older, underperforming or low-visibility videos for review. <strong>Data-based recommendations:</strong> assess titles, thumbnails, audience fit, content structure and discoverability.</p>
+            <p><strong>Technical monitoring:</strong> organize video URLs, monitoring records, session records, error diagnostics and channel-performance reports. Reports must distinguish actual YouTube data from calculated recommendations and metrics that are unavailable.</p>
+            <p><strong>Reporting and tracking:</strong> document results over time so creators compare performance and plan the next improvement. AA+ is described here as structured analytics and technical support, not as an automated playback growth system. Automated playback intended to increase views or watch hours is not a legitimate YouTube Partner Program growth method.</p>
+            <p><strong>Pros:</strong> organized reviews, reports and performance insights. <strong>Limitations:</strong> analysis depends on accurate available data and regular review.</p>
           </div>
         </details>
       </article>
@@ -678,8 +679,10 @@ body{color:#263746!important}
         <details class="community-more">
           <summary>Explore SSP+ services</summary>
           <div class="community-more-content">
-            <p>SSP+ includes campaign planning, audience discovery, selected-video promotion, social distribution workflows and post-campaign performance review. Support is available across multiple digital platforms.</p>
-            <p>Our organic-growth approach focuses on genuine discovery and real audience activity. We do not sell bots, fake subscribers, artificial watch hours or engagement manipulation.</p>
+            <p>SSP+ provides structured promotional distribution for selected videos through legitimate promotional channels. Support includes campaign planning, audience discovery, social-sharing workflows, selected-video distribution and post-campaign performance review.</p>
+            <p>AA+ and SSP+ work together. AA+ helps creators understand what is happening in their channel data. SSP+ helps distribute selected content to support additional opportunities for relevant discovery. Organic reach and paid distribution, where used, must be identified separately.</p>
+            <p><strong>Pros:</strong> additional promotional exposure and discovery opportunities. <strong>Limitations:</strong> no guaranteed views, retention, subscribers, watch hours or monetization.</p>
+            <p>Regular YouTube livestream sessions give creators an opportunity to ask questions, discuss channel concerns and learn from shared experiences.</p>
           </div>
         </details>
       </article>
@@ -744,8 +747,8 @@ body{color:#263746!important}
     </details>
 
     <div class="community-integrity community-integrity-compact">
-      <strong>Creator-first support. Genuine growth. Transparent methods.</strong>
-      <span>Team edcarSky is an independent creator-support community, not an official representative of any social platform. Each platform controls its own analytics, eligibility, monetization and appeal decisions.</span>
+      <strong>Your channel does not need artificial activity. It needs consistent analysis, legitimate promotion, and informed decisions.</strong>
+      <span>AA+ helps creators understand what is happening. SSP+ helps distribute selected content through legitimate promotional channels. Regular YouTube livestreams provide a place to ask questions, discuss channel concerns and learn from shared experiences. No views, retention, subscribers, watch hours or monetization are guaranteed. Team edcarSky is an independent creator-support community, not an official representative of any social platform. Each platform controls its own analytics, eligibility, monetization and appeal decisions.</span>
     </div>
 
   </div>
@@ -844,7 +847,7 @@ body{color:#263746!important}
   <a class="float-telegram" href="#inquiryForm" aria-label="Telegram direct contact paused for privacy. Open private inquiry form." title="Telegram direct link awaiting a number-free public address" data-copy-message><img class="brand-icon" src="https://cdn.simpleicons.org/telegram/FFFFFF" alt="" aria-hidden="true"></a>
   <button class="float-share" id="sharePortfolioToggle" type="button" aria-label="Share portfolio" title="Share portfolio"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg></button>
   <section class="float-ai-panel ai-chat-panel" id="aiDemoPanel" hidden aria-label="edcarSky AI Assistant">
-  <div class="ai-chat-head"><div class="ai-chat-brand"><img class="ai-chat-logo ai-chat-avatar" src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar profile photo" width="48" height="48"><div class="ai-chat-brand-copy"><strong>edcarSky AI Assistant</strong><small>Visitor support · Gemini AI</small></div></div><button type="button" id="aiChatClose" aria-label="Close AI assistant">×</button></div>
+  <div class="ai-chat-head"><div class="ai-chat-brand"><img class="ai-chat-logo" src="https://edcarsky.github.io/portfolio/assets/edcarsky-glive-logo.png" alt="Official edcarSky g! live logo" width="48" height="48"><div class="ai-chat-brand-copy"><strong>edcarSky AI Assistant</strong><small>Visitor support · Gemini AI</small></div></div><button type="button" id="aiChatClose" aria-label="Close AI assistant">×</button></div>
   <div class="ai-chat-direct" aria-label="Direct contact options">
     <span>Need a direct reply?</span>
     <div class="ai-chat-direct-icons">
