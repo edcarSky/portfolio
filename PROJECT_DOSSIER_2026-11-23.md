@@ -500,3 +500,7 @@ The hero headline now reads “100% LEGIT. SAFE & ORGANIC.” The live visual an
 ### Privacy and consent correction — 29 November 2026
 The inquiry consent checkbox was moved out of collapsed optional details and made visible and required in the default form. The optional analytics banner now controls both the GoatCounter tracking script and the first-party Supabase visit event. Reject prevents both; the visitor counter displays a consent-required or disabled state until accepted.
 The Privacy Notice is now publicly readable and covers inquiry fields, OAuth, the public Gemini assistant, published-document access, service providers, analytics choices, data-subject rights and the current retention limitation. No fixed retention period or automated deletion schedule is configured; the notice does not invent one.
+
+
+### RLS policy consolidation — 29 November 2026
+A database review found an anonymous SELECT policy on published CV metadata and duplicate permissive policies for inquiry and document access. A new migration, `20261129093000_consolidate_rls_policy_access.sql`, was applied. Anonymous users no longer read CV metadata. Authenticated visitors read only published document metadata; the owner reads and manages all records. Inquiry reads/updates/deletes are owner-only, visitor inserts require consent, and Job Center records require the portfolio owner role. Database policy definitions were queried after migration; role-by-role browser tests remain pending.
