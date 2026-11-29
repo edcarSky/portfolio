@@ -2,6 +2,26 @@
  const $=s=>document.querySelector(s),cfg=window.PORTFOLIO_CONFIG||{};
  const configured=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_URL.includes("PASTE_")&&!cfg.SUPABASE_ANON_KEY.includes("PASTE_");
  const client=configured&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+ const promoItems=[
+  {label:"Team edcarSky program terms",kicker:"TEAM EDCARSKY™ · PROGRAM TERMS REMINDER",copy:"30-DAY PROGRAM · STRICTLY NO SELF-WATCHING ON MONETIZED CHANNELS",cta:"Read terms & join",href:"#join-team"},
+  {label:"Social media and creator updates",kicker:"SOCIAL MEDIA · CONTENT & UPDATES",copy:"Follow creator videos, family stories and updates across the official social channels.",cta:"View social channels",href:"#social"},
+  {label:"Creator portfolio",kicker:"DIGITAL CREATOR · SELECTED WORK",copy:"View video projects, content production, promotion examples and creator milestones.",cta:"View creator work",href:"#creator"},
+  {label:"Professional profile",kicker:"PROFESSIONAL PROFILE · EXPERIENCE",copy:"Review executive support, operations, HR, IT, logistics and administration experience.",cta:"View professional profile",href:"#professional"},
+  {label:"My journey",kicker:"MY JOURNEY · WORK & LIFE",copy:"Read the story behind the career, family milestones and creator journey.",cta:"Read my journey",href:"#journey"},
+  {label:"Worldwide job search",kicker:"WORLDWIDE JOB SEARCH · CAREER OPPORTUNITIES",copy:"Browse job opportunities and application resources across countries and regions.",cta:"Find jobs",href:"job-search.html"},
+  {label:"Online live community",kicker:"TEAM EDCARSKY™ · ONLINE LIVE COMMUNITY",copy:"Meet the creator community and learn about AA+ analytics and SSP+ promotion.",cta:"View community",href:"#community"},
+  {label:"Professional recommendations",kicker:"PROFESSIONAL RECOMMENDATIONS · COLLEAGUE FEEDBACK",copy:"Read archived recommendations from people Edcar has worked with.",cta:"Read recommendations",href:"#recommendations"},
+  {label:"Contact and collaboration",kicker:"CONTACT · EMPLOYMENT & COLLABORATION",copy:"Have a role, project or business inquiry? Start a private conversation.",cta:"Contact Edcar",href:"#contact"}
+ ];
+ const promoBanner=$(".program-announcement");
+ if(promoBanner){
+  const promo=promoItems[Math.floor(Math.random()*promoItems.length)];
+  const kicker=promoBanner.querySelector("span"),copy=promoBanner.querySelector("strong"),link=promoBanner.querySelector("a");
+  if(kicker)kicker.textContent=promo.kicker;
+  if(copy)copy.textContent=promo.copy;
+  if(link){link.href=promo.href;link.textContent=promo.cta+" ↗";}
+  promoBanner.setAttribute("aria-label",promo.label);
+ }
  $("#year").textContent=new Date().getFullYear();
  const visitorCounter=$("#visitorCount");
  const loadVisitorCount=async()=>{
