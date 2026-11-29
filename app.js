@@ -226,7 +226,7 @@
   event.preventDefault();
   if(aiPanel)aiPanel.hidden=false;
   if(sharePanel)sharePanel.hidden=true;
-  if(aiChatStatus)aiChatStatus.textContent="Viber requires the Viber app. Choose Open app or the official desktop installer below.";
+  if(aiChatStatus)aiChatStatus.textContent="Viber direct contact is paused to protect the private mobile number. Use Messenger or the private inquiry form below.";
   setAiOfflineChoices(true);
  }));
  const aiOfflineChoices=$("#aiOfflineChoices");
