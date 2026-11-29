@@ -66,31 +66,25 @@
   function renderDescription(description) {
     bodyEl.replaceChildren();
     const raw = String(description || "").replace(/\r\n?/g, "\n").trim();
-    const blocks = raw.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+    const blocks = raw.split(/\n\s*\n/).map(value => value.trim()).filter(Boolean);
     const isHeading = value => {
       const letters = value.replace(/[^A-Za-z]/g, "");
       return value.length <= 150 && letters.length >= 3 && value === value.toUpperCase() && /[A-Z]/.test(value);
     };
-    const addParagraph = (text, parent) => {
-      const p = document.createElement("p");
-      p.textContent = text;
-      parent.append(p);
-    };
     blocks.forEach(block => {
       const group = document.createElement("section");
       group.className = "detail-content-block";
-      const lines = block.split("\n").map(x => x.trim()).filter(Boolean);
+      const lines = block.split("\n").map(value => value.trim()).filter(Boolean);
       if (lines.length && isHeading(lines[0])) {
-        const h = document.createElement("h3");
-        h.textContent = lines.shift();
-        group.append(h);
+        const heading = document.createElement("h3");
+        heading.textContent = lines.shift();
+        group.append(heading);
       }
-      const body = lines.join(" ");
-      const sentences = body.split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
-      if (sentences.length > 3 && !body.includes(":")) {
-        for (let i = 0; i < sentences.length; i += 2) addParagraph(sentences.slice(i, i + 2).join(" "), group);
-      } else if (body) {
-        addParagraph(body, group);
+      const paragraph = lines.join(" ");
+      if (paragraph) {
+        const p = document.createElement("p");
+        p.textContent = paragraph;
+        group.append(p);
       }
       if (group.childNodes.length) bodyEl.append(group);
     });
