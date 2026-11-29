@@ -29,10 +29,10 @@ Project URL: https://cslsyziwxpnmgbatebda.supabase.co
 
 Frontend config.js contains only the publishable browser key. Never add service_role or secret keys to the repository.
 
-The database security hardening applied on 23 November 2026 removes legacy broad authenticated-user policies for inquiries and portfolio storage and restores owner-only policies for edcarsky@gmail.com. The SQL runbook is in supabase/security-hardening-2026-11-23.sql. RLS and security advisor checks were reviewed after the change.
+The database security hardening applied on 23 November 2026 removes legacy broad authenticated-user policies for inquiries and portfolio storage and restores owner-only policies for server-enforced portfolio owner role. The SQL runbook is in supabase/security-hardening-2026-11-23.sql. RLS and security advisor checks were reviewed after the change.
 
 ## Owner admin
-Open /admin.html. Owner account email enforced by database policies: edcarsky@gmail.com.
+Open /admin.html. Owner account email enforced by database policies: server-enforced portfolio owner role.
 The owner still needs to verify sign-in, upload a profile photo, upload and publish the CV/cover letter, and add consented testimonials. Do not treat an existing dashboard UI as proof these operations have passed an end-to-end test.
 
 ## Local preview
@@ -49,11 +49,11 @@ A GitHub commit confirms source was written to main. It does not, by itself, pro
 - Live providers: Remotive (worldwide remote vacancies), Arbeitnow Europe and Arbeitnow UK. Coverage depends on each provider's inventory; it is not a complete index of every country's onsite jobs.
 - External search shortcuts: Google Jobs, LinkedIn, Indeed and Jooble. Applications on external platforms remain subject to their own accounts and application steps.
 - Supabase Edge Function: `jobs-search`, public read-only search endpoint. No third-party API secret is stored in browser code.
-- Private tables: `job_documents` and `job_applications`, with RLS ownership checks and restrictive owner-email checks for `edcarsky@gmail.com`. Anonymous role has no table privileges.
+- Private tables: `job_documents` and `job_applications`, with RLS ownership checks and restrictive owner-role checks for `server-enforced portfolio owner role`. Anonymous role has no table privileges.
 - Private PDF bucket: `job-application-private`, private, 15 MB PDF limit, storage paths begin with the authenticated owner UUID.
 - The existing published CV record remains unchanged in `public_documents`. The Job Center includes an owner-only action to copy it into the private application library.
 - Application records store job details, source URL, selected CV/cover letter references, notes and status. The owner must submit applications on the employer's original website unless that employer offers an authorized integration.
-- Owner access is restricted in the UI to `edcarsky@gmail.com`; database RLS is keyed to `auth.uid()`.
+- Owner access is restricted in the UI to `server-enforced portfolio owner role`; database RLS is keyed to `auth.uid()`.
 - Browser end-to-end search, sign-in, private upload and application-save tests are still required before marking the feature fully verified.
 
 
