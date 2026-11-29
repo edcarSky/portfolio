@@ -222,6 +222,9 @@
  const copyStarterMessage=async()=>{try{await navigator.clipboard.writeText(starterMessage);return true;}catch(e){return false;}};
  document.querySelectorAll("[data-copy-message]").forEach(link=>link.addEventListener("click",async()=>{if(await copyStarterMessage())link.title="Message copied. Paste it into the chat if it does not appear automatically.";}));
  const aiToggle=$("#aiDemoToggle"),aiPanel=$("#aiDemoPanel"),shareToggle=$("#sharePortfolioToggle"),sharePanel=$("#sharePortfolioPanel");
+ const aiOfflineChoices=$("#aiOfflineChoices");
+ const setAiOfflineChoices=show=>{if(aiOfflineChoices)aiOfflineChoices.hidden=!show;};
+ $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
  let aiChatHistory=[],aiChatSending=false;
  const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
@@ -244,6 +247,7 @@
   if(aiChatSend)aiChatSend.disabled=true;
   if(!client){
    if(aiChatStatus)aiChatStatus.textContent="AI is offline. Supabase connection is not configured.";
+   setAiOfflineChoices(true);
    return;
   }
   if(aiChatStatus)aiChatStatus.textContent="Checking secure Gemini connection...";
@@ -256,6 +260,7 @@
     aiConfigured=response.ok&&data?.ok===true&&data?.configured===true;
     if(aiConfigured){
      if(aiChatSend)aiChatSend.disabled=false;
+     setAiOfflineChoices(false);
      if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide.";
     }else{
      const reason=data?.reason||"not_configured";
@@ -266,10 +271,12 @@
       quota:"AI is temporarily unavailable because the Gemini quota is exhausted."
      };
      if(aiChatStatus)aiChatStatus.textContent=messages[reason]||"AI is offline. Check the Gemini API key and model access in Supabase.";
+     setAiOfflineChoices(true);
     }
    }catch(error){
     aiConfigured=false;
-    if(aiChatStatus)aiChatStatus.textContent="AI connection unavailable. Check the Supabase Edge Function and network connection.";
+    if(aiChatStatus)aiChatStatus.textContent="AI is offline. Supabase connection is unavailable. Choose a messaging app below.";
+    setAiOfflineChoices(true);
    }finally{
     if(aiChatSend)aiChatSend.disabled=!aiConfigured;
     aiHealthCheck=null;
@@ -315,6 +322,7 @@
    const friendly=detail.includes("429")||lower.includes("quota")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"AI is offline. The owner needs to configure the Gemini API key in Supabase.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
    addAiChatMessage("bot",friendly);
    if(aiChatStatus)aiChatStatus.textContent=friendly;
+   setAiOfflineChoices(true);
   }finally{
    aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client||!aiConfigured;aiChatInput?.focus();
   }
