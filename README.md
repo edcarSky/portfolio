@@ -85,3 +85,8 @@ A GitHub commit confirms source was written to main. It does not, by itself, pro
 - The public site, OAuth, documents, forms, Admin operations, external links and cross-device layouts still require browser acceptance tests.
 - GitHub Pages deployment must be checked against the exact latest commit. Do not treat source commits as live verification.
 - An offline ZIP matching the final verified production commit is still required.
+
+
+## Private document delivery
+
+Published CV and cover-letter files remain in the private `portfolio-documents` bucket. Visitors do not query document metadata or read Storage objects directly. The `portfolio-document-download` Edge Function verifies the signed-in user and supported social provider, checks that the document is published, and streams the PDF with a generic filename. Storage paths and permanent file URLs are not returned to visitors. Admin uploads use opaque UUID object names and public-facing document labels.
