@@ -279,24 +279,28 @@ Non-owner and anonymous users must not access owner-only records or actions.
 
 12. CV, DOCUMENTS AND STORAGE
 
-The `portfolio-documents` bucket must remain private.
+The `portfolio-documents` bucket and `public_documents` table must remain owner-only under RLS. Visitors must not query document metadata or Storage objects directly.
 
-Required access model:
 OWNER:
 - Read all published and unpublished documents.
 - Upload, replace, publish, unpublish and delete after confirmation.
+- View internal Storage metadata.
 
-AUTHENTICATED VISITOR:
-- Read only published documents.
-- Obtain short-lived signed URLs only for published document records.
-- Never read unpublished CVs, cover letters or private job application files.
+VISITOR:
+- Sign in with one supported provider: Google, Facebook, LinkedIn OIDC or X/Twitter.
+- Request only a published CV or cover letter through the `portfolio-document-download` Edge Function.
+- The function verifies the JWT and provider claims server-side, then streams the PDF with a generic public filename.
+- Never receive `storage_path`, a permanent public URL or a signed Storage URL.
+- Never read unpublished documents or private job-application files.
+- Anonymous and email/password-only sessions must be denied.
 
-ANONYMOUS VISITOR:
-- No direct document object access.
+The `portfolio-document-download` function is deployed with JWT verification enabled. It reads the published record and private Storage object using server-side credentials and returns only PDF bytes. Keep its service key server-side. Admin uploads must use opaque UUID object paths and generic public-facing labels. Reject labels containing internal submission terms such as DMW, PDS or WES.
 
-The Storage policy was corrected to allow authenticated reads only when a matching `public_documents` record is published. The anonymous CV object read policy was removed. Test all three roles against published and unpublished files before marking the workflow complete.
+The current published CV label is `Edcar Tenedero - Professional CV.pdf`. No cover-letter record is currently published. Do not claim that a cover letter is available until the owner uploads and publishes one.
 
-Keep public document metadata separate from private application documents. Validate PDF type and size. Do not expose internal filenames or private application details.
+Test owner, supported-social visitor, email/password-only visitor and anonymous access against published and unpublished files before marking the workflow complete.
+
+
 
 13. PRIVACY NOTICE AND DATA PROTECTION
 
