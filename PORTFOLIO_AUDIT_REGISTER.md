@@ -17,7 +17,7 @@ Supabase project: edcarsky-portfolio
 No feature is CONFIRMED FIXED LIVE in this register until a real browser test is recorded.
 
 ## Baseline
-- Baseline source commit before this register update: `edd4ccc3303574a53daa246fb13902d5b2653cc6`.
+- Baseline source commit before this register update: `bb38cc024ca7845aff0065a6b03b6f8e255cb0cf`.
 - Latest source changes from this repair batch are recorded in Git history.
 - Supabase project status: ACTIVE_HEALTHY.
 - `portfolio-ai-chat`: ACTIVE, version 7, JWT verification disabled by its existing public visitor design.
@@ -72,7 +72,7 @@ No feature is CONFIRMED FIXED LIVE in this register until a real browser test is
 - The owner must sign out and sign in again to refresh the JWT after the owner-role claim change.
 - The Community PNG is committed and referenced in source; the deployed visual still requires browser verification.
 - One Supabase security advisor warning remains: Leaked Password Protection is disabled. Enable it in Supabase Auth settings.
-- Performance advisories: two unindexed foreign keys, five unused indexes and two multiple-permissive-policy warnings. Review query plans and access logic before changing indexes or policies.
+- Performance advisor after RLS consolidation and CV index migration: zero unindexed foreign keys and zero multiple-permissive-policy warnings. Seven indexes are currently flagged unused; retain them until query plans and real workload usage justify removal.
 - GitHub Pages deployment, actual visitor browser behavior, OAuth, CV downloads, inquiry submission, Admin operations, social links and physical device layouts remain unverified.
 - Offline ZIP has not yet been created from the final verified production commit.
 
