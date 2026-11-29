@@ -96,8 +96,6 @@
   const unique=new Set((data||[]).map(x=>x.visitor_id)).size;
   host.innerHTML='<div class="admin-grid"><div><b>'+count+'</b><br><small>Consented page views, last 30 days</small></div><div><b>'+unique+'</b><br><small>Distinct anonymous visitor IDs in latest 50 events</small></div></div><table class="admin-table"><thead><tr><th>Date</th><th>Visitor</th><th>Page</th><th>Referrer</th><th>Browser</th></tr></thead><tbody>'+(data||[]).map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString()+'</td><td><code>'+esc(String(x.visitor_id).slice(0,8))+'</code></td><td>'+esc(x.page_path)+'</td><td>'+esc(x.referrer||"Direct")+'</td><td>'+esc((x.user_agent||"").slice(0,90))+'</td></tr>').join("")+'</tbody></table>';
  }
- $("#contentEditor").addEventListener("input",e=>{const t=e.target;if(t.matches("[data-cms-key]")){const n=$("#contentEditor [data-cms-count='"+t.dataset.cmsKey+"']");if(n)n.textContent=t.value.length;}});
- $("#contentEditor").addEventListener("click",async e=>{const b=e.target.closest("[data-cms-save]");if(!b)return;const key=b.dataset.cmsSave,field=$("#contentEditor [data-cms-key='"+key+"']");if(!field)return;const {error}=await sb.from("site_content").update({content:field.value,updated_at:new Date().toISOString()}).eq("content_key",key);$("#contentMessage").textContent=error?error.message:"Saved: "+key;});
  let assetFile=null,assetUrl=null;
  const stage=$("#cropStage"),assetType=$("#assetType");
  const ratioFor=type=>["profile_photo","team_logo","watermark"].includes(type)?1:16/9;
@@ -155,7 +153,9 @@
   if(!error){loadAssetList();if(type==="profile_photo")refresh();}
  });
  const oldShow=show;
- show=async function(){await oldShow();await loadCms();await loadAssetList();await loadVisitorStats();};
+ let visitorLoaded=false;
+ $("#visitorAnalyticsDetails")?.addEventListener("toggle",()=>{if($("#visitorAnalyticsDetails").open&&!visitorLoaded){visitorLoaded=true;loadVisitorStats();}});
+ show=async function(){await oldShow();await loadAssetList();};
 
  if(sb)show();
 })();
