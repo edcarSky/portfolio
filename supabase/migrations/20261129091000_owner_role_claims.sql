@@ -7,6 +7,7 @@ CREATE OR REPLACE FUNCTION public.is_portfolio_owner()
 RETURNS boolean
 LANGUAGE sql
 STABLE
+SET search_path = ''
 AS $function$
   SELECT COALESCE((auth.jwt() -> 'app_metadata' ->> 'role') = 'portfolio_owner', false);
 $function$;
