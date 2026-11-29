@@ -92,3 +92,5 @@ For each issue, attach the source commit, deployment run, actual page URL, test 
 3. Supply number-free WhatsApp Business, Viber and Telegram public links if direct app messaging should be restored.
 4. Enable Leaked Password Protection in Supabase Auth settings.
 5. Complete real browser acceptance testing and create the matching offline ZIP.
+
+| UI-005 | Profile favicon and Apple touch icon | Use the owner's profile photo for browser and Apple home-screen icons. | HTML linked the WebP photo for both favicon and Apple touch icon; Apple touch icon compatibility was not reliable. | Added a one-time GitHub Actions generator using Pillow. The workflow completed successfully and committed PNG icons at `assets/apple-touch-icon.png`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` and `assets/favicon.ico`. All seven HTML pages now reference the generated PNG/ICO assets. | DEPLOYED, NOT TESTED |
