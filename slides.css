@@ -715,3 +715,29 @@
 @media(max-width:800px){
   .intro-deck .deck-slide{height:auto!important;max-height:none!important;min-height:calc(100svh - 65px)!important}
 }
+
+
+/* 29 November 2026: final first-slide contrast correction.
+   Earlier first-child selectors had higher specificity than the unified dark-slide
+   rules and left dark text on dark backgrounds plus a pale panel. */
+.intro-deck .deck-slide:first-child .hero-copy h1,
+.intro-deck .deck-slide:first-child .deck-title{color:#f5f8fc!important}
+.intro-deck .deck-slide:first-child .hero-copy h1 em,
+.intro-deck .deck-slide:first-child .deck-title em{color:#a9c9ed!important}
+.intro-deck .deck-slide:first-child .hero-intro{color:#d5e1ef!important}
+.intro-deck .deck-slide:first-child .hero-intro strong{color:#fff!important}
+.intro-deck .deck-slide:first-child .hero-sub,
+.intro-deck .deck-slide:first-child .hero-socials,
+.intro-deck .deck-slide:first-child .hero-bottom{color:#c0d0e2!important}
+.intro-deck .deck-slide:first-child .hero-bottom{background:transparent!important}
+.intro-deck .deck-slide:first-child .hero-actions .button-light{background:#d9e8f7!important;color:#183653!important}
+.intro-deck .deck-slide:first-child .hero-actions .button-outline{background:#304a64!important;color:#f1f5f9!important}
+.intro-deck .deck-slide:first-child .hero-panel{background:linear-gradient(155deg,#294867 0%,#1d3856 100%)!important;color:#f4f8fc!important}
+.intro-deck .deck-slide:first-child .hero-panel .panel-top,
+.intro-deck .deck-slide:first-child .hero-panel .panel-top span{color:#d0dfef!important}
+.intro-deck .deck-slide:first-child .hero-panel .panel-icon{color:#a9c9ed!important}
+.intro-deck .deck-slide:first-child .hero-panel h2{color:#fff!important}
+.intro-deck .deck-slide:first-child .hero-panel>p{color:#d0deed!important}
+.intro-deck .deck-slide:first-child .hero-panel .panel-stats b{color:#c2dcf6!important}
+.intro-deck .deck-slide:first-child .hero-panel .panel-stats small{color:#d0ddec!important}
+.intro-deck .deck-slide:first-child .hero-panel .text-link{color:#c2dcf6!important}
