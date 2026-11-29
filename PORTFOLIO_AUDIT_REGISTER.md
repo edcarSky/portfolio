@@ -94,3 +94,10 @@ For each issue, attach the source commit, deployment run, actual page URL, test 
 5. Complete real browser acceptance testing and create the matching offline ZIP.
 
 | UI-005 | Profile favicon and Apple touch icon | Use the owner's profile photo for browser and Apple home-screen icons. | HTML linked the WebP photo for both favicon and Apple touch icon; Apple touch icon compatibility was not reliable. | Added a one-time GitHub Actions generator using Pillow. The workflow completed successfully and committed PNG icons at `assets/apple-touch-icon.png`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` and `assets/favicon.ico`. All seven HTML pages now reference the generated PNG/ICO assets. | DEPLOYED, NOT TESTED |
+
+
+## 2026-11-29 AI assistant follow-up
+
+| Issue | Requirement | Source correction | Status | Evidence / remaining work |
+|---|---|---|---|---|
+| AI-001 | Restore the approved visitor chat appearance and verify real Gemini replies. | Restored the navy and blue-gray chat palette in `formal-theme.css`, replaced the profile-photo header image with the official `edcarsky-glive-logo.svg` in `index.html`, and refreshed the stylesheet cache version. | PARTIALLY FIXED | Source verified on `main` at commit `976ad1a4d202c036c015e0e3ad8ada7505185c85`. Supabase function `portfolio-ai-chat` remains active at version 9. Recent logged POST requests on 2026-11-28 returned HTTP 503. Function source returns 503 when `GEMINI_API_KEY` is absent, but the secret's current presence and the provider response have not been verified. GitHub Pages deployment and desktop/mobile visual acceptance tests remain pending. Do not mark live-fixed until a real visitor message receives a Gemini answer. |
