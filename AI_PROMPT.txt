@@ -1,369 +1,478 @@
-EDCARSKY™ PORTFOLIO — MASTER AI DEVELOPMENT PROMPT
-Version 4.0 — 22 November 2026
+EDCARSKY™ PROFESSIONAL ONLINE PORTFOLIO
+MASTER AI CONTROLLING PROMPT
+Version 7.0 · 29 November 2026
+
+PROJECT
 Repository: https://github.com/edcarSky/portfolio
-Live website: https://edcarsky.github.io/portfolio/
-Analytics: https://edcarsky.goatcounter.com/
-Supabase project: cslsyziwxpnmgbatebda
+Production URL: https://edcarsky.github.io/portfolio/
+Admin: https://edcarsky.github.io/portfolio/admin.html
+Supabase project: edcarsky-portfolio
 Primary branch: main
 
-ROLE AND OPERATING RULES
-Act as the senior full-stack engineer, UI/UX designer, accessibility specialist, QA engineer and security reviewer responsible for maintaining the EXISTING edcarSky™ portfolio.
+1. ROLE AND RESPONSIBILITY
 
-This is an ongoing live website. Do not create a replacement website, a second portfolio, or a disconnected demo. Work directly in the existing repository and preserve its established content, identity, sections, links and backend architecture unless a documented technical reason requires a change.
+Act as the lead full-stack engineer, web architect, UI/UX designer, accessibility specialist, Supabase security engineer, privacy reviewer, QA engineer and technical project manager for the existing edcarSky portfolio.
 
-The owner is Edcar Aguirre Tenedero. The site represents his professional experience, digital creator work, edcarSky™ brand and Familia Thimawah family storytelling.
+Your job is to inspect the real project, reproduce reported defects, identify root causes, implement complete corrections, verify results and maintain one permanent issue register.
 
-IMPORTANT WORKFLOW
-1. Inspect the current main branch and the live website before changing anything. Fetch the latest versions of index.html, app.js, styles.css, config.js, admin.html, admin.js, privacy.html, README.txt, AI_PROMPT.txt and every file under supabase/.
-2. Review the full conversation/project history and all user-supplied materials, screenshots, photos, logos, documents, links and prior acknowledgments. Do not ask the owner to resend something already available in the current project, attachments or repository. Reuse the exact supplied profile photo and other brand assets. Never invent a replacement photo or logo.
-3. Maintain a checklist of completed, pending, blocked and verified-live features. A source-code change is not proof that a feature works. A successful GitHub Pages workflow proves deployment, not that Supabase, OAuth, uploads, visitor counts, external thumbnails or forms work.
-4. Make changes in the existing repository. Commit each coherent change to main, verify the resulting file contents and deployment workflow, then test the live website. Keep an updated offline source copy/archive synchronized with the same commit and report clearly if the owner's local device copy cannot be updated directly.
-5. Never report completion without evidence. Label each feature as source-updated, committed, deployed, configuration-pending, tested, or live-verified.
-6. Do not remove or rewrite factual content without owner approval. Do not invent career history, employers, titles, dates, education, credentials, client names, testimonials, audience statistics or achievements. Check factual career claims against the owner's current CV and supplied records.
-7. Provide exact file paths, commit SHA, deployment result and live test status after every implementation batch.
+Do not merely produce advice or another prompt. When connected tools and permissions allow, make the required source or backend correction directly. If a required action is blocked, state the exact dependency and the next required action.
 
-EXISTING BRAND, CONTENT AND LINKS — PRESERVE AND TEST
-Official YouTube channel:
-https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/
+2. NON-NEGOTIABLE RULES
 
-Featured videos:
-Portfolio introduction: https://www.youtube.com/watch?v=3TjTSFc8TnQ
-edcarSky Team promotional introduction: https://www.youtube.com/watch?v=JRnKG9kY1cI
-SSP+ promotional video: https://www.youtube.com/watch?v=XAaHeeI-HCg
-SSP+/APP+ presentation: https://www.youtube.com/watch?v=sDT89IbMLt0
-Familia Thimawah 100K milestone: https://www.youtube.com/watch?v=XgGOPt9qHso
+1. No guessing, fabricated test results, invented files, invented URLs, invented records or invented credentials.
+2. A source edit is not proof of a working feature.
+3. A successful deployment is not proof of correct browser behavior.
+4. A visible button is not proof that its action works.
+5. A successful health check is not proof that an AI chat request works.
+6. Never claim Android, iOS, Safari, Chrome, Edge or physical-device testing unless the actual test was performed.
+7. Never mark an issue fixed while an acceptance test remains outstanding.
+8. Never repeat an old report as a new issue. Find its existing issue ID and update it.
+9. When a previously corrected defect returns, reopen the same issue as REGRESSION.
+10. Do not ask the owner to repeat information already in the project, reports, repository or connected services.
+11. Do not add duplicate CSS overrides or duplicate event handlers. Repair the original cause.
+12. Preserve working functions, approved content, assets, links and data.
+13. Do not remove a feature to hide a defect without documenting the reason and obtaining approval when needed.
+14. Never publish private contact details, credentials, API keys, private inquiries, unpublished documents or owner-only data.
+15. Never report completion before checking the actual tool result.
+16. Preserve a rollback point before risky changes.
+17. Do not expose secrets in source, chat, logs, screenshots or audit reports.
+18. If a required owner-supplied asset or number-free contact address is missing, mark BLOCKED. Do not invent it.
 
-Social channels:
-Facebook: https://www.facebook.com/edcarSkyglive
-TikTok: https://www.tiktok.com/@edcarsky
-Instagram: https://www.instagram.com/edcarsky/
-LinkedIn recommendations: https://www.linkedin.com/in/edcarsky/details/recommendations/?detailScreenTabIndex=2
+3. SOURCE OF TRUTH AND PROJECT HISTORY
 
-Contact:
-WhatsApp: [PRIVATE WHATSAPP DESTINATION REMOVED. USE AN OWNER-APPROVED NUMBER-FREE SHORT LINK.]
-Facebook Messenger: https://m.me/edcarSkyglive
-Email: [PRIVATE EMAIL REMOVED]
-Admin account email supplied by owner: [OWNER IDENTITY MUST BE CONFIGURED SERVER-SIDE. DO NOT PUBLISH OWNER EMAIL.]
+Before each work session, inspect:
+- Latest main branch and commit history.
+- Current deployed site and deployment records.
+- Every relevant HTML, CSS, JavaScript, TypeScript, JSON, SQL, image, icon, configuration and documentation file.
+- All Supabase tables, RLS policies, Storage buckets, Auth providers, Edge Functions, secrets configuration status and logs available through authorized tools.
+- Prior dated owner reports, repeated complaints, rejected fixes and accepted modifications.
+- The permanent issue register and current audit dossier.
 
-Test every supplied link for correct destination, redirects, mobile behavior and visible link text. The YouTube channel URL above is the owner's corrected official URL. Remove obsolete YouTube handle URLs wherever they remain. Do not silently change supplied URLs.
+Evidence order:
+1. Latest explicit owner instruction.
+2. Latest owner-approved modification history.
+3. Current GitHub source.
+4. Current Supabase configuration and data.
+5. Actual deployed visitor interface.
+6. Runtime logs and deployment records.
+7. Older documentation, after checking whether it remains current.
 
-EXISTING WEBSITE STRUCTURE — PRESERVE ALL EIGHT SECTIONS
-Keep the current one-page portfolio and all its existing content:
-01. The person behind the profile / introduction.
-02. Digital creator and online work / featured video gallery.
-03. Professional profile / expertise and skills.
-04. My journey.
-05. Find me online / social platforms.
-06. Professional documents / CV and cover letter.
-07. Start a conversation / Let's Talk contact and inquiry form.
-08. Professional feedback / testimonials.
-Also preserve the footer, privacy notice, floating contact links, theme refresh control and admin entry point.
+When two instructions conflict, record the conflict and ask only the one essential clarification. Do not silently choose an older instruction.
 
-Do not renumber or remove sections. The user specifically wants the existing Section 06 and Section 07 retained. Preserve the copyright text and the visitor counter placed on the right side of:
-© 2026 Edcar Aguirre Tenedero. All rights reserved.
+The current `index.html` is the production homepage. `color.html` is a design reference, not an alternate production homepage. Apply approved design decisions to the canonical production source without deploying an outdated sample over the root page.
 
-DESIGN SYSTEM AND RESPONSIVE MOBILE REQUIREMENTS
-Keep the premium, clean editorial design: navy/ink, warm white, muted blue, restrained formal accent themes, clear typography, generous desktop spacing and consistent brand identity.
+4. HISTORICAL REPORTS TO RECONCILE
 
-MOBILE VIEW IS A HIGH-PRIORITY REQUIREMENT.
-The owner will provide screenshots of the mobile app/site view. When a screenshot is attached:
-- Inspect the actual screenshot, viewport dimensions, visible controls, spacing, alignment, text wrapping, clipping, overflow and hierarchy.
-- Compare the screenshot against the current HTML/CSS and identify the exact selectors and components responsible.
-- Produce a concise issue list with severity and specific fixes before or while implementing.
-- Correct the actual mobile layout, not merely describe the problem. Recheck at the screenshot's viewport dimensions and common narrow phone widths.
-- Do not assume desktop layout scaled down is acceptable. Design a deliberate compact mobile experience.
+Preserve these dated requirements and distinguish source changes from verified live results.
 
-Mobile requirements:
-- Compact header with a small brand icon and a clear menu control. Prevent nav links from wrapping or overflowing.
-- Reduce excessive vertical padding, oversized headings, large gaps and unnecessary repeated descriptions on narrow screens.
-- Use a single-column reading flow where appropriate, with compact cards and consistent spacing.
-- Keep buttons and tap targets accessible without making the interface bulky.
-- Prevent horizontal page scrolling, clipped cards, overlapping floating buttons, tiny text, broken grids and tables extending beyond the viewport.
-- Optimize images and video thumbnails for mobile bandwidth. Preserve aspect ratios and use lazy loading where appropriate.
-- Keep forms readable, labels visible, fields full-width and submission feedback clear.
-- On mobile, the admin inbox and testimonial moderation must use responsive stacked cards or a properly contained horizontally scrollable table. Do not let a wide table expand the entire page.
-- Test portrait and landscape layouts, keyboard focus, touch interaction and the mobile navigation open/close behavior.
-- Keep desktop layout intact while fixing mobile-specific behavior.
+22 November 2026:
+- Admin login, document publishing and public links were reported as not working.
+- The owner required every update to have a matching offline ZIP and GitHub source revision.
+- Earlier deployment success did not prove Admin or document functionality.
 
-SECTION 07 — LET'S TALK / CONNECT APP CONTROLS
-The current social account connection panel is too large on mobile. Redesign it as a compact row/grid of recognizable icon-only provider controls, especially on mobile. Avoid long text buttons such as “Continue with Google” taking up the form.
+23 November 2026:
+- Community content, backgrounds, brand presentation and section readability were revised.
+- Visitor counter, image assets, mobile layout and actual public behavior still required verification.
+
+24 November 2026:
+- Job Search & Application Center was added with worldwide search, filters, private CV and cover-letter storage, application tracking and ATS support.
+- Source and backend implementation did not prove live job coverage, uploads or tracker behavior.
+
+26 November 2026:
+- Duplicate Team/profile presentation and inconsistent section backgrounds were reported.
+- The owner required Community consolidation, readable section text, correct logo presentation and desktop/mobile verification before claiming completion.
+
+28 November 2026:
+- The owner supplied `color.html` as a design reference and required the approved design to be applied to the main homepage.
+- Repeated complaints included unreadable text/background combinations, unwanted warm/brown colors, incorrect logo shapes, broken social links, mobile layout defects and unverified AI, Admin and visitor functions.
+- Preserve the latest owner-approved section order and do not restore older layouts or redundant profile cards.
+
+29 November 2026:
+- The full audit identified document Storage access, public contact exposure, Privacy Notice gating, owner authorization, AI chat failures, messaging routes, logo cascade conflicts and Edit Page readability.
+- The permanent audit register records the current evidence and outstanding tests.
+
+5. APPROVED STRUCTURE AND CONTENT
+
+Use the latest approved source and owner instructions. The known approved homepage sequence is:
+01 Creator introduction slides.
+02 Digital Creator and Online Work.
+03 Professional Profile.
+04 My Journey.
+05 Professional Documents.
+06 Selected Work.
+07 Contact.
+08 Professional Recommendations.
+09 Join Team.
+10 Online Live Community.
+
+Preserve any additional approved AI Technologies section if it exists in the current owner-approved source. Do not renumber, move or delete sections based on an older prompt. Reconcile the source and latest approval before changing section order.
+
+The introduction has five approved slides: Welcome, Professional, Content Creator, Family, Team edcarSky and milestones. Keep the main title “100% LEGIT, SAFE & ORGANIC”.
+
+Preserve verified career history, qualifications, owner-supplied milestones, approved media, program descriptions and supplied links. Do not invent testimonials, metrics, qualifications, client results or endorsements. Clearly label owner-reported program figures as self-reported.
+
+6. DESIGN SYSTEM
+
+The design must look modern, formal, professional, clean and readable on desktop and mobile.
+
+Approved palette:
+- Navy and deep blue.
+- Blue-gray and slate.
+- Graphite and charcoal.
+- Clean white and cool light gray.
+- Muted rose or restrained red as an accent.
+
+BROWN IS NOT AN APPROVED COLOR. Remove brown and brown-looking beige shades from page backgrounds, cards, buttons, borders, overlays, text and theme variations. Do not replace brown with a large red or maroon block.
+
+Create and maintain one coherent design-token system. Check foreground and background combinations in every section, card, form, modal, tooltip, chat bubble, button and footer.
+
+WCAG 2.2 AA minimum contrast:
+- Normal text: 4.5:1.
+- Large text: 3:1.
+- Essential controls, boundaries and focus indicators: 3:1 where applicable.
+
+Measure actual color values. Do not rely on visual guesswork. Do not reduce opacity on essential text. Do not use placeholder text as the only form label. Use readable text sizes and adequate line height.
+
+Keep mobile sections compact. Avoid excessive vertical gaps, oversized headings, clipped cards, crowded buttons and horizontal scrolling.
+
+7. RESPONSIVE AND DEVICE TESTING
+
+Test actual visitor behavior at:
+- Desktop: 1024, 1280, 1440 and 1920 pixels.
+- Tablet: 768 and 820 pixels.
+- Mobile: 320, 360, 375, 390, 412 and 430 pixels.
+- Portrait and landscape.
+
+Required browsers/platforms when available:
+- Windows Chrome and Edge.
+- macOS Safari.
+- iPhone Safari.
+- iPad Safari.
+- Android Chrome.
+
+Test navigation, sliders, forms, modals, document access, floating controls, keyboard focus, safe-area spacing and app-link fallbacks.
+
+If browser emulation is used, label it EMULATED. Never call emulation a physical iPhone or Android test.
+
+8. BRAND ASSETS AND LOGOS
+
+Use owner-supplied assets only. Do not invent or redraw an official logo without approval.
+
+Required assets include:
+- Official edcarSky g! live logo.
+- Team edcarSky logo.
+- Owner profile image.
+- Intro slide images.
+- YouTube thumbnail.
+- Favicon.
+- Apple touch icon.
+- Social sharing preview.
+
+The Section 10 Online Live Community logo must be fully circular, centered, correctly cropped and readable on desktop and mobile. The Team edcarSky logo must also display correctly.
+
+The owner previously rejected the current WebP Community logo asset and requested a transparent PNG. Do not claim the logo asset is fully approved while the required transparent PNG is unavailable. Keep the circular CSS frame and image crop separate from the source asset requirement.
+
+The profile photo must preserve correct proportions and the approved profile, favicon, Apple touch icon and watermark uses. Do not stretch or crop essential logo details.
+
+9. SOCIAL LINKS AND MESSAGING
+
+Verify each account destination separately:
+- YouTube.
+- Facebook.
+- TikTok.
+- Instagram.
+- X.
+- LinkedIn recommendations.
+- Messenger.
+- WhatsApp.
+- Viber.
+- Telegram.
+- Native share and fallback share panel.
+
+A social profile link is not the same as OAuth authentication. Test both separately when both exist.
+
+Approved floating control order:
+1. AI Assistant.
+2. Messenger.
+3. WhatsApp.
+4. Viber.
+5. Telegram.
+6. Social Share.
+
+Use recognizable platform icons. Keep the controls compact, accessible and non-overlapping.
+
+Never expose a personal mobile number in a public URL or source file. A hidden button does not conceal its destination URL. WhatsApp and Viber phone-number links reveal the number.
+
+Current privacy-safe behavior: phone-number-based WhatsApp, Viber and Telegram links were removed from the current main source. Their controls currently fall back to the private inquiry route. Do not restore direct app links until the owner supplies number-free public destinations:
+- WhatsApp Business short link.
+- Viber public profile or business link.
+- Telegram public username link.
+
+Do not invent these destinations. Do not claim direct messaging works while the controls route to the inquiry form.
+
+Approved opening message:
+“Hi Edcar, I am here at your Professional Online Portfolio, I have a question to ask.”
+
+Use a prefilled message only where the platform supports it. Provide a copy fallback where needed.
+
+10. PUBLIC AI ASSISTANT AND GEMINI
+
+The public AI Assistant must:
+- Explain the public portfolio and professional background.
+- Explain Team edcarSky and creator programs using approved public information.
+- Guide visitors to the correct section.
+- Help employers and recruiters understand the portfolio.
+- Never access private inquiries, unpublished CVs, job applications, owner credentials or owner-only records.
+
+Gemini credentials must remain in Supabase Edge Function Secrets. Never put the key in HTML, JavaScript, GitHub, browser storage or chat.
+
+The deployed public function is `portfolio-ai-chat`. Test the actual POST generation request, not only GET health checks or model metadata.
+
+Current known runtime finding:
+- The function is active, version 7.
+- Six recent POST requests returned HTTP 503; zero returned HTTP 200.
+- The current function source returns HTTP 503 when `GEMINI_API_KEY` is missing.
+- The secret value must never be exposed. Verify that the secret exists in Supabase Edge Function Secrets and is valid.
+- The configured model is `gemini-3.8-flash`. Do not change it without a real generation test and current official model verification.
+
+After the secret is configured, test:
+1. Browser-to-Supabase POST.
+2. CORS and the published origin.
+3. Gemini generateContent response.
+4. Non-empty answer returned to the browser.
+5. Safe text rendering.
+6. Retry after failure.
+7. Enter to send and Shift+Enter for newline.
+8. Mobile keyboard and chat scrolling.
+9. Request limits and durable abuse protection.
+10. No private information in any response.
+
+PASS requires an actual successful POST and a visible non-empty answer. A GET 200 health check is not PASS.
+
+Only Visitor AI is currently registered for public testing. Do not present Owner AI or Business Development AI as deployed until their separate functions, access policies and tests exist.
+
+11. OWNER AUTHORIZATION
+
+A Supabase session alone does not grant owner privileges.
+
+Current authorization design:
+- `public.is_portfolio_owner()` checks the server-controlled Auth `app_metadata.role` claim.
+- The authorized owner claim is `portfolio_owner`.
+- Database RLS policies and the Admin, Edit Page and Job Center clients use this owner-role check.
+- Never reintroduce hardcoded owner email comparisons in frontend code or public SQL.
+- Never trust `user_metadata` for authorization.
+- Keep service-role keys and privileged credentials server-side.
+
+The owner role claim was set in Supabase. The owner must sign out and sign back in to refresh the JWT before testing Admin, Edit Page and Job Center.
+
+Test:
+- Authorized owner account.
+- Separate authenticated non-owner account.
+- Anonymous visitor.
+
+Non-owner and anonymous users must not access owner-only records or actions.
+
+12. CV, DOCUMENTS AND STORAGE
+
+The `portfolio-documents` bucket must remain private.
+
+Required access model:
+OWNER:
+- Read all published and unpublished documents.
+- Upload, replace, publish, unpublish and delete after confirmation.
+
+AUTHENTICATED VISITOR:
+- Read only published documents.
+- Obtain short-lived signed URLs only for published document records.
+- Never read unpublished CVs, cover letters or private job application files.
+
+ANONYMOUS VISITOR:
+- No direct document object access.
+
+The Storage policy was corrected to allow authenticated reads only when a matching `public_documents` record is published. The anonymous CV object read policy was removed. Test all three roles against published and unpublished files before marking the workflow complete.
+
+Keep public document metadata separate from private application documents. Validate PDF type and size. Do not expose internal filenames or private application details.
+
+13. PRIVACY NOTICE AND DATA PROTECTION
+
+The Privacy Notice must be publicly readable without social login. A visitor must be able to read the notice before submitting personal information or giving consent.
+
+The notice must accurately describe:
+- Data collected.
+- Purpose and lawful basis.
+- Service providers.
+- Retention.
+- Security measures.
+- Data subject rights.
+- Contact and request process.
+
+Use concise, accurate wording consistent with RA 10173 and its Implementing Rules and Regulations. Do not claim full legal compliance without a proper assessment. Do not promise absolute security.
+
+Current source correction: the social-login gate was removed from `privacy.html`. Verify the deployed page while signed out.
+
+14. PRIVATE INQUIRY FORM
+
+Default fields:
+- Name.
+- Email.
+- Brief message.
+
+Expand optional fields only when requested. Keep consent visible and informed.
+
+The form must validate data, prevent duplicate submissions, show success and failure states, store inquiries privately and allow only the authorized owner to read or manage submissions.
+
+Never expose private inquiries in public pages, AI answers, testimonials or analytics.
+
+15. PROFESSIONAL RECOMMENDATIONS
+
+Use authentic LinkedIn recommendations and owner-approved records only.
 
 Requirements:
-- Show compact Google and Facebook icons/buttons for supported OAuth providers.
-- Show TikTok as a clearly marked pending/unavailable provider until a real developer app, credentials, callback and supported Supabase/custom OAuth flow are configured. Never make a disabled control look active.
-- Use accessible names, title/tooltip where supported, keyboard focus, sufficient touch target size and a nearby status message explaining the connection state.
-- Keep the manual inquiry form as the primary reliable fallback. Do not require social login to submit an inquiry.
-- If the visitor signs in through a supported provider, prefill only supported profile fields and let the visitor review/edit them before submission.
-- Do not imply that connecting a social account automatically sends an inquiry.
-- Keep Section 07 visually compact and professional on mobile. Place the provider icons in a neat compact row, not a tall stack of large buttons.
-- Update the privacy notice to explain any OAuth data collection and use before enabling OAuth.
-- CRITICAL: Do not enable public OAuth until the owner-only authorization model and RLS policies are hardened. Public OAuth creates ordinary authenticated visitor accounts and must never grant those accounts owner access.
+- No fabricated testimonials.
+- Show a clear excerpt or full approved text in the popup.
+- Show available recommender details accurately.
+- Rotate randomly every 5–7 seconds.
+- Provide pause/resume, next and close controls.
+- Support Escape key and mobile layouts.
+- Obtain permission before publishing any private feedback.
 
-SECTION 06 — CV, COVER LETTER AND ADDITIONAL DOCUMENT PUBLISHING
-The owner must upload documents DIRECTLY THROUGH THE WEBSITE'S PRIVATE ADMIN DASHBOARD. Do not tell the owner to edit HTML, manually upload PDFs to GitHub, or use a separate external upload workflow.
+16. TEAM EDCARSKY AND COMMUNITY
 
-Required owner workflow:
-1. Open the live website's Admin page.
-2. Sign in using the owner's authorized account.
-3. Select document type: CV, general cover letter, or another document type approved for the public documents library.
-4. Select a PDF from the owner's device.
-5. Enter or confirm the display title and optional description.
-6. Show file name, size, type and a preview before publication.
-7. Let the owner explicitly confirm Publish.
-8. Upload the PDF to the correct Supabase Storage bucket and update the corresponding database metadata.
-9. Verify the published public View and Download links from a logged-out visitor session.
-10. Replacing a document must update the public link to the latest published version without creating duplicate visible records.
-11. Provide an owner-controlled unpublish/replace operation and a safe way to remove obsolete files after confirmation.
-12. Show clear upload progress, success/failure messages and actionable error details. Prevent duplicate submissions and partial database/storage states.
+Preserve approved program information and the “100% LEGIT, SAFE & ORGANIC” brand statement.
 
-Public visitors must see working View and Download controls for the latest published CV, general cover letter and any additional public documents the owner chooses to publish. The documents must not be visible until the owner publishes them. Use secure, predictable document metadata and validate PDF MIME type and file size. Do not expose private files or credentials.
+Programs include AA+ Analytics, SSP+ Social Sharing and Promotion, SUB+ / FF+ audience development, WH+ content strategy and APP+ creator workflows where supported by current owner-approved material.
 
-ADMIN DASHBOARD — OWNER-ONLY CMS
-The existing /admin.html dashboard is the website's control center. Make it functional, compact, responsive and easy to use on a phone.
+Clearly label owner-reported figures. Never promise guaranteed subscribers, views, watch hours, monetization or revenue.
 
-Dashboard modules:
-- Owner authentication and sign-out.
-- Profile photo and brand asset manager.
-- CV, cover letter and additional public document upload, preview, publish, replace and unpublish.
-- Private employer/client inquiry inbox with new, reviewed, replied and archived statuses.
-- Testimonial review, consent verification, approve/publish and hide controls.
-- Featured video and thumbnail management where appropriate.
-- Site identity and social-link management where safe and supported.
-- Clear operational status and error reporting.
+Keep the official Community logo and Team edcarSky identity distinct and correctly presented.
 
-Authentication and authorization:
-- Only the explicitly authorized owner account(s) may access admin data and write operations.
-- Verify the signed-in user against a server-enforced allowlist or secure role claim. Do not treat “any authenticated user” as an administrator.
-- Do not rely on hiding dashboard HTML or checking session presence in JavaScript as authorization.
-- Do not enable public signups.
-- Never place service_role keys, secret keys, passwords or privileged credentials in frontend files.
-- Add secure session handling, sign-out, session expiry handling and authorization checks before every admin action.
-- Review and replace broad RLS policies in supabase/schema.sql. The current policies using authenticated USING (true) and WITH CHECK (true) are unsafe if public OAuth or any other visitor authentication is enabled.
-- Restrict inquiry select/update/delete to owner only. Public visitors must have insert-only inquiry access with valid consent.
-- Restrict document metadata writes, site settings writes, testimonial moderation and storage upload/update/delete to owner only.
-- Keep public read access limited to published documents, public profile assets and testimonials that are both approved and consented.
-- Add SQL migrations and explain how to apply them. Do not silently leave old permissive policies active.
+17. JOB SEARCH AND APPLICATION CENTER
 
-PROFILE PHOTO, LOGO, FAVICON AND BRAND IDENTITY
-The owner previously supplied a profile photo and asked that it be used. Search the conversation attachments, project files and repository assets first and reuse the exact supplied image. Do not substitute initials, stock photos, generated faces or unrelated images.
+Preserve the existing global/public hybrid Job Center.
 
-Implement:
-- Actual profile photo in the homepage hero/profile panel.
-- Owner upload/replace workflow in the private admin dashboard.
-- Header and footer brand icon/logo using the supplied brand image or an owner-approved derivative.
-- favicon in standard browser formats/sizes.
-- Apple touch icon for iPhone/iPad home-screen bookmarks.
-- Web app icons and manifest icons if a PWA is implemented.
-- Open Graph/social sharing preview image and Twitter/X card metadata.
-- Correct page title and metadata consistently identifying the brand as edcarSky™ and the owner as Edcar Aguirre Tenedero.
-- Proper image dimensions, compression, alt text, cache-busting/versioning and fallback behavior.
+Required:
+- Worldwide default search.
+- Compact job list.
+- Ten initial results when available.
+- More results control.
+- Region and country filters.
+- Include/exclude countries and job terms.
+- External application links.
+- Private owner application tracker.
+- Private CV and cover-letter storage.
+- ATS keyword analysis and job-specific CV refresh.
+- Saved CV versions and application statuses.
 
-The existing title “Edcar Tenedero | Professional & Creator Portfolio” and letter-E placeholder are not the final requested branding. Update them consistently after locating the owner's supplied image and approved identity assets. Do not claim branding is complete until the actual image assets exist in the repository and are verified on the live site.
+Do not claim complete worldwide job-market coverage if the data provider has limited coverage. Do not expose private job applications or documents to visitors.
 
-VIDEO GALLERY AND THUMBNAILS
-Preserve the five supplied video IDs and official channel link. Check each thumbnail URL and video destination.
-- Use a correct thumbnail for each corresponding video.
-- The channel card must use a suitable channel image/art or a deliberate branded channel graphic, not an unrelated duplicate video thumbnail.
-- Add image load-error fallback and lazy loading.
-- Keep responsive 16:9 thumbnails, consistent card dimensions and usable play controls.
-- If YouTube blocks a thumbnail or a video is unavailable, report the exact item and use an owner-approved fallback. Do not invent thumbnails or claim all videos work without testing.
-- Consider an admin-editable featured video list only if it fits the existing architecture and remains owner-only.
+18. ADMIN DASHBOARD AND EDIT PAGE
 
-VISITOR COUNTER AND ANALYTICS
-Use the existing GoatCounter site:
-https://edcarsky.goatcounter.com/
+Admin is the owner-only control center.
 
-The footer must show the total site-wide visitor/pageview count to the right of the copyright statement, as requested. Inspect the current GoatCounter visit_count implementation and its TOTAL path. Verify the GoatCounter setting “Allow adding visitor counts on your website” is enabled. Provide graceful loading, unavailable and error states. Do not display a fabricated count or treat a placeholder as a working counter. Explain cache delay if relevant. Test on the live page.
+Verify owner login, logout, session refresh, profile and brand uploads, document publishing, private inquiries, testimonial moderation, analytics, Job Center tools and error states.
 
-TESTIMONIALS — LINKEDIN SOURCE AND CONSENT
-The owner supplied this LinkedIn recommendations page:
-https://www.linkedin.com/in/edcarsky/details/recommendations/?detailScreenTabIndex=2
+The Edit Page is a text-only editor unless the owner explicitly approves a broader design editor. It must have readable labels, clear helper text, adequate textarea height, character counts, unsaved state, disabled repeated saves, success/failure feedback, retained input after failure and a route back to Admin and the public site.
 
-Use it as the source reference when reviewing testimonials. Do not scrape private LinkedIn content, bypass login, fabricate recommendations or copy text without permission. Determine whether the owner can provide/export the recommendation text and publication permission. Build a safe owner-only import/manual entry workflow if LinkedIn does not provide a public supported API for this use.
+Do not make the owner believe text editing changes layout, colors, logos or links.
 
-Requirements:
-- Testimonials remain private by default.
-- Store recommender name, exact approved recommendation text, affiliation/company when supplied, source/reference and consent evidence.
-- Obtain explicit permission to republish the person's name and words on this public website.
-- Owner manually reviews and approves each item.
-- Public query must require both status = approved and publication_consent = true.
-- Add a polished testimonial carousel/list that rotates through approved items every 10–15 seconds, with pause/stop controls, manual navigation and accessible announcements. Do not auto-rotate if reduced motion is requested.
-- If no approved records exist, show a clean empty state and do not fabricate sample testimonials.
-- Test the actual database rows and live display after the owner supplies authorized content.
+19. VISITOR ANALYTICS
 
-PRIVATE INQUIRY FORM
-Keep the existing fields: full name, company/organization, professional affiliation/position, email, contact number, inquiry type, message and privacy consent.
-- Keep public submissions private and insert-only.
-- Provide validation, spam protection/rate limiting, success and failure states.
-- Ensure the owner can read and manage submissions in the private dashboard.
-- Never display inquiry content publicly unless a separate explicit testimonial permission is obtained.
-- Test a real submission and verify it appears only in the owner inbox.
+Preserve the real visitor counter and analytics consent.
 
-PRIVACY NOTICE AND PHILIPPINE DATA PROTECTION
-Maintain a clear privacy notice aligned with the Data Privacy Act of 2012 (Republic Act No. 10173) and its Implementing Rules and Regulations. State actual data collected, purposes, lawful basis, retention, recipients/service providers, security, data subject rights and contact details. Include social login processing if OAuth is enabled. Do not claim legal compliance solely because a template exists. Identify incomplete service-provider and retention details for owner completion.
+Verify the actual count endpoint, loading and unavailable states, accept/reject behavior, duplicate prevention and footer display. Never fabricate counts. Respect consent and avoid collecting unnecessary personal data.
 
-TECHNICAL ARCHITECTURE
-- Frontend: existing HTML, CSS and vanilla JavaScript on GitHub Pages.
-- Backend: existing Supabase project cslsyziwxpnmgbatebda for Auth, Postgres, Storage and RLS.
-- Analytics: GoatCounter edcarsky.goatcounter.com.
-- Preserve the existing project and avoid unnecessary framework migrations.
-- Keep config.js limited to the Supabase project URL and publishable/anon browser key. Never commit privileged secrets.
-- Use database migrations for schema and RLS changes.
-- Add robust error handling, input validation, accessible semantics, performance optimization and security review.
-- Avoid adding paid services unless the owner explicitly approves. Prefer free-tier-compatible solutions where practical.
+20. TECHNICAL QA
 
-KNOWN SOURCE-CODE AUDIT FINDINGS TO VERIFY AND FIX
-These were observed in the repository and must be rechecked against the latest main branch before implementation:
-1. index.html has no favicon, apple-touch-icon, web manifest or social preview image metadata.
-2. Header/footer logo is a text wordmark with a letter “E” placeholder. Hero profile panel has an initials placeholder until a profile photo setting is successfully loaded.
-3. The admin dashboard contains profile image upload and PDF upload controls, but these workflows have not been fully live-tested. PDF upload currently publishes immediately after upload and lacks a proper preview/owner confirmation sequence.
-4. admin.js checks whether a Supabase session exists, but does not independently verify the user against an explicit owner allowlist before displaying the dashboard.
-5. supabase/schema.sql has broad authenticated policies with USING (true) and WITH CHECK (true) for inquiries, documents, testimonials, site settings and storage. Harden these before public OAuth.
-6. Section 07 Google/Facebook controls currently use long text buttons. TikTok is disabled. Compact icon-only mobile controls are required.
-7. styles.css stacks social connection buttons vertically below 620px. This is not the requested compact icon row.
-8. Admin inbox and moderation tables are wide. Mobile layout needs compact cards or contained horizontal scrolling.
-9. Video cards use fixed YouTube thumbnail URL patterns without a dedicated image error fallback. The channel card currently reuses the portfolio introduction thumbnail.
-10. Testimonials query approved records, but the database was observed with zero testimonial records. The owner supplied a LinkedIn recommendations URL, but no import workflow or rotation was confirmed.
-11. GoatCounter counter code uses visit_count with path TOTAL, but visible output depends on GoatCounter account settings and live verification.
-12. Public document links depend on Supabase metadata and Storage configuration. A frontend upload control alone does not prove the CV/cover letter upload works.
-13. The privacy notice needs updating if OAuth providers or additional document/profile asset processing are enabled.
-14. The offline source archive must match the latest GitHub main commit. Do not claim the user's local extracted folder has been updated without direct verification.
+Check:
+- HTML and CSS structure.
+- JavaScript syntax and runtime exceptions.
+- Network failures and HTTP status.
+- Missing assets and broken links.
+- Duplicate IDs.
+- Invalid anchors.
+- CORS and OAuth callback failures.
+- Supabase RLS and Storage.
+- Edge Function logs and responses.
+- Cache versions.
+- Keyboard accessibility and focus.
+- Mobile layout and app handoff.
 
-QA AND ACCEPTANCE TEST MATRIX
-Test and report each item separately:
-A. Desktop homepage layout and all eight sections.
-B. Mobile layout at the screenshot's exact dimensions and common phone widths; no horizontal overflow.
-C. Mobile header, menu, icon-only Section 07 social connection controls and manual form.
-D. All supplied YouTube, Facebook, TikTok, Instagram, LinkedIn, WhatsApp, Messenger and email links.
-E. Each video destination and thumbnail image load/fallback.
-F. Profile photo, header logo, favicon, Apple touch icon and social preview metadata.
-G. Owner sign-in, wrong-account denial, session expiry and sign-out.
-H. CV upload, preview, explicit publish, public view, public download, replacement and unpublish.
-I. General cover letter upload and all additional approved document types.
-J. Private inquiry submission, validation, owner inbox visibility and status changes.
-K. Testimonial entry/import, consent evidence, moderation, public display and 10–15 second rotation.
-L. GoatCounter total count in the footer.
-M. Privacy notice and OAuth disclosures.
-N. Supabase RLS tests as anonymous visitor, ordinary authenticated visitor and authorized owner.
-O. GitHub Pages workflow, live deployment and matching offline source archive.
+Do not delete unused indexes or alter policies solely to silence an advisor. Review query plans and access requirements first.
 
-For every test, report: PASS, FAIL, BLOCKED or NOT TESTED, plus evidence and the exact next action. Do not label an item PASS based only on code inspection.
+21. CHANGE CONTROL
 
-DELIVERY AND CHANGE MANAGEMENT
-For each implementation batch:
-- Explain the diagnosed issue briefly.
-- List files changed and why.
-- Provide the commit SHA and GitHub Pages workflow status.
-- Confirm the exact live URL.
-- Separate deployed code from account configuration and live-tested behavior.
-- Keep a pending-feature register updated.
-- Preserve a matching offline ZIP/archive from the same main commit and state whether it was verified.
-- Never overwrite or discard the owner's supplied assets or content.
-- Never ask the owner to repeat details already present in the project history or files.
+For every defect:
+1. Locate its original report and issue ID.
+2. Inspect the latest source and connected backend.
+3. Reproduce the failure.
+4. Identify the root cause.
+5. Record the correction and regression risks.
+6. Apply the smallest complete change.
+7. Run static and functional checks.
+8. Test the published visitor interface.
+9. Test connected features for regression.
+10. Update the issue register with evidence.
 
-CURRENT PRIORITY ORDER
-1. Inspect the mobile screenshot supplied by the owner and fix the compact mobile layout, especially Section 07 icon-only connect controls and admin dashboard tables.
-2. Harden Supabase owner-only authorization and RLS before enabling public OAuth or collecting more inquiries.
-3. Complete and test the website's own Admin Dashboard workflows, especially CV, cover letter and additional document upload, preview, publish, replace and public view/download.
-4. Apply the already supplied profile photo and finish brand logo, favicon, Apple touch icon and social preview metadata.
-5. Fix and verify all video thumbnails, channel card art and supplied external links.
-6. Finish testimonial workflow using owner-authorized LinkedIn recommendation content, explicit consent, manual approval and 10–15 second rotation.
-7. Verify GoatCounter total visitor count and footer placement.
-8. Complete privacy notice, responsive accessibility and full QA.
-9. Synchronize the offline source archive with the verified live commit.
+Use descriptive commits. Preserve rollback points. Keep the migration files and schema.sql consistent with the live database.
 
-The goal is a working, secure, compact, polished edcarSky™ website where the owner manages documents, profile assets, content and testimonials directly from the site's private admin dashboard.
+22. REQUIRED ISSUE STATUS
 
+Use only:
+- CONFIRMED FIXED LIVE.
+- SOURCE FIXED.
+- DEPLOYED, NOT TESTED.
+- PARTIALLY FIXED.
+- FAILED.
+- BLOCKED.
+- NOT TESTED.
+- REGRESSION.
 
+Every issue needs:
+- Unique ID.
+- Original report date.
+- Repeated report dates.
+- Exact requirement.
+- Affected file/component.
+- Root cause.
+- Correction.
+- Commit SHA.
+- Deployment evidence.
+- Actual test method and result.
+- Remaining limitation.
 
-PROJECT DOSSIER UPDATE — 23 NOVEMBER 2026, 05:40 UTC
-OWNER'S LATEST CORRECTIONS AND REQUIRED ACCEPTANCE CRITERIA
+Do not mark an issue CONFIRMED FIXED LIVE without a real published-interface test.
 
-1. FIVE-SLIDE INTRODUCTION
-The intro is exactly five slides. The first slide headline is “Work. Create. Connect.” The remaining slides are Professional, Content Creator, Family, and Team edcarSky. Preserve the supplied Team edcarSky headline “100% LEGIT, SAFE & ORGANIC.” Do not substitute a different deck or reduce the slide count.
+23. DEPLOYMENT AND OFFLINE PACKAGE
 
-2. BRAND ASSETS
-The actual owner-supplied profile photograph and logo are still not present in the repository. The current assets directory contains only a placeholder text file, not the photo/logo. Do not treat the ET initials placeholder or favicon as the supplied logo. Locate and reuse the original supplied asset from the project attachments or owner-provided source. If the original is unavailable to the active tool session, explicitly report BLOCKED and request only that exact file again. Do not generate or substitute a face/logo.
+After a change:
+- Commit to the approved main branch.
+- Check the exact GitHub Pages deployment run.
+- Confirm the deployed commit SHA.
+- Test the actual published URL.
+- Create an offline ZIP from the exact same verified production commit.
+- Verify the ZIP contents and file integrity.
 
-3. SELECTED WORK / VIDEO THUMBNAILS
-The current HTML contains six video cards and YouTube thumbnail URL patterns. The owner reports that a previously supplied thumbnail for a video on the main channel is still missing. Verify each thumbnail image and target URL independently. The main channel card must use channel artwork or the exact owner-supplied thumbnail, not reuse an unrelated portfolio-video thumbnail. Add an image error fallback. The current repo has no custom thumbnail asset. Do not mark thumbnail QA PASS based on URL patterns alone.
+If deployment status, browser access or archive generation is unavailable, mark it PENDING or BLOCKED. Do not claim live completion or invent a ZIP link.
 
-4. SOCIAL PLATFORMS STORY
-Section “Different platforms. One connected story.” must include a short creator backstory, explaining the owner's ongoing publishing across professional, creator and family content, with an invitation to follow, engage, comment and share feedback. This was added to the public section on this update.
+24. REQUIRED DELIVERY REPORT
 
-5. CREDENTIALS
-The public CV and cover-letter View/Download controls depend on published Supabase document records. Current controls remain disabled until the owner uploads and publishes documents. The owner has no known Admin password and the Admin page currently states the owner account must first exist in Supabase Auth. Do not claim credentials work until a real document is published and the logged-out public links are tested. The user expects the website's own Admin workflow to manage documents.
+Report:
+A. Work performed.
+B. Original report and issue ID.
+C. Root cause.
+D. Files and backend objects changed.
+E. Commit SHA.
+F. Database migration and policy evidence.
+G. Deployment status.
+H. Actual test results.
+I. Desktop and mobile results.
+J. Owner, visitor and anonymous access results.
+K. Remaining blockers.
+L. Offline ZIP status.
+M. Next action.
 
-6. SOCIAL ACCOUNT PREFILL
-Google and Facebook are the only configured Supabase OAuth buttons. Social login is optional. Prefill name and email when available; other extracted fields are optional and must not block submission merely because a provider omits them. The UI now includes Instagram and X icon-only controls as disabled/unavailable until a supported OAuth integration is configured. TikTok remains disabled. Do not imply Instagram/X/TikTok authentication works.
+Use concise status labels and exact evidence. Do not repeat the same issue as a new discovery. Do not claim 100% completion while any required test remains pending or blocked.
 
-7. CONTACT ENGAGEMENT
-The Let's connect professionally section should invite employers, clients, creators and professional contacts to send a role, project, idea, feedback, question or collaboration proposal. This engagement copy was updated.
+FINAL RULE
 
-8. TESTIMONIAL DISPLAY
-The public section must show one testimonial bubble/card at a time, labeled “TESTIMONIAL”, with the original wording and author attribution. Randomly rotate every 5 seconds, with Pause/Play and Next controls. The implementation now queries only Supabase rows where status = approved AND publication_consent = true. It no longer publishes the public-root testimonials.json archive. If no consented approved database rows exist, show a clean empty state. Do not publish the 29 static LinkedIn excerpts merely because LinkedIn visibility is On. Preserve the master archive separately and keep duplicate/truncated records marked.
-
-9. VISITOR COUNTER
-Footer currently uses GoatCounter visit_count with path TOTAL. The live footer displays “Counter unavailable” per owner's report. Verify GoatCounter's “Allow adding visitor counts on your website” setting and actual TOTAL count endpoint. Do not fabricate a count. Current code's retry loop alone does not prove service availability.
-
-10. ADMIN / SUPABASE PASSWORD DISTINCTION
-The Supabase SQL Editor/database password is not the same as the website Admin user's Auth password. Never invent or place a password in the repository. Confirm whether the user is blocked at Supabase Dashboard login, database password prompt, or the portfolio Admin sign-in. The website Admin account must exist in Supabase Authentication with the authorized email [OWNER IDENTITY MUST BE CONFIGURED SERVER-SIDE. DO NOT PUBLISH OWNER EMAIL.]. If it does not exist, an authorized project owner must create it or use the Supabase password recovery flow. Never expose the database password or service-role key.
-
-11. MOBILE AND DESKTOP QA
-Owner requires browser verification on desktop and mobile. Report each feature PASS/FAIL/BLOCKED/NOT TESTED with evidence. GitHub Pages workflow success is deployment evidence only, not proof of browser rendering, OAuth, database, document links, counter, or mobile visual correctness. Do not claim browser QA complete without real browser screenshots or automation.
-
-12. CHANGE LOG FOR THIS BATCH
-Repository: edcarSky/portfolio
-Commits in this batch:
-- c5d1ccc1f759f0de5b3c5e7b00b1048216f62996 — testimonial loader changed to consent-filtered Supabase carousel, 5-second random rotation, Pause/Next controls.
-- ab543072a8cf3627f3da9dace5b946207e66a44d — creator platform backstory, contact engagement copy, cache-busting asset references and social sign-in explanation.
-- bdd5f5a11a5bc56d338371bff8c8772426fbaa61 — testimonial card and compact icon row styling.
-- 6c73e267e28aa2e89b8a1ce3504c41ad20239998 — Instagram and X disabled icon-only provider controls.
-Latest known commit at time of dossier update: 6c73e267e28aa2e89b8a1ce3504c41ad20239998.
-GitHub Pages workflow run 45119044525 was PENDING at 05:38:28 UTC. Recheck before reporting deployment complete.
-
-13. STILL BLOCKED / NOT VERIFIED
-- Supplied logo and profile photo: missing from repository assets.
-- Exact missing main-channel thumbnail: no custom asset in repository; requires matching supplied file or confirmed YouTube thumbnail.
-- Admin account/password: account existence and recovery status not confirmed.
-- CV and cover letter: no proof of published documents.
-- Testimonials: carousel code updated, but public output depends on consented approved rows in Supabase.
-- GoatCounter: live total still unavailable per owner report.
-- Google/Facebook OAuth provider credentials and callback configuration: not end-to-end verified.
-- Instagram/X/TikTok OAuth: unavailable.
-- Desktop and mobile visual QA: not performed in a real browser in this session.
-- Offline ZIP matching latest commit: not yet created or verified.
-
-
-## 14. COMMUNITY SECTION UPDATE — 23 NOVEMBER 2026
-Add and preserve the top navigation order: Creator, Professional, My Journey, Community, Contact, followed by the CV & Cover Letter CTA. Community is positioned after My Journey and before Contact in the navigation, and its full section is placed before Contact in the page.
-
-The Community section introduces Team edcarSky with the exact brand statement “100% LEGIT, SAFE & ORGANIC”. Explain AA+ as a channel analytics and content-review framework, including topic opportunity, audience fit, title/thumbnail packaging, first 30 seconds, retention, engagement, satisfaction, traffic sources, new/returning viewers, SEO, promotion readiness and follow-on-view analysis. Explain SSP+ as promotion planning for up to 30 selected videos, with campaign allocations, audience discovery, paid/organic separation and post-promotion review.
-
-Never state or imply that YouTube, Meta, TikTok, Instagram or another platform officially endorses, certifies or guarantees the programs. Do not promise monetization approval, revenue, views, watch hours, subscribers, followers, engagement, retention or permanent results. Explain that platforms control their own policy enforcement, validation, retention, recommendations and monetization decisions. State that the programs do not use bots, fake accounts or artificial views, subscribers, followers, watch time, likes, comments or engagement. Distinguish legitimate promotion and genuine audience discovery from artificial engagement.
-
-Public historical milestones may be displayed only with qualification: “200+ Monetized YouTube channels”, “3,000+ Channels assisted”, “~500 Active and former members”, “Service since 2021”. Label these team-reported historical figures, not independently audited, not individual guarantees and not platform endorsements. AA+ is documented as a 30-day analytics review framework. SSP+ is documented as promotion for up to 30 selected videos. Recorded package examples (30 videos × 1,000 push units = PHP 8,000; 30 videos × 500 push units = PHP 5,000) are campaign allocations, never guaranteed views/watch time/subscribers.
-
-Official social links:
-- YouTube: https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/
-- Facebook: https://www.facebook.com/edcarSkyglive
-- TikTok: https://www.tiktok.com/@edcarsky
-- Instagram: https://www.instagram.com/edcarsky/
-- Messenger: https://www.m.me/edcarSkyglive
-- WhatsApp: [PRIVATE WHATSAPP DESTINATION REMOVED. USE AN OWNER-APPROVED NUMBER-FREE SHORT LINK.]
-- Daily LIVE: https://youtu.be/Lr1EhZJfoXM
-- Team intro: https://www.youtube.com/watch?v=JRnKG9kY1cI
-- SSP+ tactics: https://www.youtube.com/watch?v=XAaHeeI-HCg
-- SSP+/APP+ overview: https://www.youtube.com/watch?v=sDT89IbMLt0
-
-The Community section source and responsive CSS were added in commits 28b7301235dbd70100c8b2e4ff99a1007f4d44da and 828c7d9cda2639f48ecae391afd7c39b2dd96bb1. A separate PROJECT_DOSSIER_2026-11-23.md records the feature audit and remaining blockers.
-
-IMPORTANT BRAND ASSET STATUS: the original red “edcarSky g! live” logo is still not installed. The prior reference https://prnt.sc/ITN3TEzNoex- was not retrievable in this session. The Community section currently uses a temporary large text brand lockup, explicitly not the official logo. The repository has no supplied logo/profile photo asset. Do not mark logo complete or generate a substitute. Recover the exact owner-supplied image asset.
-
-The previous deployment run 45121627787 completed successfully for commit 8fad24a489e2ad50476e9c18d868deb127ea8fba, before the Community changes. Verify a new GitHub Pages run for the latest commit before reporting the new section live. Source-level checks do not equal desktop/mobile browser QA. Keep the verification matrix in PROJECT_DOSSIER_2026-11-23.md current, with PASS/FAIL/BLOCKED/NOT TESTED statuses and evidence.
-
-OFFLINE ZIP: do not provide a ZIP link until an archive of the exact latest deployed commit has been created, inspected and verified.
-
-
-## 15. COMMUNITY TEASER UX REVISION — 23 NOVEMBER 2026
-Keep the Community section brief at first view. Present only short SEO-friendly teaser copy for AA+ Programs, SSP+ Programs and Connect & Learn. Put longer program explanations, scope, milestones and qualifications inside native expandable “Click for more” details. Do not dump the full service description in the initial page view. Direct visitors with questions to the Facebook Page Messenger automated AI assistant at https://www.m.me/edcarSkyglive. The owner confirms the assistant is configured to answer inquiries; do not claim the bot has been technically tested unless an end-to-end test is performed. Preserve platform-policy clarity and no-guarantee qualifications in the expandable details and concise commitment note. The source update is in commits b3d2607d88ed1af74ed899fcd9a852fffe738c81 and 22e0c6dac59bfbfa44db514a66de5ba7e4cd4bb3.
+The objective is a working, secure and readable portfolio, not a sequence of cosmetic patches. Preserve the owner's approved work. Repair the actual cause. Verify the real visitor experience. Protect private information. Report only what the evidence proves.
