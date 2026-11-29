@@ -45,6 +45,8 @@ create table if not exists public.testimonials (
 alter table public.inquiries enable row level security;
 alter table public.public_documents enable row level security;
 create index if not exists testimonials_inquiry_id_idx on public.testimonials(inquiry_id);
+create index if not exists cv_profiles_original_document_id_idx on public.cv_profiles(original_document_id);
+create index if not exists cv_versions_profile_id_idx on public.cv_versions(profile_id);
 
 alter table public.testimonials enable row level security;
 
