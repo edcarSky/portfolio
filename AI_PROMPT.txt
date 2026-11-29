@@ -93,17 +93,22 @@ Preserve these dated requirements and distinguish source changes from verified l
 
 5. APPROVED STRUCTURE AND CONTENT
 
-Use the latest approved source and owner instructions. The known approved homepage sequence is:
-01 Creator introduction slides.
-02 Digital Creator and Online Work.
-03 Professional Profile.
-04 My Journey.
-05 Professional Documents.
-06 Selected Work.
-07 Contact.
-08 Professional Recommendations.
-09 Join Team.
-10 Online Live Community.
+Use the latest approved source and owner instructions. The approved homepage sequence is:
+- Five-slide hero introduction: Welcome, Professional, Content Creator, Family, Team edcarSky.
+- 01 Person Behind the Profile.
+- 02 Digital Creator and Online Work, including the selected creator videos.
+- 03 Professional Profile.
+- 04 My Journey.
+- 05 Professional Documents.
+- 06 Find Me Online.
+- 07 Contact and private inquiry.
+- 08 Creator Learning.
+- 09 Join Team.
+- 10 Online Live Community.
+- 13 Professional Recommendations.
+- 14 AI Technologies, positioned after Professional Recommendations.
+
+Keep the section IDs and navigation targets intact while changing order. The five-slide hero numbering is separate from the page-section numbering.
 
 Preserve any additional approved AI Technologies section if it exists in the current owner-approved source. Do not renumber, move or delete sections based on an older prompt. Reconcile the source and latest approval before changing section order.
 
