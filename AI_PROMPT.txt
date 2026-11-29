@@ -170,7 +170,7 @@ Required assets include:
 
 The Section 10 Online Live Community logo must be fully circular, centered, correctly cropped and readable on desktop and mobile. The Team edcarSky logo must also display correctly.
 
-The owner previously rejected the current WebP Community logo asset and requested a transparent PNG. Do not claim the logo asset is fully approved while the required transparent PNG is unavailable. Keep the circular CSS frame and image crop separate from the source asset requirement.
+The owner previously rejected the square-background WebP Community logo and requested a transparent PNG. A 256×256 circular PNG with transparent exterior corners has now been added at `assets/edcarsky-glive-logo.png`, derived from the owner-supplied artwork without redrawing it. Keep the circular CSS frame and source image crop consistent. The deployed visual still requires browser verification.
 
 The profile photo must preserve correct proportions and the approved profile, favicon, Apple touch icon and watermark uses. Do not stretch or crop essential logo details.
 
