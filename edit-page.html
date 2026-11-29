@@ -1,6 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Page | edcarSky Portfolio</title><link rel="stylesheet" href="styles.css?v=20261129-edit-page1"><link rel="stylesheet" href="formal-theme.css?v=20261129-edit-page1"><style>
-body{background:#eef2f7}.editor-shell{max-width:1100px;margin:30px auto;padding:0 18px}.editor-head,.editor-section{background:#fff;border:1px solid #dfe5ed;border-radius:10px;padding:20px;margin:14px 0}.editor-head{display:flex;justify-content:space-between;gap:16px;align-items:center}.editor-section h2{font-size:18px;margin:0 0 5px}.editor-section>p,.muted{font-size:12px;color:#687789}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{border:1px solid #e1e7ef;border-radius:8px;padding:12px;min-width:0}.field label{display:block;font-size:12px;font-weight:800;color:#263746;margin-bottom:7px}.field textarea{display:block;width:100%;min-height:86px;padding:10px;border:1px solid #cbd5df;border-radius:6px;font:14px/1.5 Arial,sans-serif;resize:vertical}.field textarea:focus{outline:2px solid #D98D9D;border-color:#A94358}.field small{display:block;color:#687789;font-size:11px;margin:6px 0}.field button{font-size:12px}.status{font-size:12px;color:#526573;min-height:18px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:680px){.editor-shell{padding:0 12px;margin:18px auto}.editor-head{align-items:flex-start;flex-direction:column;padding:15px}.editor-section{padding:14px}.fields{grid-template-columns:1fr}.field textarea{font-size:16px}}
+:root{color-scheme:light}
+body{background:#edf2f6;color:#263746;font-family:"DM Sans",Arial,sans-serif}
+.editor-shell{max-width:1120px;margin:30px auto;padding:0 20px}
+.editor-head,.editor-section{background:#fff;border:1px solid #cbd6df;border-radius:12px;padding:24px;margin:16px 0;color:#263746;box-shadow:0 6px 22px rgba(25,45,62,.06)}
+.editor-head{display:flex;justify-content:space-between;gap:18px;align-items:center}
+.editor-head h1{font-size:30px;line-height:1.2;color:#263746}
+.editor-section h2{font-size:21px;line-height:1.3;margin:0 0 8px;color:#263746}
+.editor-section>p,.muted{font-size:14px;line-height:1.65;color:#526573}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{border:1px solid #cbd6df;border-radius:10px;padding:16px;min-width:0;background:#f8fafc}
+.field label{display:block;font-size:15px;line-height:1.45;font-weight:800;color:#263746;margin-bottom:9px}
+.field textarea{display:block;width:100%;min-height:132px;padding:12px;border:1px solid #9eafbd;border-radius:8px;font:15px/1.6 "DM Sans",Arial,sans-serif;color:#263746;background:#fff;resize:vertical}
+.field textarea:focus{outline:3px solid #9bb9d9;outline-offset:1px;border-color:#355a78}
+.field small{display:block;color:#526573;font-size:13px;line-height:1.5;margin:9px 0}
+.field button{font-size:14px;min-height:40px}
+.status{font-size:13px;line-height:1.5;color:#354653;min-height:22px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+button:disabled{opacity:.65;cursor:wait}
+@media(max-width:680px){
+ .editor-shell{padding:0 12px;margin:16px auto}
+ .editor-head{align-items:flex-start;flex-direction:column;padding:18px}
+ .editor-head h1{font-size:27px}
+ .editor-section{padding:16px}
+ .fields{grid-template-columns:1fr}
+ .field{padding:14px}
+ .field textarea{font-size:16px;min-height:145px}
+}
 </style></head><body><header class="site-header"><a class="wordmark" href="index.html"><span class="mark">ET</span><span>edcar<span class="muted-brand">Sky™</span></span></a><div class="top-actions"><a class="nav-cta" href="admin.html">Portfolio Admin</a><a class="nav-cta" href="index.html">View public site</a></div></header>
 <main class="editor-shell"><section class="editor-head"><div><div class="section-kicker">PRIVATE OWNER AREA</div><h1 style="margin:6px 0;color:#172033">Edit Page</h1><p class="muted">Text-only editor for the public portfolio. Edit section copy and all five intro slides. Images, layout, buttons, links and code are not editable here.</p></div><button id="logout" class="button button-outline-dark">Sign out</button></section>
 <section id="loginPanel" class="editor-section"><h2>Owner sign in</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="password" type="password" autocomplete="current-password"></label><button id="login" class="button button-dark">Sign in</button><p id="loginMessage" class="status"></p></section>
