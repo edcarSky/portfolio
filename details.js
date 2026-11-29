@@ -106,13 +106,13 @@
   const selectors = [
     ".expertise-grid article", ".career-note",
     ".community-milestone-grid article", ".client-success-grid article",
-    ".community-teaser", ".join-team-program", ".community-channel-description", ".community-mumu-note", ".join-team-reminder"
+    ".community-teaser", ".join-team-program", ".community-channel-description", ".community-mumu-note", ".join-team-reminder", ".community-integrity-compact"
   ];
   document.querySelectorAll(selectors.join(",")).forEach(card => {
     const heading = card.querySelector("h3,strong");
     const title = (heading?.textContent || card.textContent).trim().replace(/\s+/g, " ");
     const programLabel = card.querySelector(".join-team-program>span")?.textContent.trim();
-    const key = programKeyByLabel[programLabel] || (card.classList.contains("community-mumu-note") ? "mumu-story" : card.classList.contains("join-team-reminder") ? "member-terms-story" : Object.keys(descriptions).find(k => title.includes(k)));
+    const key = programKeyByLabel[programLabel] || (card.classList.contains("community-integrity-compact") ? "integrity-story" : card.classList.contains("community-mumu-note") ? "mumu-story" : card.classList.contains("join-team-reminder") ? "member-terms-story" : Object.keys(descriptions).find(k => title.includes(k)));
     if (!key) return;
     card.classList.add("detail-clickable");
     card.setAttribute("role", "button");
