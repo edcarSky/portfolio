@@ -538,3 +538,7 @@ The production page referenced `assets/edcarsky-glive-logo.png`, but the file's 
 
 ### Production theme consolidation — 29 November 2026
 Removed the obsolete first inline color-system block from `index.html`. Moved the remaining approved production layout and final dark/light section palette into `production-theme.css`, loaded after `formal-theme.css`. The final palette establishes the current dark/light rhythm and section-specific text colors. The Professional section is dark in the final palette, so its skills strip uses light text. This removes a major source of competing inline color declarations and makes the production theme easier to audit.
+
+
+### Profile favicon and Apple touch icon repair — 29 November 2026
+Added `scripts/generate-profile-icons.py` and a manual-path GitHub Actions workflow that runs on changes to the script, workflow or profile source photo. The workflow completed successfully and generated `assets/apple-touch-icon.png` (180×180), `assets/favicon-16x16.png`, `assets/favicon-32x32.png` and `assets/favicon.ico` from `assets/edcar-profile.webp`. All seven HTML pages now reference the generated PNG/ICO assets instead of linking WebP as an Apple touch icon. Actual iPhone home-screen and Safari verification remains pending.
