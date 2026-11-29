@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>AI Assistant Test Lab | edcarSky</title>
-<link rel="stylesheet" href="styles.css?v=20261127-1">
+<link rel="stylesheet" href="styles.css?v=20261129-admin-contrast1">
 <style>
 :root{color-scheme:light}
 body{background:#f2f5f9;color:#172033}
@@ -39,10 +39,10 @@ body{background:#f2f5f9;color:#172033}
 <body>
 <header class="site-header"><a class="wordmark" href="index.html"><span class="mark">ET</span><span>edcar<span class="muted-brand">Sky™</span></span></a><a class="nav-cta" href="admin.html">← Owner Admin</a></header>
 <main class="ai-shell">
- <div class="ai-head"><div><div class="ai-label">PRIVATE OWNER AREA · TEST BUILD</div><h1>AI Assistant Test Lab</h1><p class="ai-sub">Test the three separate assistant roles before any public launch. This page is owner-only. The assistants have no access to GitHub, Supabase records, private files, email, or publishing controls.</p></div><button id="signOut" class="ai-signout ai-hide" type="button">Sign out</button></div>
+ <div class="ai-head"><div><div class="ai-label">PRIVATE OWNER AREA · TEST BUILD</div><h1>AI Assistant Test Lab</h1><p class="ai-sub">Test the three separate assistant roles before any public launch. This page is owner-only. Only the public Visitor AI endpoint is deployed for testing. Owner AI and Business Development AI are not deployed here.</p></div><button id="signOut" class="ai-signout ai-hide" type="button">Sign out</button></div>
  <section id="loginCard" class="ai-card ai-login">
-  <h2>Owner sign in</h2><p class="ai-status">Use the authorized portfolio owner account, edcarsky@gmail.com.</p>
-  <label>Email<input id="email" type="email" autocomplete="username" value="edcarsky@gmail.com"></label>
+  <h2>Owner sign in</h2><p class="ai-status">Sign in with the authorized portfolio owner account.</p>
+  <label>Email<input id="email" type="email" autocomplete="username" placeholder="Owner email"></label>
   <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase password"></label>
   <button id="login" type="button">Sign in to test</button><p id="loginStatus" class="ai-status" role="status"></p>
  </section>
@@ -50,8 +50,8 @@ body{background:#f2f5f9;color:#172033}
   <div class="ai-label">SELECT AN ISOLATED AI ROLE</div>
   <div class="ai-tabs" role="group" aria-label="Assistant role">
    <button type="button" data-mode="visitor" aria-pressed="true">Visitor AI</button>
-   <button type="button" data-mode="owner" aria-pressed="false">Owner AI</button>
-   <button type="button" data-mode="business" aria-pressed="false">Business Development AI</button>
+   <button type="button" data-mode="owner" aria-pressed="false" disabled title="Not deployed">Owner AI · Not deployed</button>
+   <button type="button" data-mode="business" aria-pressed="false" disabled title="Not deployed">Business Development AI · Not deployed</button>
   </div>
   <p id="modeDescription" class="ai-status">Public portfolio questions only. No private records or owner controls.</p>
   <div id="chat" class="ai-chat" aria-live="polite"><div class="ai-msg bot">Hello. I am the Visitor AI test. Ask about the portfolio, professional background, creator services, or Team edcarSky.</div></div>
@@ -71,14 +71,16 @@ body{background:#f2f5f9;color:#172033}
  let mode="visitor",history=[];
  const descriptions={
   visitor:"Public portfolio questions only. No private records or owner controls.",
-  owner:"Private owner guidance for portfolio maintenance. No live edits or deployment access.",
-  business:"Business development planning and outreach drafts. No live prospect search, CRM, or messaging."
+  owner:"Not deployed. No owner-specific AI endpoint is registered.",
+  business:"Not deployed. No business development AI endpoint is registered."
  };
  function status(el,msg){if(el)el.textContent=msg||"";}
  function showLab(){loginCard.classList.add("ai-hide");lab.classList.remove("ai-hide");signOut.classList.remove("ai-hide");}
  function showLogin(){loginCard.classList.remove("ai-hide");lab.classList.add("ai-hide");signOut.classList.add("ai-hide");}
  async function verifyOwner(session){
-  if(!session?.access_token||session.user?.email?.toLowerCase()!=="edcarsky@gmail.com"){await client?.auth.signOut();showLogin();status(loginStatus,"Owner account only. Sign in with edcarsky@gmail.com.");return false;}
+  if(!session?.access_token){showLogin();status(loginStatus,"Sign in with the authorized owner account.");return false;}
+  const {data:allowed,error}=await client.rpc("is_portfolio_owner");
+  if(error||allowed!==true){await client.auth.signOut();showLogin();status(loginStatus,"This account is not authorized for the owner test lab.");return false;}
   showLab();return true;
  }
  if(!client){status(loginStatus,"Supabase configuration is missing. The assistant test is unavailable.");}
@@ -109,7 +111,8 @@ body{background:#f2f5f9;color:#172033}
   const {data}=await client.auth.getSession();if(!(await verifyOwner(data.session)))return;
   addMessage("user",text);$("#message").value="";$("#send").disabled=true;status($("#chatStatus"),"Assistant is responding...");
   try{
-   const {data:result,error}=await client.functions.invoke("portfolio-ai-test",{body:{mode,message:text,history}});
+   if(mode!=="visitor")throw new Error("This assistant role is not deployed. Only Visitor AI is available.");
+   const {data:result,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message:text,history}});
    if(error)throw error;
    if(result?.error)throw new Error(result.error);
    const answer=String(result?.answer||"No response returned.");
