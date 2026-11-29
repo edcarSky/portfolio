@@ -60,26 +60,27 @@ $function$;
 revoke all on function public.is_portfolio_owner() from public;
 grant execute on function public.is_portfolio_owner() to authenticated;
 
--- Public visitors can submit inquiries, but cannot read them.
+-- Visitors may submit only consented inquiries. The owner alone may read/manage them.
 create policy "Visitors submit inquiries" on public.inquiries
 for insert to anon, authenticated
 with check (consent = true);
-
--- Only authenticated owner/admin can read and manage inquiry records.
-create policy "Owner reads inquiries" on public.inquiries
+create policy "Portfolio owner reads inquiries" on public.inquiries
 for select to authenticated using ((select public.is_portfolio_owner()));
-create policy "Owner updates inquiries" on public.inquiries
+create policy "Portfolio owner updates inquiries" on public.inquiries
 for update to authenticated using ((select public.is_portfolio_owner())) with check ((select public.is_portfolio_owner()));
-create policy "Owner deletes inquiries" on public.inquiries
+create policy "Portfolio owner deletes inquiries" on public.inquiries
 for delete to authenticated using ((select public.is_portfolio_owner()));
 
--- Public can read published document metadata. Only authenticated owner can manage.
-create policy "Public reads published documents" on public.public_documents
-for select to anon using (is_published = true);
-create policy "Authenticated visitors read published documents" on public.public_documents
-for select to authenticated using (is_published = true);
-create policy "Owner manages documents" on public.public_documents
-for all to authenticated using ((select public.is_portfolio_owner())) with check ((select public.is_portfolio_owner()));
+-- Document metadata is available only to authenticated visitors for published records.
+-- Anonymous users cannot enumerate CV metadata or storage paths.
+create policy "Published visitors and owner read documents" on public.public_documents
+for select to authenticated using (is_published = true or (select public.is_portfolio_owner()));
+create policy "Portfolio owner inserts documents" on public.public_documents
+for insert to authenticated with check ((select public.is_portfolio_owner()));
+create policy "Portfolio owner updates documents" on public.public_documents
+for update to authenticated using ((select public.is_portfolio_owner())) with check ((select public.is_portfolio_owner()));
+create policy "Portfolio owner deletes documents" on public.public_documents
+for delete to authenticated using ((select public.is_portfolio_owner()));
 
 -- Public can read approved testimonials only. Owner manages all moderation.
 create policy "Public reads approved testimonials" on public.testimonials
