@@ -254,7 +254,7 @@ After the secret is configured, test:
 
 PASS requires an actual successful POST and a visible non-empty answer. A GET 200 health check is not PASS.
 
-Only Visitor AI is currently registered for public testing. Do not present Owner AI or Business Development AI as deployed until their separate functions, access policies and tests exist.
+The public Visitor AI endpoint is `portfolio-ai-chat`. A private `portfolio-ai-test` function is also active for Visitor, Owner and Business Development prompt testing and requires an authenticated owner. These test modes have no GitHub, database, CRM, web-search, email or messaging tools; do not present them as fully operational production assistants.
 
 11. OWNER AUTHORIZATION
 
