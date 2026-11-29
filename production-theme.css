@@ -277,3 +277,24 @@ body{color:var(--section-ink)}
  #recommendations .testimonial-inner h2{font-size:35px!important}
  #recommendations .testimonial-inner>div:first-child p{font-size:15px!important}
 }
+
+
+/* 2026-11-29: readable white text in every click-to-read detail dialog. */
+.detail-dialog .detail-modal-body,
+.detail-dialog .detail-modal-body p,
+.detail-dialog .detail-modal-body li,
+.detail-dialog .detail-modal-body strong,
+.detail-dialog .detail-modal-body span,
+.detail-dialog .detail-content-block,
+.detail-dialog .detail-content-block p,
+.detail-dialog .detail-content-block h3,
+.detail-dialog .detail-content-block strong,
+.detail-dialog h2 {
+  color:#FFFFFF!important;
+  opacity:1!important;
+}
+.detail-dialog .detail-modal-body,
+.detail-dialog .detail-content-block p {
+  line-height:1.75!important;
+  overflow-wrap:anywhere!important;
+}
