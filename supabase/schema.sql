@@ -108,6 +108,9 @@ using (
     where d.storage_path = objects.name and d.is_published = true
   )
 );
+create policy "Owner reads all portfolio documents" on storage.objects
+for select to authenticated
+using (bucket_id = 'portfolio-documents' and (select public.is_portfolio_owner()));
 
 -- Set app_metadata.role = "portfolio_owner" for the owner's Auth user through
 -- the Supabase Auth Admin API. Do not use user_metadata for authorization.
