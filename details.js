@@ -186,10 +186,4 @@
     trigger.addEventListener("click", launchStory);
     if (trigger.tagName !== "BUTTON" && trigger.tagName !== "A") trigger.addEventListener("keydown", launchStory);
   });
-  document.querySelectorAll(".client-success-grid article").forEach(card => {
-    card.addEventListener("click", event => {
-      if (event.target.closest("a,button")) return;
-      open("Client Milestones", descriptions["client-results-story"], card);
-    });
-  });
 })();
