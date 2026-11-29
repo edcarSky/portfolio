@@ -512,3 +512,8 @@ The two unindexed CV foreign-key columns were indexed through migration `2026112
 
 ### Social-provider enforcement for CV access — 29 November 2026
 The published-document table now checks the authenticated JWT's supported social provider claims through `public.has_supported_social_provider()`. Allowed providers are Google, Facebook, LinkedIn OIDC and X/Twitter. An ordinary email/password session does not qualify. The portfolio owner role retains full access. The same condition applies to document metadata, while the private Storage policy checks the published record. Browser tests with owner, social-authenticated visitor and email-only visitor remain pending.
+
+
+### CV filename and Storage-path protection — 29 November 2026
+The published CV display label was changed to `Edcar Tenedero - Professional CV.pdf`. The previous object path contained internal DMW/PDS/WES wording. To prevent visitors from reading that path, the public page now requests the PDF through the owner-verified `portfolio-document-download` Edge Function. The function checks the JWT and supported social provider, reads only a published document with server-side credentials, and streams the PDF with a generic filename. It does not return the Storage path or a permanent signed URL.
+The `public_documents` table and `portfolio-documents` Storage objects are now owner-only under RLS. Admin uploads use UUID-based object names and reject internal application labels. The existing object path remains in owner-only Storage metadata; visitors cannot read it. End-to-end browser verification remains pending.
