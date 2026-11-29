@@ -76,7 +76,7 @@ for delete to authenticated using ((select public.is_portfolio_owner()));
 -- Document metadata is available only to authenticated visitors for published records.
 -- Anonymous users cannot enumerate CV metadata or storage paths.
 create policy "Published visitors and owner read documents" on public.public_documents
-for select to authenticated using (is_published = true or (select public.is_portfolio_owner()));
+for select to authenticated using ((select public.is_portfolio_owner()) or (is_published = true and (select public.has_supported_social_provider())));
 create policy "Portfolio owner inserts documents" on public.public_documents
 for insert to authenticated with check ((select public.is_portfolio_owner()));
 create policy "Portfolio owner updates documents" on public.public_documents
@@ -160,7 +160,7 @@ using ((select public.is_portfolio_owner()));
 
 create policy "Portfolio owner only documents select"
 on public.public_documents as restrictive for select to authenticated
-using (is_published = true or (select public.is_portfolio_owner()));
+using ((select public.is_portfolio_owner()) or (is_published = true and (select public.has_supported_social_provider())));
 
 create policy "Portfolio owner only documents insert"
 on public.public_documents as restrictive for insert to authenticated
