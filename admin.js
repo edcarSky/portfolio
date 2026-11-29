@@ -73,12 +73,6 @@
   if(t.dataset.testimonial){const {data:x}=await sb.from("inquiries").select("*").eq("id",t.dataset.testimonial).single();if(x){const {error}=await sb.from("testimonials").insert({inquiry_id:x.id,display_name:x.full_name,affiliation:x.affiliation,company:x.company,message:x.message,status:"pending",publication_consent:false});alert(error?error.message:"Draft created. Obtain publication permission before approval.");refresh();}}
  });
 
- async function loadCms(){
-  const host=$("#contentEditor");
-  const {data,error}=await sb.from("site_content").select("*").order("section_name").order("field_label");
-  if(error){host.textContent="Content editor unavailable: "+error.message;return;}
-  host.innerHTML=(data||[]).map(x=>'<div class="cms-field" style="border:1px solid #e1e7ef;border-radius:8px;padding:12px;margin:10px 0"><label>'+esc(x.section_name)+" · "+esc(x.field_label)+'<textarea data-cms-key="'+esc(x.content_key)+'" maxlength="'+x.max_chars+'" rows="3" style="min-height:65px">'+esc(x.content)+'</textarea><small class="hint"><span data-cms-count="'+esc(x.content_key)+'">'+(x.content||"").length+'</span> / '+x.max_chars+' characters</small></label><button class="button button-dark" data-cms-save="'+esc(x.content_key)+'">Save this field</button></div>').join("")||"No editable fields configured.";
- }
  async function loadAssetList(){
   const keys=["profile_photo","asset_team_logo","asset_hero_background","asset_watermark","asset_video_thumbnail"];
   const {data,error}=await sb.from("site_settings").select("key,value,updated_at").in("key",keys);
