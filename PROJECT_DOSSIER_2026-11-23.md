@@ -526,3 +526,7 @@ The private AI test function is active at version 4 and requires JWT verificatio
 
 ### Canonical homepage reconciliation — 29 November 2026
 Compared `index.html` and `color.html` directly. `index.html` is the current production page with the approved 100% LEGIT / SAFE & ORGANIC hero, current section order and AI Technologies section. `color.html` is an older color mockup with the former ONE PORTFOLIO / MANY STORIES hero and no AI Technologies section. The live root remains `index.html`; the older mockup was not promoted because doing so would roll back approved content. A `main.html` redirect alias is optional and requires owner confirmation.
+
+
+### Contrast root-cause corrections — 29 November 2026
+A source-level contrast review found more than a palette issue. The first slideshow slide retained older high-specificity light-theme selectors that overrode the later dark slide palette. Those obsolete selectors were removed, restoring the shared dark-slide typography and panel treatment. The global pale section-kicker color was replaced with section-specific colors for light and dark surfaces. The Professional skills strip now uses dark text on its light background. Job Search muted labels were darkened to `#536176`, producing 5.86:1 on `#f5f7fa` and 6.29:1 on white. No brown color tokens remain in the active CSS files. These are source-level fixes; live visual and device verification is still pending.
