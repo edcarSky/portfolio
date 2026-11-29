@@ -1,55 +1,19 @@
-/* Restored AI popup, readable full-detail modal and circular community identity. */
-#aiDemoPanel.ai-chat-panel[hidden]{display:none!important}
-#aiDemoPanel.ai-chat-panel{
- position:fixed!important;right:18px!important;bottom:18px!important;left:auto!important;top:auto!important;
- z-index:200!important;width:min(390px,calc(100vw - 36px))!important;
- max-height:min(680px,calc(100dvh - 36px))!important;display:flex;flex-direction:column;
- overflow:hidden!important;padding:0!important;border:1px solid #b9cde0!important;border-radius:18px!important;
- background:#f7fbff!important;color:#20364f!important;box-shadow:0 22px 64px rgba(24,54,82,.28)!important;
-}
-#aiDemoPanel .ai-chat-head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:15px 16px;background:linear-gradient(135deg,#dceafa,#c8ddf1)!important;color:#20364f!important;border-bottom:1px solid #b8cde2}
-#aiDemoPanel .ai-chat-brand{display:flex;align-items:center;gap:12px;min-width:0}
-#aiDemoPanel .ai-chat-logo{width:48px!important;height:48px!important;flex:0 0 48px;object-fit:cover!important;border-radius:50%!important;border:2px solid #fff;box-shadow:0 2px 8px rgba(32,54,79,.16)}
-#aiDemoPanel .ai-chat-brand-copy{min-width:0}
-#aiDemoPanel .ai-chat-head strong{display:block;color:#20364f!important;font:800 14px/1.25 Manrope,sans-serif}
-#aiDemoPanel .ai-chat-head small{display:block;margin-top:4px;color:#526d88!important;font-size:11px;opacity:1}
-#aiDemoPanel .ai-chat-head button{margin-left:auto;flex:0 0 34px;width:34px;height:34px;border:1px solid #a9bfd5;border-radius:50%;background:#f7fbff!important;color:#20364f!important;font-size:22px}
-#aiDemoPanel .ai-chat-direct{flex:0 0 auto;padding:9px 14px;background:#edf5fc;border-bottom:1px solid #d8e5f1;color:#425d78}
-#aiDemoPanel .ai-chat-direct>span{display:block;margin-bottom:7px;font-size:10px;font-weight:700;letter-spacing:.04em}
-#aiDemoPanel .ai-chat-direct-icons{display:flex;align-items:center;gap:12px}
-#aiDemoPanel .ai-chat-direct-icons a{display:grid;place-items:center;width:30px;height:30px;border:1px solid #cfdeeb;border-radius:50%;background:#fff}
-#aiDemoPanel .ai-chat-direct-icons img{width:17px;height:17px;object-fit:contain}
-#aiDemoPanel .ai-chat-messages{flex:1 1 auto;min-height:130px;height:auto!important;max-height:360px;overflow:auto;padding:14px;background:#f4f8fc!important}
-#aiDemoPanel .ai-chat-bubble{max-width:90%;padding:10px 12px;border-radius:13px;font:13px/1.6 "DM Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
-#aiDemoPanel .ai-chat-bubble.bot{background:#fff!important;border:1px solid #d9e5ef!important;color:#2b4056!important}
-#aiDemoPanel .ai-chat-bubble.user{background:#d8e9fb!important;border:1px solid #b9d2eb;color:#20364f!important}
-#aiDemoPanel .ai-chat-compose{flex:0 0 auto;display:flex;align-items:flex-end;gap:8px;padding:11px;background:#fff;border-top:1px solid #dce7f0}
-#aiDemoPanel .ai-chat-compose textarea{min-width:0;min-height:44px;max-height:110px;padding:10px;border:1px solid #bfd0df;border-radius:10px;background:#fbfdff!important;color:#20364f!important;font:13px/1.45 "DM Sans",sans-serif}
-#aiDemoPanel .ai-chat-compose textarea::placeholder{color:#71869a}
-#aiDemoPanel .ai-chat-compose button{min-height:42px;padding:0 14px;border:0;border-radius:10px;background:#426f9c!important;color:#fff!important;font:700 12px "DM Sans",sans-serif}
-#aiDemoPanel .ai-chat-compose button:disabled{opacity:.55}
-#aiDemoPanel .ai-chat-status{flex:0 0 auto;margin:0;padding:8px 13px 10px;background:#fff;color:#536c84!important;font:10px/1.5 "DM Sans",sans-serif}
-#aiDemoPanel #aiOfflineChoices{flex:0 0 auto;margin:0 12px 10px!important;background:#f0f6fc!important;color:#29445f!important;border-color:#c5d7e7!important}
-#aiDemoPanel #aiOfflineChoices p,#aiDemoPanel #aiOfflineChoices a{color:#29445f!important}
-.detail-modal-body{display:flex;flex-direction:column;gap:14px;white-space:normal!important;color:#40566e!important;font-size:14px;line-height:1.8}
-.detail-content-block{padding:0 0 13px;border-bottom:1px solid #dbe5ee}
-.detail-content-block:last-child{padding-bottom:0;border-bottom:0}
-.detail-content-block h3{margin:0 0 8px;color:#203a57;font:800 13px/1.45 Manrope,sans-serif;letter-spacing:.035em}
-.detail-content-block p{margin:0 0 9px;color:#40566e;font:400 14px/1.8 "DM Sans",sans-serif}
-.detail-content-block p:last-child{margin-bottom:0}
+/* Focused portfolio layout refinements. AI assistant uses the original production theme in styles.css. */
+.detail-modal-body{display:flex;flex-direction:column;gap:3px;white-space:normal!important;color:#263746!important;font-size:14px;line-height:1.55}
+.detail-content-block{margin:0;padding:0;border:0}
+.detail-content-block h3{margin:0 0 2px;color:#203a57;font:800 13px/1.4 Manrope,sans-serif;letter-spacing:.02em}
+.detail-content-block p{margin:0 0 5px;color:#263746;font:400 14px/1.55 "DM Sans",sans-serif}
+.detail-content-block:last-child p{margin-bottom:0}
 #community .community-logo-frame{display:grid!important;place-items:center!important;width:clamp(160px,19vw,220px)!important;height:auto!important;aspect-ratio:1/1!important;margin:auto!important;padding:0!important;overflow:hidden!important;border:2px solid #d9e6f1!important;border-radius:50%!important;background:#fff!important;box-shadow:0 8px 26px rgba(0,0,0,.22)!important}
 #community .community-logo-inline{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important}
 .community-history-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .community-history-grid article{cursor:pointer}
+.community-history-grid article strong{display:block;font-size:15px;line-height:1.35;color:#f2f6fb!important}
+.community-history-grid article .milestone-open-hint{display:block;margin-top:10px;color:#c5dcf4!important;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.community-history-grid article:hover .milestone-open-hint,.community-history-grid article:focus-visible .milestone-open-hint{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
- #aiDemoPanel.ai-chat-panel{right:10px!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;left:10px!important;width:auto!important;max-width:none!important;max-height:min(72svh,620px)!important;border-radius:16px!important}
- #aiDemoPanel .ai-chat-messages{max-height:36svh}
  #community .community-logo-frame{width:142px!important;max-width:142px!important;margin:0 auto 4px!important}
  .community-history-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(max-width:390px){.community-history-grid{grid-template-columns:1fr!important}}
-@media(prefers-reduced-motion:reduce){#aiDemoPanel *{scroll-behavior:auto!important;transition:none!important}}
-
-.community-history-grid article strong{display:block;font-size:15px;line-height:1.35;color:#f2f6fb!important}
-.community-history-grid article .milestone-open-hint{display:block;margin-top:10px;color:#c5dcf4!important;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.community-history-grid article:hover .milestone-open-hint,.community-history-grid article:focus-visible .milestone-open-hint{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.detail-modal *{scroll-behavior:auto!important;transition:none!important}}
