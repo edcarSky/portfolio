@@ -534,3 +534,7 @@ A source-level contrast review found more than a palette issue. The first slides
 
 ### Section 10 Community logo asset repair — 29 November 2026
 The production page referenced `assets/edcarsky-glive-logo.png`, but the file's PNG chunk data was malformed and failed image decoding. A valid `assets/edcarsky-glive-logo.svg` was created from the original supplied WebP artwork, placed inside a true circular clip with transparent outside corners. Both `index.html` and the older `color.html` now reference the SVG. The existing CSS circular sizing remains. The malformed PNG is retained but unused. Live browser verification of the rendered logo is pending.
+
+
+### Production theme consolidation — 29 November 2026
+Removed the obsolete first inline color-system block from `index.html`. Moved the remaining approved production layout and final dark/light section palette into `production-theme.css`, loaded after `formal-theme.css`. The final palette establishes the current dark/light rhythm and section-specific text colors. The Professional section is dark in the final palette, so its skills strip uses light text. This removes a major source of competing inline color declarations and makes the production theme easier to audit.
