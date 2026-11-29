@@ -234,11 +234,13 @@ Gemini credentials must remain in Supabase Edge Function Secrets. Never put the 
 The deployed public function is `portfolio-ai-chat`. Test the actual POST generation request, not only GET health checks or model metadata.
 
 Current known runtime finding:
-- The function is active, version 7.
-- Six recent POST requests returned HTTP 503; zero returned HTTP 200.
-- The current function source returns HTTP 503 when `GEMINI_API_KEY` is missing.
+- Public `portfolio-ai-chat` is active, version 9, with JWT verification disabled by design for public visitor questions only.
+- Private `portfolio-ai-test` is active, version 4, with JWT verification enabled and owner-role authorization. It has Visitor, Owner and Business Development prompt-test modes only; no external tools.
+- Private `ats-cv-assistant` is active, version 3, with JWT verification enabled and server-side `app_metadata.role = portfolio_owner` authorization. It requires explicit owner consent before sending CV text to Gemini.
+- `portfolio-document-download` is active, version 1, with JWT verification enabled and server-side social-provider checks.
+- Six earlier public AI POST requests returned HTTP 503; zero returned HTTP 200. Those requests predate version 9. The function returns HTTP 503 when `GEMINI_API_KEY` is missing or empty.
 - The secret value must never be exposed. Verify that the secret exists in Supabase Edge Function Secrets and is valid.
-- The configured model is `gemini-3.8-flash`. Do not change it without a real generation test and current official model verification.
+- The configured model is `gemini-3.8-flash`. Official Google documentation lists it as a supported GenerateContent model with a Free Tier, subject to quotas. The current code omits the unsupported temperature parameter and retries one temporary 503 once. Do not change the model without a real generation test and current official model verification.
 
 After the secret is configured, test:
 1. Browser-to-Supabase POST.
@@ -252,9 +254,9 @@ After the secret is configured, test:
 9. Request limits and durable abuse protection.
 10. No private information in any response.
 
-PASS requires an actual successful POST and a visible non-empty answer. A GET 200 health check is not PASS.
+PASS requires an actual successful POST and a visible non-empty answer. A GET 200 health check is not PASS. The UI must label a successful metadata check as `Configured`, not `Online` or `Working`, until a real generation response arrives.
 
-The public Visitor AI endpoint is `portfolio-ai-chat`. A private `portfolio-ai-test` function is also active for Visitor, Owner and Business Development prompt testing and requires an authenticated owner. These test modes have no GitHub, database, CRM, web-search, email or messaging tools; do not present them as fully operational production assistants.
+The public Visitor AI endpoint is `portfolio-ai-chat`. The private `portfolio-ai-test` endpoint supports Visitor, Owner and Business Development prompt testing and requires an authenticated owner. These modes have no GitHub, database, CRM, web-search, email or messaging tools; do not present them as fully operational production assistants. The private ATS CV assistant is a separate owner-only function; it requires explicit consent before sending CV text and job descriptions to Google Gemini.
 
 11. OWNER AUTHORIZATION
 
