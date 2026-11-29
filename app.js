@@ -242,13 +242,6 @@
  const copyStarterMessage=async()=>{try{await navigator.clipboard.writeText(starterMessage);return true;}catch(e){return false;}};
  document.querySelectorAll("[data-copy-message]").forEach(link=>link.addEventListener("click",async()=>{if(await copyStarterMessage())link.title="Message copied. Paste it into the chat if it does not appear automatically.";}));
  const aiToggle=$("#aiDemoToggle"),aiPanel=$("#aiDemoPanel"),shareToggle=$("#sharePortfolioToggle"),sharePanel=$("#sharePortfolioPanel");
- document.querySelectorAll(".float-viber,.ai-chat-direct-icons a[aria-label*='Viber']").forEach(link=>link.addEventListener("click",event=>{
-  event.preventDefault();
-  if(aiPanel)aiPanel.hidden=false;
-  if(sharePanel)sharePanel.hidden=true;
-  if(aiChatStatus)aiChatStatus.textContent="Viber direct contact is paused to protect the private mobile number. Use Messenger or the private inquiry form below.";
-  setAiOfflineChoices(true);
- }));
  const aiOfflineChoices=$("#aiOfflineChoices");
  const setAiOfflineChoices=show=>{if(aiOfflineChoices)aiOfflineChoices.hidden=!show;};
  $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
@@ -292,12 +285,12 @@
     }else{
      const reason=data?.reason||"not_configured";
      const messages={
-      missing_secret:"AI is offline. Add GEMINI_API_KEY in Supabase Edge Function Secrets.",
-      key_rejected:"AI is offline. Gemini rejected the API key. Check the Google AI Studio key and project access.",
-      model_unavailable:"AI is offline. Gemini did not grant access to the configured model.",
-      quota:"AI is temporarily unavailable because the Gemini quota is exhausted."
+      missing_secret:"The AI assistant is temporarily unavailable. Please try again later or use a contact option below.",
+      key_rejected:"The AI assistant is temporarily unavailable. Please try again later or use a contact option below.",
+      model_unavailable:"The AI assistant is temporarily unavailable. Please try again later or use a contact option below.",
+      quota:"The AI assistant is temporarily busy. Please try again later."
      };
-     if(aiChatStatus)aiChatStatus.textContent=messages[reason]||"AI is offline. Check the Gemini API key and model access in Supabase.";
+     if(aiChatStatus)aiChatStatus.textContent=messages[reason]||"The AI assistant is temporarily unavailable. Please try again later.";
      setAiOfflineChoices(true);
     }
    }catch(error){
@@ -346,7 +339,7 @@
   }catch(error){
    const detail=String(error?.message||"");
    const lower=detail.toLowerCase();
-   const friendly=detail.includes("429")||lower.includes("quota")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"AI is offline. The owner needs to configure the Gemini API key in Supabase.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
+   const friendly=detail.includes("429")||lower.includes("quota")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"The AI assistant is temporarily unavailable. Please try again later.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
    addAiChatMessage("bot",friendly);
    if(aiChatStatus)aiChatStatus.textContent=friendly;
    setAiOfflineChoices(true);
@@ -365,7 +358,19 @@
  });
  $("#copyPortfolioLink")?.addEventListener("click",async()=>{const button=$("#copyPortfolioLink");try{await navigator.clipboard.writeText(portfolioUrl);button.textContent="Link copied";}catch(e){button.textContent="Copy unavailable in this browser";}});
  document.addEventListener("click",event=>{if(!event.target.closest(".floating-contact")&&!event.target.closest("#communityAiOpen")){if(aiPanel)aiPanel.hidden=true;if(sharePanel)sharePanel.hidden=true;}});
- document.querySelectorAll(".video-thumb img").forEach(img=>img.addEventListener("error",()=>img.closest(".video-thumb")?.classList.add("is-fallback"),{once:true}));
+ document.querySelectorAll(".video-thumb img").forEach(img=>{
+  img.addEventListener("error",()=>{
+   const match=img.src.match(/\/vi\/([^/]+)\/(?:hqdefault|mqdefault|default)\.jpg/i);
+   const alternatives=["mqdefault.jpg","default.jpg"];
+   const attempt=Number(img.dataset.thumbFallback||0);
+   if(match&&attempt<alternatives.length){
+    img.dataset.thumbFallback=String(attempt+1);
+    img.src="https://img.youtube.com/vi/"+match[1]+"/"+alternatives[attempt];
+    return;
+   }
+   img.closest(".video-thumb")?.classList.add("is-fallback");
+  });
+ });
  loadPublicContent();
  renderTestimonials();
  applyEditableContent();
