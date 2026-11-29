@@ -504,3 +504,7 @@ The Privacy Notice is now publicly readable and covers inquiry fields, OAuth, th
 
 ### RLS policy consolidation — 29 November 2026
 A database review found an anonymous SELECT policy on published CV metadata and duplicate permissive policies for inquiry and document access. A new migration, `20261129093000_consolidate_rls_policy_access.sql`, was applied. Anonymous users no longer read CV metadata. Authenticated visitors read only published document metadata; the owner reads and manages all records. Inquiry reads/updates/deletes are owner-only, visitor inserts require consent, and Job Center records require the portfolio owner role. Database policy definitions were queried after migration; role-by-role browser tests remain pending.
+
+
+### Database performance advisor follow-up — 29 November 2026
+The two unindexed CV foreign-key columns were indexed through migration `20261129094000_index_cv_foreign_keys.sql`. After the RLS consolidation and index migration, the performance advisor reports zero unindexed foreign keys and zero multiple-permissive-policy warnings. Seven indexes are flagged as unused, including the two new indexes because they have not yet been used by observed queries. They are retained pending query-plan and workload review; no index was removed solely on an unused-index warning.
