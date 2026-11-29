@@ -15,7 +15,18 @@
   if(photo?.value) $("#profilePreview").innerHTML='<img src="'+esc(photo.value)+'" alt="Current profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%">';
  }
  $("#login").addEventListener("click",async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#email").value,password:$("#password").value});$("#loginMessage").textContent=error?error.message:"Signed in.";if(!error)show();});
- async function show(){const {data:{session}}=await sb.auth.getSession();if(session){$("#loginPanel").classList.add("hidden");$("#dashboard").classList.remove("hidden");$("#logout").classList.remove("hidden");$("#setupNotice").classList.add("hidden");refresh();}}
+ async function show(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$("#loginPanel").classList.remove("hidden");$("#dashboard").classList.add("hidden");$("#logout").classList.add("hidden");return;}
+  const {data:allowed,error}=await sb.rpc("is_portfolio_owner");
+  if(error||allowed!==true){
+   await sb.auth.signOut();
+   $("#loginPanel").classList.remove("hidden");$("#dashboard").classList.add("hidden");$("#logout").classList.add("hidden");
+   $("#loginMessage").textContent="This account is not authorized for portfolio administration.";
+   return;
+  }
+  $("#loginPanel").classList.add("hidden");$("#dashboard").classList.remove("hidden");$("#logout").classList.remove("hidden");$("#setupNotice").classList.add("hidden");refresh();
+ }
  $("#logout").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
  let previewUrl=null;
  $("#docFile").addEventListener("change",()=>{
