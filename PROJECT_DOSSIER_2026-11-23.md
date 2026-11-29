@@ -525,7 +525,7 @@ The private AI test function is active at version 4 and requires JWT verificatio
 
 
 ### Canonical homepage reconciliation — 29 November 2026
-Compared `index.html` and `color.html` directly. `index.html` is the current production page with the approved 100% LEGIT / SAFE & ORGANIC hero, current section order and AI Technologies section. `color.html` is an older color mockup with the former ONE PORTFOLIO / MANY STORIES hero and no AI Technologies section. The live root remains `index.html`; the older mockup was not promoted because doing so would roll back approved content. A `main.html` redirect alias is optional and requires owner confirmation.
+Correction to the earlier comparison: the owner had approved `color.html` as the visual design reference on 28 November 2026. The root `index.html` remains the production entry point because GitHub Pages serves it, but its visual design must reflect the approved `color.html` palette and layout while retaining later integrations and the latest section structure. The approved style block from `color.html` is now the content of `production-theme.css`, loaded by `index.html`. The older sample markup was not copied wholesale because it lacks later CV access, AI Technologies and backend integrations. A `main.html` redirect alias remains optional.
 
 
 ### Contrast root-cause corrections — 29 November 2026
@@ -542,3 +542,7 @@ Removed the obsolete first inline color-system block from `index.html`. Moved th
 
 ### Profile favicon and Apple touch icon repair — 29 November 2026
 Added `scripts/generate-profile-icons.py` and a manual-path GitHub Actions workflow that runs on changes to the script, workflow or profile source photo. The workflow completed successfully and generated `assets/apple-touch-icon.png` (180×180), `assets/favicon-16x16.png`, `assets/favicon-32x32.png` and `assets/favicon.ico` from `assets/edcar-profile.webp`. All seven HTML pages now reference the generated PNG/ICO assets instead of linking WebP as an Apple touch icon. Actual iPhone home-screen and Safari verification remains pending.
+
+
+### Owner-approved color reference applied to production — 29 November 2026
+The latest history confirms that `color.html` was explicitly approved as the design source. The full approved color/layout style block has now replaced the earlier production theme in `production-theme.css`. The root `index.html` loads this stylesheet while retaining its later CV document modal, AI Technologies section, inquiry form, testimonials, visitor counter, Supabase connections and current approved section order. The source merge is complete; visual parity in the deployed browser remains pending.
