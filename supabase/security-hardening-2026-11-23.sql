@@ -1,3 +1,15 @@
+-- Owner access is controlled by a server-managed Auth app_metadata claim.
+create or replace function public.is_portfolio_owner()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $function$
+  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'portfolio_owner', false);
+$function$;
+revoke all on function public.is_portfolio_owner() from public;
+grant execute on function public.is_portfolio_owner() to authenticated;
+
 -- Applied to Supabase project cslsyziwxpnmgbatebda on 2026-11-23.
 -- Remove legacy permissive policies that allowed any authenticated user to access admin records/storage.
 drop policy if exists "Owner reads inquiries" on public.inquiries;
@@ -14,17 +26,17 @@ drop policy if exists "Admin deletes portfolio images" on storage.objects;
 drop policy if exists "Portfolio owner manages inquiries" on public.inquiries;
 create policy "Portfolio owner manages inquiries" on public.inquiries
 for all to authenticated
-using (((select auth.jwt()) ->> 'email') = 'edcarsky@gmail.com')
-with check (((select auth.jwt()) ->> 'email') = 'edcarsky@gmail.com');
+using ((select public.is_portfolio_owner()))
+with check ((select public.is_portfolio_owner()));
 
 drop policy if exists "Portfolio owner manages portfolio storage" on storage.objects;
 create policy "Portfolio owner manages portfolio storage" on storage.objects
 for all to authenticated
 using (
   bucket_id in ('portfolio-documents', 'portfolio-assets')
-  and ((select auth.jwt()) ->> 'email') = 'edcarsky@gmail.com'
+  and (select public.is_portfolio_owner())
 )
 with check (
   bucket_id in ('portfolio-documents', 'portfolio-assets')
-  and ((select auth.jwt()) ->> 'email') = 'edcarsky@gmail.com'
+  and (select public.is_portfolio_owner())
 );
