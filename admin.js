@@ -38,11 +38,13 @@
   box.innerHTML="<b>"+esc(file.name)+"</b> · "+(file.size/1048576).toFixed(2)+" MB<iframe title=\"Local PDF preview\" src=\""+previewUrl+"\" style=\"width:100%;height:420px;border:1px solid #d7dee8;border-radius:8px;margin-top:8px\"></iframe>";
  });
  $("#uploadDoc").addEventListener("click",async()=>{
-  const file=$("#docFile").files[0],type=$("#docType").value,name=$("#docName").value.trim()||file?.name;
+  const file=$("#docFile").files[0],type=$("#docType").value,enteredName=$("#docName").value.trim(),name=enteredName||(type==="cover_letter"?"Edcar Tenedero - Professional Cover Letter.pdf":"Edcar Tenedero - Professional CV.pdf");
   if(!file||file.type!=="application/pdf"){$("#docMessage").textContent="Choose a PDF file.";return;}
   if(file.size>15*1024*1024){$("#docMessage").textContent="File exceeds 15 MB.";return;}
+  if(/\\b(dmw|pds|wes|sss|tin|passport|medical|government submission)\\b/i.test(name)){$("#docMessage").textContent="Use a public-facing document name. Internal application labels are not allowed.";return;}
   $("#docMessage").textContent="Uploading hidden draft...";
-  const path=type+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const objectId=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
+  const path=type+"/"+objectId+".pdf";
   const {error:upErr}=await sb.storage.from("portfolio-documents").upload(path,file,{contentType:"application/pdf",upsert:false});
   if(upErr){$("#docMessage").textContent=upErr.message;return;}
   const {error}=await sb.from("public_documents").insert({document_type:type,display_name:name,storage_path:path,public_url:"",is_published:false,updated_at:new Date().toISOString()});
