@@ -75,8 +75,8 @@ for delete to authenticated using ((select public.is_portfolio_owner()));
 
 -- Document metadata is available only to authenticated visitors for published records.
 -- Anonymous users cannot enumerate CV metadata or storage paths.
-create policy "Published visitors and owner read documents" on public.public_documents
-for select to authenticated using ((select public.is_portfolio_owner()) or (is_published = true and (select public.has_supported_social_provider())));
+create policy "Portfolio owner reads documents" on public.public_documents
+for select to authenticated using ((select public.is_portfolio_owner()));
 create policy "Portfolio owner inserts documents" on public.public_documents
 for insert to authenticated with check ((select public.is_portfolio_owner()));
 create policy "Portfolio owner updates documents" on public.public_documents
@@ -90,31 +90,16 @@ for select to anon using (status = 'approved' and publication_consent = true);
 create policy "Owner manages testimonials" on public.testimonials
 for all to authenticated using ((select public.is_portfolio_owner())) with check ((select public.is_portfolio_owner()));
 
--- Private portfolio document bucket. Visitors require authentication and may read
--- only published records. The owner role is checked through app_metadata.
+-- Private portfolio document bucket. Visitors never read Storage objects directly.
+-- Published PDFs are streamed by the owner-authenticated document Edge Function.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('portfolio-documents','portfolio-documents',false,15728640,array['application/pdf'])
 on conflict (id) do update set public = false, file_size_limit = 15728640, allowed_mime_types = array['application/pdf'];
 
-create policy "Admin uploads portfolio PDFs" on storage.objects
-for insert to authenticated with check (bucket_id = 'portfolio-documents');
-create policy "Admin updates portfolio PDFs" on storage.objects
-for update to authenticated using (bucket_id = 'portfolio-documents') with check (bucket_id = 'portfolio-documents');
-create policy "Admin deletes portfolio PDFs" on storage.objects
-for delete to authenticated using (bucket_id = 'portfolio-documents');
-
-create policy "Authenticated visitors read published portfolio documents" on storage.objects
-for select to authenticated
-using (
-  bucket_id = 'portfolio-documents'
-  and exists (
-    select 1 from public.public_documents d
-    where d.storage_path = objects.name and d.is_published = true
-  )
-);
-create policy "Owner reads all portfolio documents" on storage.objects
-for select to authenticated
-using (bucket_id = 'portfolio-documents' and (select public.is_portfolio_owner()));
+create policy "Portfolio owner manages portfolio storage" on storage.objects
+for all to authenticated
+using (bucket_id = 'portfolio-documents' and (select public.is_portfolio_owner()))
+with check (bucket_id = 'portfolio-documents' and (select public.is_portfolio_owner()));
 
 -- Set app_metadata.role = "portfolio_owner" for the owner's Auth user through
 -- the Supabase Auth Admin API. Do not use user_metadata for authorization.
@@ -160,7 +145,7 @@ using ((select public.is_portfolio_owner()));
 
 create policy "Portfolio owner only documents select"
 on public.public_documents as restrictive for select to authenticated
-using ((select public.is_portfolio_owner()) or (is_published = true and (select public.has_supported_social_provider())));
+using ((select public.is_portfolio_owner()));
 
 create policy "Portfolio owner only documents insert"
 on public.public_documents as restrictive for insert to authenticated
