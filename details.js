@@ -175,6 +175,7 @@
       if (event.type === "keydown") event.preventDefault();
       if (event.type === "click") event.preventDefault();
       const storyTitles = {
+        "portfolio-story":"One Portfolio. Many Stories.",
         "bitl-freelance-story":"Business Partner & Executive Technology Advisor",
         "online-freelance-story":"Operations & Executive Support | Digital Marketing & SEO | Project Coordinator | Content Creator",
         "recommendations-story":"Professional Recommendations"
