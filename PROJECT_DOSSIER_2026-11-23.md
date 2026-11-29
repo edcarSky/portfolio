@@ -198,7 +198,7 @@ This section is the current status authority for changes and checks completed af
 - The homepage uses the main sections Creator, Professional, My Journey, Community, Find Me Online, Contact and Professional Feedback, with the five-slide hero controller loaded from slides.js.
 - Hero slide controller: source present. It supports automatic slide changes, previous/next controls, dots and touch gestures. The YouTube CTA points to the main edcarSky channel.
 - Main brand line: “100% LEGIT, SAFE & ORGANIC”.
-- The official edcarSky g! live artwork is now present in the repository at assets/edcarsky-glive-logo.webp. This supersedes the earlier note that only a temporary text lockup was available.
+- The official edcarSky g! live artwork is now present in the repository at assets/edcarsky-glive-logo.png. This supersedes the earlier note that only a temporary text lockup was available.
 - The profile image is present at assets/edcar-profile.webp. The channel thumbnail asset is present at assets/channel-thumbnail.webp.
 - Profile watermark styling is applied to both Professional and Find Me Online sections, positioned on the left with low opacity. Source confirms the CSS selectors and asset reference. Final appearance still requires browser QA.
 - The YouTube thumbnail uses a contain treatment to preserve the full supplied image and text. Source styling disables hover zoom for the channel thumbnail. Browser rendering still requires visual confirmation.
