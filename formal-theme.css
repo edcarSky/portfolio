@@ -40,7 +40,22 @@ a:hover{color:#d5e7f8}
 .button-join-team{background:#3b5876!important;color:#fff!important}
 .text-link,.story-text-link,.doc-link,.email-line a{color:#b9d2ed!important}
 .story-text-link:hover,.text-link:hover{color:#edf5fd!important}
-.section-kicker,.eyebrow{color:#b4c9df!important}
+.hero .eyebrow,
+.creator-section .section-kicker,
+.journey-section .section-kicker,
+.documents-section .section-kicker,
+.community-section .section-kicker,
+.testimonial-section .section-kicker,
+.ai-technologies-section .section-kicker{color:#b4c9df!important}
+.intro.section-wrap .section-kicker,
+.professional-section .section-kicker,
+.social-section .section-kicker,
+.certified-creator-section .section-kicker,
+.contact-section .section-kicker,
+.join-team-section .section-kicker,
+.community-follow-section .section-kicker{color:#536b83!important}
+.professional-section .skills-strip{color:#40566e!important}
+.professional-section .skills-strip b{color:#20364f!important}
 .light-kicker{color:#c1d4e8!important}
 
 /* Unified non-white section surfaces. */
