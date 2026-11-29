@@ -198,8 +198,8 @@
   const meta=user.user_metadata||{};
   const name=meta.full_name||meta.name||meta.display_name||[meta.first_name,meta.last_name].filter(Boolean).join(" ");
   if(name&&!inquiryForm.elements.full_name.value)inquiryForm.elements.full_name.value=name;
-  if(user.email&&!inquiryForm.elements.email.value)inquiryForm.elements.email.value=user.email;
-  if(socialMessage)socialMessage.textContent="Account connected. Supported name and email fields have been filled in. Review them before sending your inquiry.";
+  /* Keep the visitor email field private to the visitor. Never autofill the portfolio owner email from the signed-in profile. */
+  if(socialMessage)socialMessage.textContent="Account connected. Your name was filled in where available. Enter your own reply-to email in the inquiry form.";
  };
  if(client){
   client.auth.getUser().then(({data,error})=>{
