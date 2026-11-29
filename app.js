@@ -222,6 +222,13 @@
  const copyStarterMessage=async()=>{try{await navigator.clipboard.writeText(starterMessage);return true;}catch(e){return false;}};
  document.querySelectorAll("[data-copy-message]").forEach(link=>link.addEventListener("click",async()=>{if(await copyStarterMessage())link.title="Message copied. Paste it into the chat if it does not appear automatically.";}));
  const aiToggle=$("#aiDemoToggle"),aiPanel=$("#aiDemoPanel"),shareToggle=$("#sharePortfolioToggle"),sharePanel=$("#sharePortfolioPanel");
+ document.querySelectorAll(".float-viber,.ai-chat-direct-icons a[aria-label*='Viber']").forEach(link=>link.addEventListener("click",event=>{
+  event.preventDefault();
+  if(aiPanel)aiPanel.hidden=false;
+  if(sharePanel)sharePanel.hidden=true;
+  if(aiChatStatus)aiChatStatus.textContent="Viber requires the Viber app. Choose Open app or the official desktop installer below.";
+  setAiOfflineChoices(true);
+ }));
  const aiOfflineChoices=$("#aiOfflineChoices");
  const setAiOfflineChoices=show=>{if(aiOfflineChoices)aiOfflineChoices.hidden=!show;};
  $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
