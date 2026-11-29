@@ -489,3 +489,9 @@ Minimum QA checks:
 - Test all social links, OAuth providers, forms, testimonials, visitor counter, Admin operations and Job Center.
 - Test desktop, tablet, Android Chrome and iOS Safari at the approved viewport sizes.
 - Create and verify the offline ZIP from the exact final production commit.
+
+
+### Section order correction — 29 November 2026
+The homepage source was reordered to follow the latest owner-approved numbering while preserving all section IDs and navigation targets:
+01 Person Behind the Profile, 02 Digital Creator and Online Work, 03 Professional Profile, 04 My Journey, 05 Professional Documents, 06 Find Me Online, 07 Contact, 08 Creator Learning, 09 Join Team, 10 Online Live Community, 13 Professional Recommendations, 14 AI Technologies after Recommendations. The five-slide hero introduction remains a separate sequence.
+The hero headline now reads “100% LEGIT. SAFE & ORGANIC.” The live visual and navigation still require browser verification.
