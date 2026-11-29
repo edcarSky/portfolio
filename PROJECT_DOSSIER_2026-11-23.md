@@ -530,3 +530,7 @@ Compared `index.html` and `color.html` directly. `index.html` is the current pro
 
 ### Contrast root-cause corrections — 29 November 2026
 A source-level contrast review found more than a palette issue. The first slideshow slide retained older high-specificity light-theme selectors that overrode the later dark slide palette. Those obsolete selectors were removed, restoring the shared dark-slide typography and panel treatment. The global pale section-kicker color was replaced with section-specific colors for light and dark surfaces. The Professional skills strip now uses dark text on its light background. Job Search muted labels were darkened to `#536176`, producing 5.86:1 on `#f5f7fa` and 6.29:1 on white. No brown color tokens remain in the active CSS files. These are source-level fixes; live visual and device verification is still pending.
+
+
+### Section 10 Community logo asset repair — 29 November 2026
+The production page referenced `assets/edcarsky-glive-logo.png`, but the file's PNG chunk data was malformed and failed image decoding. A valid `assets/edcarsky-glive-logo.svg` was created from the original supplied WebP artwork, placed inside a true circular clip with transparent outside corners. Both `index.html` and the older `color.html` now reference the SVG. The existing CSS circular sizing remains. The malformed PNG is retained but unused. Live browser verification of the rendered logo is pending.
