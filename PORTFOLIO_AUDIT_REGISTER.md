@@ -46,7 +46,7 @@ No feature is CONFIRMED FIXED LIVE in this register until a real browser test is
 | ANALYTICS-001 | Visitor analytics | Display real visitor counts and respect consent. | Supabase visitor events exist. GoatCounter display and consent behavior were not browser-tested. | Verify actual count, consent accept/reject, duplicate prevention and footer display. | NOT TESTED |
 | RESPONSIVE-001 | Desktop / tablet / Android / iOS | No clipping, unreadable text, overflow or overlapping floating controls. | Source includes multiple layered stylesheets and inline rules. No actual browser screenshots or physical-device test were available. | Test Windows Chrome/Edge, macOS Safari, iOS Safari and Android Chrome at approved viewport widths in portrait and landscape. Label emulation separately from physical-device tests. | NOT TESTED |
 
-## Historical report reconciliation
+| NAV-001 | Section order and numbering | Latest owner prompt requires Creator/Online Work as Section 02, Contact as Section 07, Community as Section 10 and AI Technologies as Section 14 after Recommendations. | The source previously placed Creator at 06, Contact at 12, Join Team at 11 and AI Technologies before Contact/Recommendations. | Reordered the main sections and updated the visible numbering: 02 Creator, 03 Professional, 04 Journey, 05 Documents, 06 Find Me Online, 07 Contact, 08 Creator Learning, 09 Join Team, 10 Community, 13 Recommendations, 14 AI Technologies. Verify navigation and live layout. | SOURCE FIXED |\n\n## Historical report reconciliation
 - 22 November: Admin and document workflows were reported not working; offline ZIP and GitHub source synchronization were required.
 - 23 November: Community design, section backgrounds and visual consistency were revised; live behavior still needed verification.
 - 24 November: Job Search & Application Center and private application storage were added; provider coverage and end-to-end owner tests remained pending.
@@ -56,7 +56,7 @@ No feature is CONFIRMED FIXED LIVE in this register until a real browser test is
 
 ## Changes made in this repair batch
 - Database: restricted authenticated reads in `storage.objects` to published document records; removed anonymous CV object reads. The resulting policy was queried and verified after migration.
-- `index.html`: removed contradictory square-corner declarations for the Community logo, centered the mobile logo, switched to the new transparent circular PNG and replaced identified brown-toned colors with cool blue-gray values.
+- `index.html`: removed contradictory square-corner declarations for the Community logo, centered the mobile logo, switched to the new transparent circular PNG, applied the approved hero headline and corrected the homepage section order and numbering.
 - `edit-page.html`: improved label, helper, status and textarea readability and mobile sizing.
 - `privacy.html`: removed the social-login gate and made the Privacy Notice content publicly readable in source.
 - `AI_PROMPT.txt`: replaced the outdated prompt with the Version 7.0 controlling specification.
@@ -64,6 +64,7 @@ No feature is CONFIRMED FIXED LIVE in this register until a real browser test is
 - `admin.html` and `ai-assistant-test.html`: improved readability, enforced owner-role checks and aligned the test lab with the deployed Visitor AI endpoint.
 
 ## Known incomplete items
+- Section order and numbering are source-corrected. Verify the actual published visitor layout and all navigation anchors after deployment.
 - Direct WhatsApp, Viber and Telegram messaging remains paused until number-free public aliases are supplied. The inquiry-form fallback is active in source.
 - Current tracked text files were scanned for private email and mobile values. Generic form placeholders remain. Older Git commits retain historical values; history rewriting requires owner approval because it changes repository history.
 - Six AI POST requests returned HTTP 503. Configure or verify `GEMINI_API_KEY` in Supabase Edge Function Secrets, then test a real response. The key value must not be shared.
