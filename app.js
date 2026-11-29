@@ -93,29 +93,49 @@
   if(documentAuthUser)closeDocumentAccess();
  };
  const deliverDocument=async(type,action,button)=>{
-  if(!documentAuthUser){openDocumentAccess(type,action);return;}
-  if(!client){if(documentAccessStatus)documentAccessStatus.textContent="Document service is temporarily unavailable.";return;}
-  const original=button?.textContent;
-  if(button){button.disabled=true;button.textContent="Preparing secure link...";}
-  if(documentAccessStatus)documentAccessStatus.textContent="Checking the published document...";
-  try{
-   const {data:doc,error:docError}=await client.from("public_documents")
-    .select("document_type,display_name,storage_path")
-    .eq("document_type",type).eq("is_published",true).maybeSingle();
-   if(docError)throw docError;
-   if(!doc){if(documentAccessStatus)documentAccessStatus.textContent=type==="cover_letter"?"The cover letter has not been published yet.":"The CV is not published yet.";return;}
-   const options=action==="download"?{download:doc.display_name}:undefined;
-   const {data:signed,error:signedError}=await client.storage.from("portfolio-documents").createSignedUrl(doc.storage_path,900,options);
-   if(signedError||!signed?.signedUrl)throw signedError||new Error("A document link was not returned.");
-   if(documentAccessStatus)documentAccessStatus.textContent="Opening the published document...";
-   window.location.assign(signed.signedUrl);
-  }catch(error){
-   if(documentAccessStatus)documentAccessStatus.textContent="Document access failed. "+(error?.message||"Please try again later.");
-  }finally{
-   if(button){button.disabled=false;button.textContent=original;}
-  }
- };
- document.querySelectorAll("[data-document-action]").forEach(button=>{
+   if(!documentAuthUser){openDocumentAccess(type,action);return;}
+   if(!client){if(documentAccessStatus)documentAccessStatus.textContent="Document service is temporarily unavailable.";return;}
+   const original=button?.textContent;
+   if(button){button.disabled=true;button.textContent=action==="view"?"Preparing view...":"Preparing download...";}
+   if(documentAccessStatus)documentAccessStatus.textContent="Verifying document access...";
+   try{
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    const accessToken=sessionData?.session?.access_token;
+    if(sessionError||!accessToken)throw new Error("Your sign-in session expired. Connect your social account again.");
+    const response=await fetch(cfg.SUPABASE_URL+"/functions/v1/portfolio-document-download",{
+     method:"POST",
+     headers:{
+      "Content-Type":"application/json",
+      "apikey":cfg.SUPABASE_ANON_KEY,
+      "Authorization":"Bearer "+accessToken
+     },
+     body:JSON.stringify({document_type:type,action})
+    });
+    if(!response.ok){
+     let message="The published document is unavailable.";
+     try{const result=await response.json();message=result.error||message;}catch(e){}
+     throw new Error(message);
+    }
+    const blob=await response.blob();
+    if(blob.type!=="application/pdf")throw new Error("The document service returned an invalid file.");
+    const objectUrl=URL.createObjectURL(blob);
+    if(documentAccessStatus)documentAccessStatus.textContent="Opening the verified document...";
+    if(action==="download"){
+     const link=document.createElement("a");
+     link.href=objectUrl;
+     link.download=type==="cover_letter"?"Edcar_Tenedero_Professional_Cover_Letter.pdf":"Edcar_Tenedero_Professional_CV.pdf";
+     document.body.appendChild(link);link.click();link.remove();
+     setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+    }else{
+     window.location.assign(objectUrl);
+    }
+   }catch(error){
+    if(documentAccessStatus)documentAccessStatus.textContent="Document access failed. "+(error?.message||"Please try again later.");
+   }finally{
+    if(button){button.disabled=false;button.textContent=original;}
+   }
+  };
+  document.querySelectorAll("[data-document-action]").forEach(button=>{
   button.addEventListener("click",()=>deliverDocument(button.dataset.documentType,button.dataset.documentAction,button));
  });
  const resumePendingDocument=()=>{
