@@ -17,7 +17,7 @@ Supabase project: edcarsky-portfolio
 No feature is CONFIRMED FIXED LIVE in this register until a real browser test is recorded.
 
 ## Baseline
-- Latest source commit before this register update: `de5d70e3792ffd326258c1ee168067a0f9623b32`.
+- Baseline source commit before this register update: `f801f88ba247fbe5e41964487a5fe868f801c048`.
 - Latest source changes from this repair batch are recorded in Git history.
 - Supabase project status: ACTIVE_HEALTHY.
 - `portfolio-ai-chat`: ACTIVE, version 7, JWT verification disabled by its existing public visitor design.
@@ -46,7 +46,7 @@ No feature is CONFIRMED FIXED LIVE in this register until a real browser test is
 | ANALYTICS-001 | Visitor analytics | Display real visitor counts and respect consent. | Supabase visitor events exist. GoatCounter display and consent behavior were not browser-tested. | Verify actual count, consent accept/reject, duplicate prevention and footer display. | NOT TESTED |
 | RESPONSIVE-001 | Desktop / tablet / Android / iOS | No clipping, unreadable text, overflow or overlapping floating controls. | Source includes multiple layered stylesheets and inline rules. No actual browser screenshots or physical-device test were available. | Test Windows Chrome/Edge, macOS Safari, iOS Safari and Android Chrome at approved viewport widths in portrait and landscape. Label emulation separately from physical-device tests. | NOT TESTED |
 
-| NAV-001 | Section order and numbering | Latest owner prompt requires Creator/Online Work as Section 02, Contact as Section 07, Community as Section 10 and AI Technologies as Section 14 after Recommendations. | The source previously placed Creator at 06, Contact at 12, Join Team at 11 and AI Technologies before Contact/Recommendations. | Reordered the main sections and updated the visible numbering: 02 Creator, 03 Professional, 04 Journey, 05 Documents, 06 Find Me Online, 07 Contact, 08 Creator Learning, 09 Join Team, 10 Community, 13 Recommendations, 14 AI Technologies. Verify navigation and live layout. | SOURCE FIXED |\n\n## Historical report reconciliation
+| NAV-001 | Section order and numbering | Latest owner prompt requires Creator/Online Work as Section 02, Contact as Section 07, Community as Section 10 and AI Technologies as Section 14 after Recommendations. | The source previously placed Creator at 06, Contact at 12, Join Team at 11 and AI Technologies before Contact/Recommendations. | Reordered the main sections and updated the visible numbering: 02 Creator, 03 Professional, 04 Journey, 05 Documents, 06 Find Me Online, 07 Contact, 08 Creator Learning, 09 Join Team, 10 Community, 13 Recommendations, 14 AI Technologies. Verify navigation and live layout. | SOURCE FIXED |\n\n| PRIV-003 | Inquiry consent and analytics consent | The consent checkbox was hidden inside collapsed optional details, while the GoatCounter tracking script loaded unconditionally. | Mandatory consent was not visible by default and Reject did not prevent the third-party tracking script. | Moved required consent into the visible primary form, kept it required, removed the static GoatCounter script and load GoatCounter plus first-party visit logging only after Accept. Reject prevents both. | SOURCE FIXED |\n| PRIV-004 | Retention schedule | The Privacy Notice had no fixed retention period and no automated deletion schedule exists. | No approved retention period or scheduled cleanup is evidenced. | Notice now accurately states that no automated schedule is configured and records require periodic owner review. A fixed period remains an owner policy decision. | BLOCKED |\n\n## Historical report reconciliation
 - 22 November: Admin and document workflows were reported not working; offline ZIP and GitHub source synchronization were required.
 - 23 November: Community design, section backgrounds and visual consistency were revised; live behavior still needed verification.
 - 24 November: Job Search & Application Center and private application storage were added; provider coverage and end-to-end owner tests remained pending.
@@ -64,6 +64,7 @@ No feature is CONFIRMED FIXED LIVE in this register until a real browser test is
 - `admin.html` and `ai-assistant-test.html`: improved readability, enforced owner-role checks and aligned the test lab with the deployed Visitor AI endpoint.
 
 ## Known incomplete items
+- A fixed inquiry and analytics retention period is not configured. The Privacy Notice accurately discloses this. Owner approval and an operational deletion schedule are still required.
 - Section order and numbering are source-corrected. Verify the actual published visitor layout and all navigation anchors after deployment.
 - Direct WhatsApp, Viber and Telegram messaging remains paused until number-free public aliases are supplied. The inquiry-form fallback is active in source.
 - Current tracked text files were scanned for private email and mobile values. Generic form placeholders remain. Older Git commits retain historical values; history rewriting requires owner approval because it changes repository history.
