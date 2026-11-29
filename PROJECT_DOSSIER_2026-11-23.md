@@ -508,3 +508,7 @@ A database review found an anonymous SELECT policy on published CV metadata and 
 
 ### Database performance advisor follow-up — 29 November 2026
 The two unindexed CV foreign-key columns were indexed through migration `20261129094000_index_cv_foreign_keys.sql`. After the RLS consolidation and index migration, the performance advisor reports zero unindexed foreign keys and zero multiple-permissive-policy warnings. Seven indexes are flagged as unused, including the two new indexes because they have not yet been used by observed queries. They are retained pending query-plan and workload review; no index was removed solely on an unused-index warning.
+
+
+### Social-provider enforcement for CV access — 29 November 2026
+The published-document table now checks the authenticated JWT's supported social provider claims through `public.has_supported_social_provider()`. Allowed providers are Google, Facebook, LinkedIn OIDC and X/Twitter. An ordinary email/password session does not qualify. The portfolio owner role retains full access. The same condition applies to document metadata, while the private Storage policy checks the published record. Browser tests with owner, social-authenticated visitor and email-only visitor remain pending.
