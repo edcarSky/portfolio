@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://edcarsky.github.io/portfolio/styles.css?v=20261129-auditfix7">
+<link rel="stylesheet" href="https://edcarsky.github.io/portfolio/styles.css?v=20261129-auditfix8">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/slides.css?v=20261129-auditfix1">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/details.css?v=20261128-final3">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/story-layout.css?v=20261128-final3">
@@ -512,6 +512,7 @@ body{color:#263746!important}
         <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="yours@youremail.com"></label>
         <label>Brief message<textarea name="message" required maxlength="3000" rows="3" placeholder="How may we connect?"></textarea></label>
       </div>
+      <label class="consent"><input type="checkbox" name="consent" required><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> and consent to the processing of my information to review and respond to this inquiry.</span></label>
       <button type="button" class="inquiry-expand" id="inquiryExpand" aria-expanded="false" aria-controls="inquiryExtra">Add details or connect an account <span aria-hidden="true">＋</span></button>
       <div class="inquiry-extra" id="inquiryExtra" hidden>
         <div class="social-connect">
@@ -531,7 +532,7 @@ body{color:#263746!important}
         <label>Professional affiliation / position<input name="affiliation" maxlength="120" placeholder="HR Manager, Recruiter, Client, etc."></label>
         <label>Contact number<input name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+63"></label>
         <label>Inquiry type<select name="inquiry_type"><option value="">Select one</option><option>Employment opportunity</option><option>Client / business inquiry</option><option>Professional collaboration</option><option>Portfolio feedback</option><option>Other</option></select></label>
-        <label class="consent"><input type="checkbox" name="consent"><span>I have read the <a href="https://edcarsky.github.io/portfolio/privacy.html" target="_blank">Privacy Notice</a> and consent to the processing of my information to respond to this inquiry.</span></label>
+        
         <button class="button button-dark submit-button" type="submit">Send private inquiry ↗</button>
         <p id="formMessage" class="form-message" aria-live="polite">Your inquiry is private and will not appear publicly.</p>
       </div>
