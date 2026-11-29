@@ -17,7 +17,7 @@ Supabase project: edcarsky-portfolio
 No feature is CONFIRMED FIXED LIVE in this register until a real browser test is recorded.
 
 ## Baseline
-- Baseline source commit before this register update: `532dbcd568b01fcb1c4ba3f5ac15d326fc835fdc`.
+- Baseline source commit before this register update: `bc67d81edaa88e5db36f97db883c1dba7a6c0546`.
 - Latest source changes from this repair batch are recorded in Git history.
 - Supabase project status: ACTIVE_HEALTHY.
 - `portfolio-ai-chat`: ACTIVE, version 9, JWT verification disabled by design for public visitor questions.
