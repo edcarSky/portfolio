@@ -50,7 +50,7 @@
  applyTheme(current);
  $("#themeRefresh").addEventListener("click",()=>{const choices=themes.filter(x=>x!==document.body.dataset.theme);applyTheme(choices[Math.floor(Math.random()*choices.length)]);});
  async function loadPublicContent(){
-  if(!client){$("#formMessage").textContent="Inquiry form setup is pending. Please use the private Messenger or WhatsApp contact links.";return;}
+  if(!client){$("#formMessage").textContent="The private inquiry service is temporarily unavailable. Please use the official Messenger account or public social profile links.";return;}
   const {data:settings}=await client.from("site_settings").select("value").eq("key","profile_photo").maybeSingle();
   {const hero=$("#heroPhoto");if(hero){hero.innerHTML="";const img=document.createElement("img");img.src=settings?.value||"assets/edcar-profile.webp";img.alt="Edcar Aguirre Tenedero";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:inherit";hero.append(img);}}
   if(settings?.value){
@@ -236,7 +236,7 @@
    inquiryExtra?.scrollIntoView({behavior:"smooth",block:"center"});
    return;
   }
-  if(!client){msg.textContent="This form is not connected yet. Use WhatsApp, Messenger or email until backend setup is complete.";return;}const fd=new FormData(form);const payload={full_name:fd.get("full_name").trim(),company:fd.get("company").trim()||null,affiliation:fd.get("affiliation").trim()||null,email:fd.get("email").trim(),phone:fd.get("phone").trim()||null,inquiry_type:fd.get("inquiry_type"),message:fd.get("message").trim(),consent:fd.get("consent")==="on"};const {error}=await client.from("inquiries").insert(payload);if(error){msg.textContent="Your inquiry was not sent. Please use WhatsApp, Messenger or email.";return;}form.reset();hideInquiryDetails();msg.textContent="Thank you. Your inquiry was submitted privately.";});
+  if(!client){msg.textContent="The private inquiry service is temporarily unavailable. Please use the official Messenger account or public social profile links.";return;}const fd=new FormData(form);const payload={full_name:fd.get("full_name").trim(),company:fd.get("company").trim()||null,affiliation:fd.get("affiliation").trim()||null,email:fd.get("email").trim(),phone:fd.get("phone").trim()||null,inquiry_type:fd.get("inquiry_type"),message:fd.get("message").trim(),consent:fd.get("consent")==="on"};const {error}=await client.from("inquiries").insert(payload);if(error){msg.textContent="Your inquiry was not sent. Please use the official Messenger account or public social profile links.";return;}form.reset();hideInquiryDetails();msg.textContent="Thank you. Your inquiry was submitted privately.";});
  const portfolioUrl="https://edcarsky.github.io/portfolio/";
  const starterMessage="Hi Edcar, I am here at your Professional Online Portfolio. I have a question to ask.";
  const copyStarterMessage=async()=>{try{await navigator.clipboard.writeText(starterMessage);return true;}catch(e){return false;}};
