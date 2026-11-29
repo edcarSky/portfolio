@@ -53,26 +53,38 @@ Deno.serve(async (req: Request) => {
   }
   const history = Array.isArray(body.history) ? body.history.slice(-8).filter((m: any) => m && ["user", "model"].includes(m.role) && typeof m.text === "string").map((m: any) => ({ role: m.role, parts: [{ text: m.text.slice(0, 2000) }] })) : [];
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [...history, { role: "user", parts: [{ text: message }] }],
-        safetySettings: [
-          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_LOW_AND_ABOVE" },
-          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_LOW_AND_ABOVE" },
-          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
-          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_LOW_AND_ABOVE" },
-        ],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 700 },
-      }),
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+    const requestBody = {
+  systemInstruction: { parts: [{ text: systemPrompt }] },
+  contents: [...history, { role: "user", parts: [{ text: message }] }],
+  safetySettings: [
+    { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_LOW_AND_ABOVE" },
+    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_LOW_AND_ABOVE" },
+    { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
+    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_LOW_AND_ABOVE" },
+  ],
+  generationConfig: { maxOutputTokens: 700 },
+ };
+    let response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody),
     });
+    if (response.status === 503) {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
+      });
+    }
     const result = await response.json();
     if (!response.ok) {
       const error = response.status === 429 ? "Gemini Free Tier limit reached. Try again later. No paid fallback is enabled." :
+        response.status === 503 ? "Gemini Free is temporarily overloaded. Try again shortly. No paid fallback is enabled." :
         response.status === 403 ? "Gemini rejected the API key or model access. Check the key and Free Tier model access." :
         "Gemini request failed. No paid fallback is enabled.";
-      return json({ error, providerStatus: response.status }, 502);
+      return json({ error, providerStatus: response.status }, response.status === 429 ? 429 : response.status === 503 ? 503 : 502);
     }
     const answer = result?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
     if (!answer) return json({ error: "Gemini returned an empty response. Try again." }, 502);
