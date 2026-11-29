@@ -55,19 +55,29 @@ Deno.serve(async (req: Request) => {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 3000) return json({ error: "Enter a message between 1 and 3,000 characters." }, 400);
     const history = Array.isArray(body.history) ? body.history.slice(-8).filter((m: any) => m && ["user", "model"].includes(m.role) && typeof m.text === "string").map((m: any) => ({ role: m.role, parts: [{ text: m.text.slice(0, 3000) }] })) : [];
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const requestBody = {
+  systemInstruction: { parts: [{ text: prompts[mode] }] },
+  contents: [...history, { role: "user", parts: [{ text: message }] }],
+  generationConfig: { maxOutputTokens: 700 },
+ };
+    let response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: prompts[mode] }] },
-        contents: [...history, { role: "user", parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.35, maxOutputTokens: 700 },
-      }),
+      body: JSON.stringify(requestBody),
     });
+    if (response.status === 503) {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
+      });
+    }
     const result = await response.json();
     if (!response.ok) {
-      const message = response.status === 429 ? "Gemini quota or rate limit reached. Try again later." : response.status === 403 ? "Gemini rejected the API key or model access. Check the key and model availability." : "Gemini request failed. No paid fallback is configured.";
-      return json({ error: message, providerStatus: response.status }, 502);
+      const message = response.status === 429 ? "Gemini quota or rate limit reached. Try again later." : response.status === 503 ? "Gemini Free is temporarily overloaded. Try again shortly." : response.status === 403 ? "Gemini rejected the API key or model access. Check the key and model availability." : "Gemini request failed. No paid fallback is configured.";
+      return json({ error: message, providerStatus: response.status }, response.status === 429 ? 429 : response.status === 503 ? 503 : 502);
     }
     const answer = result?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
     if (!answer) return json({ error: "Gemini returned an empty response. Try again." }, 502);
