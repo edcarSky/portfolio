@@ -49,3 +49,7 @@
 }
 @media(max-width:390px){.community-history-grid{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){#aiDemoPanel *{scroll-behavior:auto!important;transition:none!important}}
+
+.community-history-grid article strong{display:block;font-size:15px;line-height:1.35;color:#f2f6fb!important}
+.community-history-grid article .milestone-open-hint{display:block;margin-top:10px;color:#c5dcf4!important;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.community-history-grid article:hover .milestone-open-hint,.community-history-grid article:focus-visible .milestone-open-hint{text-decoration:underline;text-underline-offset:3px}
