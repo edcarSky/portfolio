@@ -238,7 +238,13 @@
      if(error)throw error;
     }catch(error){
      if(isDocumentGate){try{sessionStorage.removeItem("edcarsky-pending-document");}catch(e){}}
-     if(messageTarget)messageTarget.textContent=providerLabel+" sign-in is not configured in Supabase Auth. "+(error?.message||"Please try another connected provider.");
+     if(messageTarget){
+       const raw=String(error?.message||"");
+       const unsupported=/unsupported provider|provider is not enabled|validation_failed/i.test(raw);
+       messageTarget.textContent=unsupported
+        ?providerLabel+" sign-in is not enabled in this Supabase project yet. The provider needs to be enabled with its OAuth app credentials in Supabase Auth. You may still complete the inquiry manually."
+        :providerLabel+" sign-in failed. "+(raw||"Please complete the inquiry manually or try again later.");
+      }
     }
    });
   });
