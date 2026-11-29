@@ -13,7 +13,18 @@ const groups=new Map();
 $("#editorSections").innerHTML=[...groups.entries()].map(([name,items])=>'<section class="editor-section"><h2>'+esc(name)+'</h2><p>Text fields only. Each field saves independently.</p><div class="fields">'+items.map(x=>'<div class="field"><label for="field-'+esc(x.content_key)+'">'+esc(x.field_label)+'</label><textarea id="field-'+esc(x.content_key)+'" data-key="'+esc(x.content_key)+'" maxlength="'+Number(x.max_chars)+'">'+esc(x.content)+'</textarea><small><span data-count="'+esc(x.content_key)+'">'+String(x.content||"").length+'</span> / '+Number(x.max_chars)+' characters</small><button type="button" class="button button-dark" data-save="'+esc(x.content_key)+'">Save text</button><span class="status" data-status="'+esc(x.content_key)+'"></span></div>').join("")+'</div></section>').join("");
 $("#loadStatus").textContent=(data||[]).length+" editable text fields loaded.";
 }
-async function check(){const {data:{session}}=await sb.auth.getSession();if(session){$("#loginPanel").hidden=true;$("#editorRoot").hidden=false;await render();}else{$("#loginPanel").hidden=false;$("#editorRoot").hidden=true;}}
+async function check(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$("#loginPanel").hidden=false;$("#editorRoot").hidden=true;return;}
+ const {data:allowed,error}=await sb.rpc("is_portfolio_owner");
+ if(error||allowed!==true){
+  await sb.auth.signOut();
+  $("#loginPanel").hidden=false;$("#editorRoot").hidden=true;
+  $("#loginMessage").textContent="This account is not authorized to edit the portfolio.";
+  return;
+ }
+ $("#loginPanel").hidden=true;$("#editorRoot").hidden=false;await render();
+}
 $("#login").addEventListener("click",async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#email").value,password:$("#password").value});$("#loginMessage").textContent=error?error.message:"Signed in.";if(!error)await check();});
 $("#logout").addEventListener("click",async()=>{await sb.auth.signOut();location.href="admin.html";});
 $("#editorSections").addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[data-key]")){const n=document.querySelector('[data-count="'+CSS.escape(t.dataset.key)+'"]');if(n)n.textContent=t.value.length;}});
