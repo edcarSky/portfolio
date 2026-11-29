@@ -288,7 +288,7 @@
     if(aiConfigured){
      if(aiChatSend)aiChatSend.disabled=false;
      setAiOfflineChoices(false);
-     if(aiChatStatus)aiChatStatus.textContent="Online · "+(data.model||"Gemini")+" · Public portfolio guide.";
+     if(aiChatStatus)aiChatStatus.textContent="Configured · "+(data.model||"Gemini")+" · Send a message to verify a response.";
     }else{
      const reason=data?.reason||"not_configured";
      const messages={
