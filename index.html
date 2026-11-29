@@ -106,6 +106,7 @@
 }
 
 </style>
+<style id="desktop-view-toggle-style">.desktop-view-toggle{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border:1px solid currentColor;border-radius:6px;font-size:12px;font-weight:700;text-decoration:none!important;white-space:nowrap}.desktop-view-toggle:focus-visible{outline:3px solid #D98D9D;outline-offset:3px}</style>
 <style id="wcag-aa-contrast-corrections-20261129">
 /* WCAG AA: minimum 4.5:1 for normal text, 3:1 for large text. */
 body{color:#263746!important}
@@ -618,7 +619,7 @@ body{color:#263746!important}
   </section>
 </div>
 <div id="analyticsConsent" class="analytics-consent" hidden><p>Optional analytics uses GoatCounter and a first-party visit log to measure page visits. If you accept, the site loads analytics and stores a random browser ID, page path, referrer and browser user-agent in the private visit log. If you reject, neither analytics tracker nor the first-party visit event is sent. Analytics providers may process technical connection data under their own policies. Read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</p><div><button type="button" id="acceptAnalytics">Accept analytics</button><button type="button" id="rejectAnalytics">Reject</button></div></div>
-<footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><p data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</p><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"><img class="footer-contact-icon" src="assets/social/messenger-ffffff.svg" alt=""> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a></div></div><div class="copyright">© <span id="year"></span> Edcar Aguirre Tenedero. All rights reserved. <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div></footer>
+<footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><p data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</p><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"><img class="footer-contact-icon" src="assets/social/messenger-ffffff.svg" alt=""> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a><a href="#" id="desktopViewToggle" class="desktop-view-toggle" aria-label="Switch to desktop view">Desktop View</a></div></div><div class="copyright">© <span id="year"></span> Edcar Aguirre Tenedero. All rights reserved. <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div></footer>
 <div class="floating-contact" aria-label="Quick contact and sharing">
   <button class="float-ai" id="aiDemoToggle" type="button" aria-label="Open edcarSky AI Assistant" title="Chat with edcarSky AI"><span aria-hidden="true">✦</span></button>
   <a class="float-messenger" href="https://m.me/edcarSkyglive" data-copy-message target="_blank" rel="noopener" aria-label="Messenger" title="Messenger"><img class="brand-icon" src="assets/social/messenger-ffffff.svg" alt="" aria-hidden="true"></a>
@@ -650,5 +651,24 @@ body{color:#263746!important}
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261128-final3"></script>
 <script src="https://edcarsky.github.io/portfolio/app.js?v=20261130-no-owner-email-autofill1"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261130-community-click1" defer></script>
+<script>
+(function(){
+  var link=document.getElementById('desktopViewToggle');
+  var viewport=document.querySelector('meta[name="viewport"]');
+  if(!link||!viewport)return;
+  var mobileContent='width=device-width,initial-scale=1,viewport-fit=cover';
+  var desktopContent='width=1280,initial-scale=0.35,minimum-scale=0.25,maximum-scale=2,viewport-fit=cover';
+  var desktop=false;
+  link.addEventListener('click',function(event){
+    event.preventDefault();
+    desktop=!desktop;
+    viewport.setAttribute('content',desktop?desktopContent:mobileContent);
+    link.textContent=desktop?'Mobile View':'Desktop View';
+    link.setAttribute('aria-label',desktop?'Switch to mobile view':'Switch to desktop view');
+    document.documentElement.classList.toggle('desktop-view-forced',desktop);
+    if(!desktop){window.scrollTo({top:0,behavior:'instant'});}
+  });
+})();
+</script>
 
 </body></html>
