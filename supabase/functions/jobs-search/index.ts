@@ -71,19 +71,20 @@ Deno.serve(async (req: Request) => {
         (locationIsGlobal || job.location.toLowerCase().includes(locationFilter));
     };
 
+    const fetchJson = async (url: string, label: string) => {
+      const response = await fetch(url, {
+        headers: { "Accept": "application/json", "User-Agent": "edcarSky-JobFinder/1.0" },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) throw new Error(label + " " + response.status);
+      return response.json();
+    };
     const requests = await Promise.allSettled([
-      fetch("https://remotive.com/api/remote-jobs?search=" + encodeURIComponent(query) + "&limit=50", {
-        headers: { "Accept": "application/json", "User-Agent": "edcarSky-JobFinder/1.0" },
-        signal: AbortSignal.timeout(12000),
-      }).then(async r => { if (!r.ok) throw new Error("Remotive " + r.status); return r.json(); }),
-      fetch("https://www.arbeitnow.com/api/job-board-api?page=1", {
-        headers: { "Accept": "application/json", "User-Agent": "edcarSky-JobFinder/1.0" },
-        signal: AbortSignal.timeout(12000),
-      }).then(async r => { if (!r.ok) throw new Error("Arbeitnow " + r.status); return r.json(); }),
-      fetch("https://www.arbeitnow.co.uk/api/job-board-api?page=1", {
-        headers: { "Accept": "application/json", "User-Agent": "edcarSky-JobFinder/1.0" },
-        signal: AbortSignal.timeout(12000),
-      }).then(async r => { if (!r.ok) throw new Error("Arbeitnow UK " + r.status); return r.json(); }),
+      fetchJson("https://remotive.com/api/remote-jobs?search=" + encodeURIComponent(query) + "&limit=50", "Remotive"),
+      ...Array.from({ length: 4 }, (_, i) => fetchJson("https://www.arbeitnow.com/api/job-board-api?page=" + (i + 1), "Arbeitnow")),
+      ...Array.from({ length: 4 }, (_, i) => fetchJson("https://www.arbeitnow.co.uk/api/job-board-api?page=" + (i + 1), "Arbeitnow UK")),
+      ...Array.from({ length: 3 }, (_, i) => fetchJson("https://himalayas.app/jobs/api/search?q=" + encodeURIComponent(query) + "&page=" + (i + 1), "Himalayas")),
+      fetchJson("https://jobicy.com/api/v2/remote-jobs?count=100" + (query.length >= 3 ? "&tag=" + encodeURIComponent(query.slice(0, 50)) : ""), "Jobicy"),
     ]);
 
     const results: Record<string, unknown>[] = [];
@@ -112,33 +113,92 @@ Deno.serve(async (req: Request) => {
       sourceStatus.Remotive = "available";
     } else sourceStatus.Remotive = "unavailable";
 
-    for (const [index, label, sourceUrl] of [
-      [1, "Arbeitnow Europe", "https://www.arbeitnow.com"],
-      [2, "Arbeitnow UK", "https://www.arbeitnow.co.uk"],
+    for (const [startIndex, endIndex, label, sourceUrl] of [
+      [1, 4, "Arbeitnow Europe", "https://www.arbeitnow.com"],
+      [5, 8, "Arbeitnow UK", "https://www.arbeitnow.co.uk"],
     ] as const) {
+      let available = false;
+      for (let index = startIndex; index <= endIndex; index++) {
+        const response = requests[index];
+        if (response.status !== "fulfilled") continue;
+        available = true;
+        const list = Array.isArray(response.value.data) ? response.value.data : [];
+        for (const item of list) {
+          const job = {
+            id: String(item.slug ?? item.id ?? ""),
+            title: String(item.title ?? "Untitled role").slice(0, 240),
+            company: String(item.company_name ?? "Employer not listed").slice(0, 200),
+            location: String(item.location ?? "Location not specified").slice(0, 180),
+            description: plainText(item.description),
+            tags: Array.isArray(item.tags) ? item.tags.map(String).slice(0, 12) : [],
+            employment_type: Array.isArray(item.job_types) ? item.job_types.map(String).join(", ").slice(0, 80) : "",
+            salary: "",
+            published_at: item.created_at ? new Date(Number(item.created_at) * 1000).toISOString() : "",
+            url: safeUrl(item.url),
+            source: label,
+            source_url: sourceUrl,
+            remote: Boolean(item.remote),
+          };
+          if (job.id && job.url && matches(job)) results.push(job);
+        }
+      }
+      sourceStatus[label] = available ? "available" : "unavailable";
+    }
+
+    let himalayasAvailable = false;
+    for (let index = 9; index <= 11; index++) {
       const response = requests[index];
-      if (response.status !== "fulfilled") { sourceStatus[label] = "unavailable"; continue; }
-      const list = Array.isArray(response.value.data) ? response.value.data : [];
+      if (response.status !== "fulfilled") continue;
+      himalayasAvailable = true;
+      const list = Array.isArray(response.value.jobs) ? response.value.jobs
+        : Array.isArray(response.value.data) ? response.value.data : [];
       for (const item of list) {
         const job = {
-          id: String(item.slug ?? item.id ?? ""),
-          title: String(item.title ?? "Untitled role").slice(0, 240),
-          company: String(item.company_name ?? "Employer not listed").slice(0, 200),
-          location: String(item.location ?? "Location not specified").slice(0, 180),
-          description: plainText(item.description),
+          id: String(item.id ?? item.jobSlug ?? item.slug ?? ""),
+          title: String(item.title ?? item.name ?? "Untitled role").slice(0, 240),
+          company: String(item.companyName ?? item.company ?? "Employer not listed").slice(0, 200),
+          location: String(item.location ?? item.locationRestrictions ?? "Worldwide").slice(0, 180),
+          description: plainText(item.description ?? item.excerpt),
           tags: Array.isArray(item.tags) ? item.tags.map(String).slice(0, 12) : [],
-          employment_type: Array.isArray(item.job_types) ? item.job_types.map(String).join(", ").slice(0, 80) : "",
-          salary: "",
-          published_at: item.created_at ? new Date(Number(item.created_at) * 1000).toISOString() : "",
-          url: safeUrl(item.url),
-          source: label,
-          source_url: sourceUrl,
-          remote: Boolean(item.remote),
+          employment_type: String(item.employmentType ?? item.type ?? "").slice(0, 80),
+          salary: String(item.salary ?? "").slice(0, 120),
+          published_at: String(item.publishedAt ?? item.pubDate ?? ""),
+          url: safeUrl(item.applicationLink ?? item.url),
+          source: "Himalayas",
+          source_url: "https://himalayas.app",
+          remote: true,
         };
         if (job.id && job.url && matches(job)) results.push(job);
       }
-      sourceStatus[label] = "available";
     }
+    sourceStatus.Himalayas = himalayasAvailable ? "available" : "unavailable";
+
+    const jobicyResponse = requests[12];
+    if (jobicyResponse.status === "fulfilled") {
+      const list = Array.isArray(jobicyResponse.value.jobs) ? jobicyResponse.value.jobs : [];
+      for (const item of list) {
+        const salary = item.salaryMin || item.salaryMax
+          ? [item.salaryMin ? String(item.salaryMin) : "", item.salaryMax ? String(item.salaryMax) : ""].filter(Boolean).join("–") + " " + String(item.salaryCurrency || "") + " / " + String(item.salaryPeriod || "")
+          : "";
+        const job = {
+          id: String(item.id ?? item.jobSlug ?? ""),
+          title: String(item.jobTitle ?? "Untitled role").slice(0, 240),
+          company: String(item.companyName ?? "Employer not listed").slice(0, 200),
+          location: String(item.jobGeo ?? "Worldwide").slice(0, 180),
+          description: plainText(item.jobDescription || item.jobExcerpt),
+          tags: Array.isArray(item.jobIndustry) ? item.jobIndustry.map(String).slice(0, 12) : [],
+          employment_type: Array.isArray(item.jobType) ? item.jobType.map(String).join(", ").slice(0, 80) : String(item.jobType || "").slice(0, 80),
+          salary,
+          published_at: String(item.pubDate ?? ""),
+          url: safeUrl(item.url),
+          source: "Jobicy",
+          source_url: "https://jobicy.com",
+          remote: true,
+        };
+        if (job.id && job.url && matches(job)) results.push(job);
+      }
+      sourceStatus.Jobicy = "available";
+    } else sourceStatus.Jobicy = "unavailable";
 
     const unique = new Map<string, Record<string, unknown>>();
     for (const job of results) if (!unique.has(String(job.url))) unique.set(String(job.url), job);
