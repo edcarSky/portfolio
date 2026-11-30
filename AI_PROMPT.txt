@@ -112,7 +112,7 @@ Keep the section IDs and navigation targets intact while changing order. The fiv
 
 Preserve any additional approved AI Technologies section if it exists in the current owner-approved source. Do not renumber, move or delete sections based on an older prompt. Reconcile the source and latest approval before changing section order.
 
-The introduction has five approved slides: Welcome, Professional, Content Creator, Family, Team edcarSky and milestones. Keep the main title “100% LEGIT, SAFE & ORGANIC”.
+The introduction has five approved slides: Welcome, Professional, Content Creator, Family, Team edcarSky and milestones. The latest owner-approved Slide 01 headline is “ONE PORTFOLIO. MANY STORIES.” with the “One click for more info” action. Keep “100% LEGIT. SAFE & ORGANIC.” as a separate Team edcarSky brand statement in its approved Community/program context, not as the Slide 01 headline. This resolves the earlier 23–28 November placement conflict and follows the latest 29 November owner instruction.
 
 Preserve verified career history, qualifications, owner-supplied milestones, approved media, program descriptions and supplied links. Do not invent testimonials, metrics, qualifications, client results or endorsements. Clearly label owner-reported program figures as self-reported.
 
