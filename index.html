@@ -193,6 +193,76 @@ body{color:#263746!important}
 }
 </style>
 
+
+<style id="ai-chatbox-position-repair-20261201">
+/* Stable viewport anchoring and internal layout for the floating AI assistant. */
+.ai-chat-panel{
+  position:fixed!important;
+  inset:auto 72px calc(16px + env(safe-area-inset-bottom)) auto!important;
+  z-index:10020!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(410px,calc(100vw - 96px))!important;
+  max-width:calc(100vw - 32px)!important;
+  max-height:min(720px,calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:18px!important;
+}
+.ai-chat-panel[hidden]{display:none!important}
+.ai-chat-panel .ai-chat-head,
+.ai-chat-panel .ai-chat-direct,
+.ai-chat-panel .ai-chat-compose,
+.ai-chat-panel .ai-chat-status{position:relative!important;flex:0 0 auto!important;min-width:0!important}
+.ai-chat-panel .ai-chat-head{width:100%!important;box-sizing:border-box!important}
+.ai-chat-panel .ai-chat-brand{flex:1 1 auto!important;min-width:0!important}
+.ai-chat-panel .ai-chat-brand-copy{min-width:0!important;overflow-wrap:anywhere!important}
+.ai-chat-panel .ai-chat-messages{
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-height:120px!important;
+  height:auto!important;
+  max-height:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+.ai-chat-panel .ai-chat-bubble{max-width:88%!important;min-width:0!important;overflow-wrap:anywhere!important;word-break:normal!important}
+.ai-chat-panel .ai-chat-compose{width:100%!important;box-sizing:border-box!important}
+.ai-chat-panel .ai-chat-compose textarea{flex:1 1 auto!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.ai-chat-panel #aiOfflineChoices{flex:0 0 auto!important;max-height:35vh!important;overflow:auto!important;box-sizing:border-box!important}
+@media(max-width:700px){
+  .ai-chat-panel{
+    inset:auto 58px calc(10px + env(safe-area-inset-bottom)) auto!important;
+    width:min(390px,calc(100vw - 72px))!important;
+    max-width:calc(100vw - 72px)!important;
+    max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+    border-radius:16px!important;
+  }
+  .ai-chat-panel .ai-chat-head{min-height:66px!important;padding:11px 12px!important;gap:8px!important}
+  .ai-chat-panel .ai-chat-logo{width:40px!important;height:40px!important;flex-basis:40px!important}
+  .ai-chat-panel .ai-chat-head strong{font-size:12px!important}
+  .ai-chat-panel .ai-chat-head small{font-size:9px!important}
+  .ai-chat-panel .ai-chat-messages{min-height:110px!important;padding:11px!important}
+  .ai-chat-panel .ai-chat-direct{gap:7px!important;flex-wrap:wrap!important}
+  .ai-chat-panel .ai-chat-direct>span{font-size:9px!important}
+  .ai-chat-panel .ai-chat-compose{gap:7px!important;padding:9px!important}
+  .ai-chat-panel .ai-chat-compose textarea{min-height:42px!important;max-height:100px!important;padding:10px!important;font-size:13px!important}
+  .ai-chat-panel .ai-chat-compose button{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}
+  .ai-chat-panel .ai-chat-status{padding:0 10px 9px!important;font-size:9px!important}
+}
+@media(max-width:390px){
+  .ai-chat-panel{inset:auto 54px calc(8px + env(safe-area-inset-bottom)) auto!important;width:calc(100vw - 66px)!important;max-width:calc(100vw - 66px)!important}
+  .ai-chat-panel .ai-chat-direct{padding:7px 9px!important}
+  .ai-chat-panel .ai-chat-direct-icons{gap:6px!important}
+  .ai-chat-panel .ai-chat-direct-icons a{width:27px!important;height:27px!important}
+}
+</style>
+
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
