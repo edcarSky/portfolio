@@ -1,12 +1,35 @@
+const ALLOWED_ORIGIN = "https://edcarsky.github.io";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
   "Content-Type": "application/json",
 };
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, ...extra } });
+
+// Best-effort per-isolate abuse control. This is not a substitute for a
+// shared edge/WAF rate limiter, but prevents repeated bursts within an isolate.
+const requestWindows = new Map<string, number[]>();
+function allowSearch(req: Request) {
+  const ip = req.headers.get("cf-connecting-ip")
+    || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || "unknown";
+  const now = Date.now();
+  const recent = (requestWindows.get(ip) || []).filter(t => now - t < 60_000);
+  if (recent.length >= 8) return false;
+  recent.push(now);
+  requestWindows.set(ip, recent);
+  if (requestWindows.size > 5000) {
+    for (const [key, times] of requestWindows) {
+      if (!times.some(t => now - t < 60_000)) requestWindows.delete(key);
+      if (requestWindows.size <= 4000) break;
+    }
+  }
+  return true;
+}
 
 const plainText = (value: unknown) => String(value ?? "")
   .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -26,8 +49,11 @@ const safeUrl = (value: unknown) => {
 };
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin") || "";
+  if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (!allowSearch(req)) return json({ error: "Search limit reached. Wait one minute before trying again." }, 429, { "Retry-After": "60" });
 
   try {
     const body = await req.json();
