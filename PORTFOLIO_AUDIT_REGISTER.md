@@ -129,3 +129,10 @@ For each issue, attach the source commit, deployment run, actual page URL, test 
 | Issue | Finding | Repair | Status | Evidence / remaining work |
 |---|---|---|---|---|
 | PRIV-005 | app.js called the GoatCounter total-counter endpoint immediately on page load, before a visitor accepted analytics. This contradicted the Privacy Notice and the earlier consent repair. | Removed the unconditional request. The counter now loads only when the stored consent choice is accepted or immediately after the visitor clicks Accept. Reject displays Disabled and makes no GoatCounter request. No saved choice displays Consent required. Updated the app.js cache key in index.html. | DEPLOYED, NOT TESTED | GitHub Pages build/deploy run #643 completed successfully for commit db8508c52db91633c9b4709369d340708aa5431a. Static source checks confirm the unconditional call is absent and both accepted-consent paths invoke the counter. Verify in a clean browser profile with network inspection: no GoatCounter request before choice, no GoatCounter request after Reject, and one permitted counter request after Accept. Verify first-party visitor_events insertion follows the same choice. |
+
+
+## 2026-11-30 Controlling specification reconciliation
+
+| Issue | Finding | Repair | Status | Evidence / remaining work |
+|---|---|---|---|---|
+| DOC-001 | The Master AI Controlling Prompt still stated that “100% LEGIT, SAFE & ORGANIC” was the main Slide 01 title, while the latest owner-approved 29 November instruction restored “ONE PORTFOLIO. MANY STORIES.” as Slide 01 and retained the 100% statement separately in the Team edcarSky context. | Updated AI_PROMPT.txt section 5 to record the latest approved Slide 01 title and the separate Team edcarSky brand-statement placement. | SOURCE FIXED | Confirm the current homepage source remains aligned: hero title is “ONE PORTFOLIO. MANY STORIES.” and the 100% statement is kept separate. This is a controlling-document correction, not a visual change. |
