@@ -638,3 +638,54 @@ a,.text-link,.story-text-link,.doc-link{color:#c6dcf2!important}
   .ai-chat-compose textarea{font-size:12px!important}
 }
 @media(prefers-reduced-motion:reduce){.ai-chat-compose button.is-loading:after{animation-duration:1.8s!important}}
+
+
+/* 2026-11-30 owner-approved AI assistant light-blue restoration.
+   Scope is limited to the visitor chat panel, not the rest of the site. */
+.floating-contact .ai-chat-panel{
+  background:#FFFFFF!important;color:#26384E!important;border:1px solid #D7E4F0!important;
+  border-radius:14px!important;box-shadow:0 14px 38px rgba(25,55,85,.22)!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-head{
+  background:linear-gradient(135deg,#DCEBFA 0%,#C7DDF2 100%)!important;
+  color:#203E60!important;border-bottom:1px solid #B7CEE5!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-head strong,
+.floating-contact .ai-chat-panel .ai-chat-head small{color:#203E60!important;opacity:1!important}
+.floating-contact .ai-chat-panel .ai-chat-head button{
+  background:#EAF3FC!important;color:#203E60!important;border:1px solid #AFC8E0!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-direct{
+  background:#EEF6FD!important;color:#34516D!important;border-bottom:1px solid #D7E5F2!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-direct span{color:#34516D!important}
+.floating-contact .ai-chat-panel .ai-chat-messages{background:#F0F6FC!important}
+.floating-contact .ai-chat-panel .ai-chat-bubble.bot{
+  background:#FFFFFF!important;color:#26384E!important;border:1px solid #D5E3F0!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-bubble.user{
+  background:#D5E8FA!important;color:#203E60!important;border:1px solid #B8D3EC!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-compose{
+  background:#FFFFFF!important;border-top:1px solid #D9E6F1!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-compose textarea{
+  background:#F8FBFF!important;color:#20364F!important;border:1px solid #C7D9EA!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-compose textarea::placeholder{color:#70859A!important}
+.floating-contact .ai-chat-panel .ai-chat-compose button{
+  background:#3975A8!important;color:#FFFFFF!important;border:0!important;
+}
+.floating-contact .ai-chat-panel .ai-chat-status{
+  background:#EAF3FB!important;color:#526D86!important;
+}
+.floating-contact .ai-chat-panel #aiOfflineChoices{
+  background:#F1F7FD!important;color:#26384E!important;border:1px solid #C9DDED!important;
+}
+.floating-contact .ai-chat-panel #aiOfflineChoices strong,
+.floating-contact .ai-chat-panel #aiOfflineChoices p{color:#26384E!important}
+.floating-contact .ai-chat-panel #aiOfflineChoices a{color:#245E91!important}
+@media(max-width:620px){
+  .floating-contact .ai-chat-panel{width:min(370px,calc(100vw - 68px))!important;right:47px!important}
+  .floating-contact .ai-chat-panel .ai-chat-messages{height:270px!important}
+}
