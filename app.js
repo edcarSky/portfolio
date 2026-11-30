@@ -26,6 +26,13 @@
  const visitorCounter=$("#visitorCount");
  const loadVisitorCount=async()=>{
   if(!visitorCounter)return;
+  let choice=null;
+  try{choice=localStorage.getItem("edcarsky-analytics-consent");}catch(e){}
+  if(choice!=="accepted"){
+   visitorCounter.textContent=choice==="rejected"?"Disabled":"Consent required";
+   visitorCounter.title=choice==="rejected"?"Analytics are disabled because you rejected optional analytics.":"Accept optional analytics to view the visitor count.";
+   return;
+  }
   visitorCounter.textContent="Loading";
   try{
    const response=await fetch("https://edcarsky.goatcounter.com/counter/TOTAL.json",{mode:"cors",cache:"no-store"});
@@ -36,10 +43,9 @@
    visitorCounter.removeAttribute("title");
   }catch(error){
    visitorCounter.textContent="Unavailable";
-   visitorCounter.title="Enable Allow adding visitor counts on your GoatCounter site settings.";
+   visitorCounter.title="The public visitor count is temporarily unavailable.";
   }
  };
- loadVisitorCount();
  $("#menuToggle").addEventListener("click",()=>$("#mainNav").classList.toggle("open"));
  document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("#mainNav").classList.remove("open")));
  document.body.classList.add("portfolio-fade-transition");
@@ -574,9 +580,9 @@
  if(consent&&client){
   const choice=localStorage.getItem("edcarsky-analytics-consent");
   if(!choice)consent.hidden=false;
-  $("#acceptAnalytics")?.addEventListener("click",()=>{localStorage.setItem("edcarsky-analytics-consent","accepted");consent.hidden=true;logConsentedVisit();});
-  $("#rejectAnalytics")?.addEventListener("click",()=>{localStorage.setItem("edcarsky-analytics-consent","rejected");consent.hidden=true;});
-  if(choice==="accepted")logConsentedVisit();
+  $("#acceptAnalytics")?.addEventListener("click",()=>{localStorage.setItem("edcarsky-analytics-consent","accepted");consent.hidden=true;loadVisitorCount();logConsentedVisit();});
+  $("#rejectAnalytics")?.addEventListener("click",()=>{localStorage.setItem("edcarsky-analytics-consent","rejected");consent.hidden=true;if(visitorCounter){visitorCounter.textContent="Disabled";visitorCounter.title="Analytics are disabled because you rejected optional analytics."}});
+  if(choice==="accepted"){loadVisitorCount();logConsentedVisit();}else if(visitorCounter){visitorCounter.textContent=choice==="rejected"?"Disabled":"Consent required";}
  }
 
 })();
