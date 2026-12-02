@@ -195,22 +195,24 @@ body{color:#263746!important}
 
 
 <style id="ai-chatbox-position-repair-20261201">
-#aiDemoPanel{position:fixed!important;inset:auto 76px calc(20px + env(safe-area-inset-bottom)) auto!important;width:min(390px,calc(100vw - 96px))!important;height:min(520px,calc(100dvh - 110px))!important;max-height:calc(100dvh - 110px)!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;border-radius:16px!important;box-sizing:border-box!important}
+#aiDemoPanel{position:fixed!important;inset:auto 76px 24px auto!important;width:390px!important;max-width:calc(100vw - 96px)!important;height:auto!important;max-height:calc(100dvh - 100px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #B7CEE5!important;border-radius:18px!important;box-shadow:0 16px 48px #203e6033!important;text-align:left!important}
 #aiDemoPanel[hidden],#aiOfflineChoices[hidden]{display:none!important}
-#aiDemoPanel .ai-chat-head,#aiDemoPanel .ai-chat-direct,#aiDemoPanel .ai-chat-compose,#aiDemoPanel .ai-chat-status{flex:0 0 auto!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
-#aiDemoPanel .ai-chat-brand{display:flex!important;align-items:center!important;min-width:0!important;gap:10px!important}
-#aiDemoPanel .ai-chat-logo{width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:cover!important;border-radius:50%!important}
-#aiDemoPanel .ai-chat-head strong{margin:0!important}
-#aiDemoPanel .ai-chat-direct-icons{display:flex!important;gap:6px!important;flex-shrink:0!important}
-#aiDemoPanel .ai-chat-direct-icons a{width:28px!important;height:28px!important;flex:0 0 28px!important;border-radius:50%!important}
+#aiDemoPanel .ai-chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px 16px!important;min-height:0!important;background:linear-gradient(135deg,#DCEBFA,#C7DDF2)!important}
+#aiDemoPanel .ai-chat-brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+#aiDemoPanel .ai-chat-logo{width:44px!important;height:44px!important;flex:0 0 44px!important;object-fit:cover!important;padding:0!important;border:2px solid white!important;border-radius:50%!important;box-shadow:none!important}
+#aiDemoPanel .ai-chat-direct{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:8px 14px!important}
+#aiDemoPanel .ai-chat-direct-icons{display:flex!important;gap:6px!important}
+#aiDemoPanel .ai-chat-direct-icons a{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;border-radius:50%!important;padding:0!important}
 #aiDemoPanel .ai-chat-direct-icons img{width:16px!important;height:16px!important}
-#aiDemoPanel .ai-chat-messages{flex:1 1 0!important;height:0!important;min-height:0!important;overflow:auto!important;display:flex!important;flex-direction:column!important}
-#aiDemoPanel .ai-chat-bubble{flex-shrink:0!important;overflow-wrap:anywhere!important}
-#aiDemoPanel .ai-chat-compose{display:flex!important;align-items:center!important;gap:8px!important}
-#aiDemoPanel .ai-chat-compose textarea{flex:1 1 0!important;min-width:0!important;width:0!important;resize:none!important}
+#aiDemoPanel .ai-chat-messages{flex:1 1 auto!important;height:270px!important;min-height:90px!important;overflow:auto!important;padding:14px!important;display:flex!important;flex-direction:column!important;gap:10px!important;background:#F0F6FC!important}
+#aiDemoPanel .ai-chat-bubble{flex-shrink:0!important;max-width:90%!important;font-size:13px!important;line-height:1.5!important;box-shadow:none!important}
+#aiDemoPanel .ai-chat-compose{display:flex!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;flex-shrink:0!important}
+#aiDemoPanel .ai-chat-compose textarea{flex:1 1 0!important;width:0!important;min-width:0!important;height:46px!important;min-height:46px!important;resize:none!important}
 #aiDemoPanel .ai-chat-compose button{flex:0 0 46px!important}
-#aiDemoPanel #aiOfflineChoices{flex:0 1 auto!important;min-height:0!important;max-height:120px!important;overflow:auto!important;margin:0!important;padding:8px 12px!important}
-@media(max-width:700px){#aiDemoPanel{inset:auto 56px calc(12px + env(safe-area-inset-bottom)) auto!important;width:min(370px,calc(100vw - 68px))!important;height:min(480px,calc(100dvh - 90px))!important;max-height:calc(100dvh - 90px)!important}#aiDemoPanel .ai-chat-head{padding:10px!important;min-height:60px!important}#aiDemoPanel .ai-chat-direct{flex-wrap:wrap!important;padding:7px 10px!important}#aiDemoPanel .ai-chat-compose textarea{font-size:16px!important}}
+#aiDemoPanel .ai-chat-status{flex-shrink:0!important;padding:8px 12px!important;margin:0!important}
+#aiDemoPanel #aiOfflineChoices{flex:0 1 auto!important;max-height:100px!important;overflow:auto!important;margin:0!important;padding:8px 12px!important}
+@media(max-width:700px){#aiDemoPanel{inset:auto 55px 12px auto!important;width:370px!important;max-width:calc(100vw - 67px)!important;max-height:calc(100dvh - 80px)!important}#aiDemoPanel .ai-chat-head{padding:10px!important}#aiDemoPanel .ai-chat-direct{flex-wrap:wrap!important}#aiDemoPanel .ai-chat-compose textarea{font-size:16px!important}}
+@media(min-width:1024px){.social-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;width:100%!important}.social-grid>a{min-width:0!important;padding:10px 7px!important;gap:6px!important;display:flex!important;align-items:center!important}.social-grid>a>span:nth-child(2){min-width:0!important}.social-grid>a b{font-size:12px!important}.social-grid>a small{font-size:10px!important;overflow-wrap:anywhere!important}.social-grid>a .social-icon{width:30px!important;height:30px!important;flex:0 0 30px!important}.social-grid>a i{font-size:10px!important}}
 </style>
 
 </head>
@@ -271,7 +273,7 @@ body{color:#263746!important}
         <div class="video-thumb"><img src="https://i.ytimg.com/vi/JRnKG9kY1cI/hqdefault.jpg" alt="Real Results Since 2021 video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/JRnKG9kY1cI/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/JRnKG9kY1cI/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>PROMOTIONAL VIDEO</small><h3>Want to Earn in Monetization?</h3><p>edcarSky Team v5.1.1 introduction</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=XA4HeeI-HCg" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://i.ytimg.com/vi/XA4HeeI-HCg/hqdefault.jpg" alt="SSP+ program tactics video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>CREATIVE PROMOTION</small><h3>Supercharge Engagement & Visibility</h3><p>SSP+ program tactics featuring Lobo</p></div>
+        <div class="video-thumb"><img src="https://img.youtube.com/vi/XA4HeeI-HCg/hqdefault.jpg" alt="SSP+ program tactics featuring Lobo" onerror="if(!this.dataset.loboRetry){this.dataset.loboRetry='1';this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/0.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/mqdefault.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>CREATIVE PROMOTION</small><h3>Supercharge Engagement & Visibility</h3><p>SSP+ program tactics featuring Lobo</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=sDT89IbMLt0" target="_blank" rel="noopener">
         <div class="video-thumb"><img src="https://i.ytimg.com/vi/sDT89IbMLt0/hqdefault.jpg" alt="SSP+ and APP+ programs video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/sDT89IbMLt0/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/sDT89IbMLt0/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>13-MINUTE PRESENTATION</small><h3>All SSP+ APP+ Programs</h3><p>Promotional presentation and program overview</p></div>
