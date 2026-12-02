@@ -195,72 +195,22 @@ body{color:#263746!important}
 
 
 <style id="ai-chatbox-position-repair-20261201">
-/* Stable viewport anchoring and internal layout for the floating AI assistant. */
-.ai-chat-panel{
-  position:fixed!important;
-  inset:auto 72px calc(16px + env(safe-area-inset-bottom)) auto!important;
-  z-index:10020!important;
-  display:flex!important;
-  flex-direction:column!important;
-  width:min(410px,calc(100vw - 96px))!important;
-  max-width:calc(100vw - 32px)!important;
-  max-height:min(720px,calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
-  min-height:0!important;
-  box-sizing:border-box!important;
-  padding:0!important;
-  overflow:hidden!important;
-  border-radius:18px!important;
-}
-.ai-chat-panel[hidden]{display:none!important}
-.ai-chat-panel .ai-chat-head,
-.ai-chat-panel .ai-chat-direct,
-.ai-chat-panel .ai-chat-compose,
-.ai-chat-panel .ai-chat-status{position:relative!important;flex:0 0 auto!important;min-width:0!important}
-.ai-chat-panel .ai-chat-head{width:100%!important;box-sizing:border-box!important}
-.ai-chat-panel .ai-chat-brand{flex:1 1 auto!important;min-width:0!important}
-.ai-chat-panel .ai-chat-brand-copy{min-width:0!important;overflow-wrap:anywhere!important}
-.ai-chat-panel .ai-chat-messages{
-  flex:1 1 auto!important;
-  width:100%!important;
-  min-height:120px!important;
-  height:auto!important;
-  max-height:none!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-}
-.ai-chat-panel .ai-chat-bubble{max-width:88%!important;min-width:0!important;overflow-wrap:anywhere!important;word-break:normal!important}
-.ai-chat-panel .ai-chat-compose{width:100%!important;box-sizing:border-box!important}
-.ai-chat-panel .ai-chat-compose textarea{flex:1 1 auto!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
-.ai-chat-panel #aiOfflineChoices{flex:0 0 auto!important;max-height:35vh!important;overflow:auto!important;box-sizing:border-box!important}
-@media(max-width:700px){
-  .ai-chat-panel{
-    inset:auto 58px calc(10px + env(safe-area-inset-bottom)) auto!important;
-    width:min(390px,calc(100vw - 72px))!important;
-    max-width:calc(100vw - 72px)!important;
-    max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
-    border-radius:16px!important;
-  }
-  .ai-chat-panel .ai-chat-head{min-height:66px!important;padding:11px 12px!important;gap:8px!important}
-  .ai-chat-panel .ai-chat-logo{width:40px!important;height:40px!important;flex-basis:40px!important}
-  .ai-chat-panel .ai-chat-head strong{font-size:12px!important}
-  .ai-chat-panel .ai-chat-head small{font-size:9px!important}
-  .ai-chat-panel .ai-chat-messages{min-height:110px!important;padding:11px!important}
-  .ai-chat-panel .ai-chat-direct{gap:7px!important;flex-wrap:wrap!important}
-  .ai-chat-panel .ai-chat-direct>span{font-size:9px!important}
-  .ai-chat-panel .ai-chat-compose{gap:7px!important;padding:9px!important}
-  .ai-chat-panel .ai-chat-compose textarea{min-height:42px!important;max-height:100px!important;padding:10px!important;font-size:13px!important}
-  .ai-chat-panel .ai-chat-compose button{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}
-  .ai-chat-panel .ai-chat-status{padding:0 10px 9px!important;font-size:9px!important}
-}
-@media(max-width:390px){
-  .ai-chat-panel{inset:auto 54px calc(8px + env(safe-area-inset-bottom)) auto!important;width:calc(100vw - 66px)!important;max-width:calc(100vw - 66px)!important}
-  .ai-chat-panel .ai-chat-direct{padding:7px 9px!important}
-  .ai-chat-panel .ai-chat-direct-icons{gap:6px!important}
-  .ai-chat-panel .ai-chat-direct-icons a{width:27px!important;height:27px!important}
-}
+#aiDemoPanel{position:fixed!important;inset:auto 76px calc(20px + env(safe-area-inset-bottom)) auto!important;width:min(390px,calc(100vw - 96px))!important;height:min(520px,calc(100dvh - 110px))!important;max-height:calc(100dvh - 110px)!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;border-radius:16px!important;box-sizing:border-box!important}
+#aiDemoPanel[hidden],#aiOfflineChoices[hidden]{display:none!important}
+#aiDemoPanel .ai-chat-head,#aiDemoPanel .ai-chat-direct,#aiDemoPanel .ai-chat-compose,#aiDemoPanel .ai-chat-status{flex:0 0 auto!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+#aiDemoPanel .ai-chat-brand{display:flex!important;align-items:center!important;min-width:0!important;gap:10px!important}
+#aiDemoPanel .ai-chat-logo{width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:cover!important;border-radius:50%!important}
+#aiDemoPanel .ai-chat-head strong{margin:0!important}
+#aiDemoPanel .ai-chat-direct-icons{display:flex!important;gap:6px!important;flex-shrink:0!important}
+#aiDemoPanel .ai-chat-direct-icons a{width:28px!important;height:28px!important;flex:0 0 28px!important;border-radius:50%!important}
+#aiDemoPanel .ai-chat-direct-icons img{width:16px!important;height:16px!important}
+#aiDemoPanel .ai-chat-messages{flex:1 1 0!important;height:0!important;min-height:0!important;overflow:auto!important;display:flex!important;flex-direction:column!important}
+#aiDemoPanel .ai-chat-bubble{flex-shrink:0!important;overflow-wrap:anywhere!important}
+#aiDemoPanel .ai-chat-compose{display:flex!important;align-items:center!important;gap:8px!important}
+#aiDemoPanel .ai-chat-compose textarea{flex:1 1 0!important;min-width:0!important;width:0!important;resize:none!important}
+#aiDemoPanel .ai-chat-compose button{flex:0 0 46px!important}
+#aiDemoPanel #aiOfflineChoices{flex:0 1 auto!important;min-height:0!important;max-height:120px!important;overflow:auto!important;margin:0!important;padding:8px 12px!important}
+@media(max-width:700px){#aiDemoPanel{inset:auto 56px calc(12px + env(safe-area-inset-bottom)) auto!important;width:min(370px,calc(100vw - 68px))!important;height:min(480px,calc(100dvh - 90px))!important;max-height:calc(100dvh - 90px)!important}#aiDemoPanel .ai-chat-head{padding:10px!important;min-height:60px!important}#aiDemoPanel .ai-chat-direct{flex-wrap:wrap!important;padding:7px 10px!important}#aiDemoPanel .ai-chat-compose textarea{font-size:16px!important}}
 </style>
 
 </head>
@@ -315,19 +265,19 @@ body{color:#263746!important}
     <div class="section-heading light-heading"><div><h2>Selected <em>work.</em></h2><p data-content-key="creator_intro">A selection of creator projects, video production, social media operations and channel-development work. This section brings together portfolio videos, campaign presentations, family-channel milestones and practical examples of the digital workflows I manage.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="creator-story">Explore details <span aria-hidden="true">↗</span></a></div><a class="button button-outline" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/" target="_blank" rel="noopener">Visit YouTube channel ↗</a></div>
     <div class="video-grid">
       <a class="video-card featured-video" href="https://www.youtube.com/watch?v=3TjTSFc8TnQ" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://img.youtube.com/vi/3TjTSFc8TnQ/hqdefault.jpg" alt="edcarSky online portfolio video thumbnail"><span class="play">▶</span><span class="video-label">PORTFOLIO</span></div><div class="video-info"><small>OCTOBER 2025 · INTRODUCTION</small><h3>edcarSky™ g! live Online Portfolio</h3><p>Online Marketing / Social Media Executive</p></div>
+        <div class="video-thumb"><img src="https://i.ytimg.com/vi/3TjTSFc8TnQ/hqdefault.jpg" alt="edcarSky online portfolio video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/3TjTSFc8TnQ/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/3TjTSFc8TnQ/default.jpg'}"><span class="play">▶</span><span class="video-label">PORTFOLIO</span></div><div class="video-info"><small>OCTOBER 2025 · INTRODUCTION</small><h3>edcarSky™ g! live Online Portfolio</h3><p>Online Marketing / Social Media Executive</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=JRnKG9kY1cI" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://img.youtube.com/vi/JRnKG9kY1cI/hqdefault.jpg" alt="Real Results Since 2021 video thumbnail"><span class="play">▶</span></div><div class="video-info"><small>PROMOTIONAL VIDEO</small><h3>Want to Earn in Monetization?</h3><p>edcarSky Team v5.1.1 introduction</p></div>
+        <div class="video-thumb"><img src="https://i.ytimg.com/vi/JRnKG9kY1cI/hqdefault.jpg" alt="Real Results Since 2021 video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/JRnKG9kY1cI/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/JRnKG9kY1cI/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>PROMOTIONAL VIDEO</small><h3>Want to Earn in Monetization?</h3><p>edcarSky Team v5.1.1 introduction</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=XA4HeeI-HCg" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://img.youtube.com/vi/XA4HeeI-HCg/hqdefault.jpg" alt="SSP+ program tactics video thumbnail"><span class="play">▶</span></div><div class="video-info"><small>CREATIVE PROMOTION</small><h3>Supercharge Engagement & Visibility</h3><p>SSP+ program tactics featuring Lobo</p></div>
+        <div class="video-thumb"><img src="https://i.ytimg.com/vi/XA4HeeI-HCg/hqdefault.jpg" alt="SSP+ program tactics video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>CREATIVE PROMOTION</small><h3>Supercharge Engagement & Visibility</h3><p>SSP+ program tactics featuring Lobo</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=sDT89IbMLt0" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://img.youtube.com/vi/sDT89IbMLt0/hqdefault.jpg" alt="SSP+ and APP+ programs video thumbnail"><span class="play">▶</span></div><div class="video-info"><small>13-MINUTE PRESENTATION</small><h3>All SSP+ APP+ Programs</h3><p>Promotional presentation and program overview</p></div>
+        <div class="video-thumb"><img src="https://i.ytimg.com/vi/sDT89IbMLt0/hqdefault.jpg" alt="SSP+ and APP+ programs video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/sDT89IbMLt0/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/sDT89IbMLt0/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>13-MINUTE PRESENTATION</small><h3>All SSP+ APP+ Programs</h3><p>Promotional presentation and program overview</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=XgGOPt9qHso" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://img.youtube.com/vi/XgGOPt9qHso/hqdefault.jpg" alt="Familia Thimawah 100K milestone thumbnail"><span class="play">▶</span><span class="video-label">FAMILY MILESTONE</span></div><div class="video-info"><small>FAMILIA THIMAWAH</small><h3>We've Made It! 100K Creator Awards</h3><p>A family milestone told through our story</p></div>
+        <div class="video-thumb"><img src="https://i.ytimg.com/vi/XgGOPt9qHso/hqdefault.jpg" alt="Familia Thimawah 100K milestone thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/XgGOPt9qHso/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/XgGOPt9qHso/default.jpg'}"><span class="play">▶</span><span class="video-label">FAMILY MILESTONE</span></div><div class="video-info"><small>FAMILIA THIMAWAH</small><h3>We've Made It! 100K Creator Awards</h3><p>A family milestone told through our story</p></div>
       </a>
       <a class="video-card channel-card" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/" target="_blank" rel="noopener">
         <div class="video-thumb"><img id="mainChannelThumbnail" src="https://img.youtube.com/vi/XgGOPt9qHso/hqdefault.jpg" alt="Familia Thimawah 100K Creator Award video thumbnail for the main edcarSky g! live channel" onerror="this.onerror=null;this.src='https://edcarsky.github.io/portfolio/assets/channel-thumbnail.webp'"><span class="play">▶</span><span class="video-label">MAIN YOUTUBE CHANNEL</span></div><div class="video-info"><small>EDCARSKY™ G! LIVE</small><h3>Visit my main YouTube channel</h3><p>Official channel for my creator content and updates</p></div>
