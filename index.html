@@ -196,7 +196,7 @@ body{color:#263746!important}
 
 <style id="ai-chatbox-position-repair-20261201">
 #aiDemoPanel{position:fixed!important;inset:auto 76px 24px auto!important;width:390px!important;max-width:calc(100vw - 96px)!important;height:auto!important;max-height:calc(100dvh - 100px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #B7CEE5!important;border-radius:18px!important;box-shadow:0 16px 48px #203e6033!important;text-align:left!important}
-#aiDemoPanel[hidden],#aiOfflineChoices[hidden]{display:none!important}
+#aiDemoPanel[hidden]{display:none!important}
 #aiDemoPanel .ai-chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px 16px!important;min-height:0!important;background:linear-gradient(135deg,#DCEBFA,#C7DDF2)!important}
 #aiDemoPanel .ai-chat-brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
 #aiDemoPanel .ai-chat-logo{width:44px!important;height:44px!important;flex:0 0 44px!important;object-fit:cover!important;padding:0!important;border:2px solid white!important;border-radius:50%!important;box-shadow:none!important}
@@ -210,7 +210,6 @@ body{color:#263746!important}
 #aiDemoPanel .ai-chat-compose textarea{flex:1 1 0!important;width:0!important;min-width:0!important;height:46px!important;min-height:46px!important;resize:none!important}
 #aiDemoPanel .ai-chat-compose button{flex:0 0 46px!important}
 #aiDemoPanel .ai-chat-status{flex-shrink:0!important;padding:8px 12px!important;margin:0!important}
-#aiDemoPanel #aiOfflineChoices{flex:0 1 auto!important;max-height:100px!important;overflow:auto!important;margin:0!important;padding:8px 12px!important}
 @media(max-width:700px){#aiDemoPanel{inset:auto 55px 12px auto!important;width:370px!important;max-width:calc(100vw - 67px)!important;max-height:calc(100dvh - 80px)!important}#aiDemoPanel .ai-chat-head{padding:10px!important}#aiDemoPanel .ai-chat-direct{flex-wrap:wrap!important}#aiDemoPanel .ai-chat-compose textarea{font-size:16px!important}}
 @media(min-width:1024px){.social-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;width:100%!important}.social-grid>a{min-width:0!important;padding:10px 7px!important;gap:6px!important;display:flex!important;align-items:center!important}.social-grid>a>span:nth-child(2){min-width:0!important}.social-grid>a b{font-size:12px!important}.social-grid>a small{font-size:10px!important;overflow-wrap:anywhere!important}.social-grid>a .social-icon{width:30px!important;height:30px!important;flex:0 0 30px!important}.social-grid>a i{font-size:10px!important}}
 </style>
@@ -721,7 +720,7 @@ body{color:#263746!important}
   <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite"><div class="ai-chat-bubble bot">Welcome to edcarSky. I can guide you through Edcar's professional journey, creator work, family projects, Team edcarSky programs, membership, and career or business opportunities. Please keep our conversation respectful. For a direct reply, choose one of the contact icons above.</div></div>
   <form class="ai-chat-compose" id="aiChatForm"><textarea id="aiChatInput" maxlength="2000" rows="2" required placeholder="Write your message..."></textarea><button type="submit" id="aiChatSend" aria-label="Send message"><span class="ai-send-icon" aria-hidden="true">↑</span><span class="ai-send-label">Send</span></button></form>
   <p class="ai-chat-status" id="aiChatStatus" role="status">Public portfolio guide · Respectful language only · No private data or website editing.</p>
-  <section id="aiOfflineChoices" hidden style="margin:10px 0;padding:13px;border:1px solid #9bb0c1;border-radius:9px;background:#F7F9FB;color:#263746"><strong style="font-size:13px">AI assistant temporarily unavailable</strong><p style="font-size:13px;line-height:1.5;margin:6px 0 9px">Continue through the official Messenger account or submit a private inquiry.</p><div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px"><a href="https://m.me/edcarSkyglive" data-copy-message target="_blank" rel="noopener">Messenger</a><a href="#inquiryForm">Private inquiry form</a></div><button type="button" id="copyStarterMessage" style="margin-top:10px;padding:9px 12px;border:1px solid #526573;border-radius:6px;background:white;color:#263746">Copy opening message</button></section>
+  
 </section>
   <div class="float-share-panel" id="sharePortfolioPanel" hidden aria-label="Share this portfolio">
     <strong>Share edcarSky Portfolio</strong>
