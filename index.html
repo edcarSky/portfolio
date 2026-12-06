@@ -213,6 +213,20 @@ html body #journey .journey-highlight>small{display:block!important;font-size:13
 html body #journey .journey-highlight>i{display:block!important;font-size:12px!important;font-style:normal!important;font-weight:650!important;line-height:1.5!important;color:#24577E!important;margin-top:auto!important;padding-top:10px!important;border-top:1px solid #CEDAE4!important;width:100%!important}
 @media(max-width:700px){html body #journey .journey-highlights .journey-highlight{padding:18px!important}html body #journey .journey-highlight>strong{font-size:17px!important}}
 </style>
+<style id="social-preview-20261206">
+#social .fs-social{background:#fff!important}
+#social #socialPreviewDrawer{margin-top:12px;padding:16px;border:1px solid #B8CAD9;border-radius:12px;background:#F4F7FA;color:#263746}
+#social #socialPreviewDrawer[hidden]{display:none!important}
+#social .social-preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#social #socialPreviewDrawer strong,#social #socialPreviewDrawer p,#social #socialPreviewDrawer a{color:#263746!important}
+#social #socialPreviewClose{background:#E0EAF2;color:#263746;border:0;border-radius:6px;padding:5px 12px;cursor:pointer}
+#social #socialPreviewItems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#social #socialPreviewItems iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:8px}
+#social #socialPreviewItems p{grid-column:1/-1;margin:0 0 12px}
+#social #socialPreviewProfile{display:inline-block;margin-top:12px;font-weight:700}
+@media(min-width:1024px){html body #social .social-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:700px){#social #socialPreviewItems{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -330,13 +344,14 @@ html body #journey .journey-highlight>i{display:block!important;font-size:12px!i
 <section id="social" class="section-wrap social-section">
   <div class="section-kicker">06 / FIND ME ONLINE</div><div class="section-heading"><div><h2>Different platforms.<br><em>One connected story.</em></h2><p>My online presence grew from years of sharing work, learning new tools, building creator communities and documenting family milestones. Each platform carries a different part of that journey, from professional updates and practical creator tips to short-form videos, behind-the-scenes moments and family stories. Follow along, share a post, leave feedback or send a message to start a conversation.</p></div></div>
   <div class="social-grid">
-    <a href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/" target="_blank" rel="noopener"><span class="social-icon yt"><img class="brand-icon" src="assets/social/youtube-ff0033.svg" alt="" aria-hidden="true"></span><span><b>YouTube</b><small>Videos & family vlogs</small></span><i>↗</i></a>
-    <a href="https://www.facebook.com/edcarSkyglive" target="_blank" rel="noopener"><span class="social-icon fb"><img class="brand-icon" src="assets/social/facebook-ffffff.svg" alt="" aria-hidden="true"></span><span><b>Facebook</b><small>edcarSky g! live</small></span><i>↗</i></a>
-    <a href="https://www.tiktok.com/@edcarsky" target="_blank" rel="noopener"><span class="social-icon tt"><img class="brand-icon" src="assets/social/tiktok-ffffff.svg" alt="" aria-hidden="true"></span><span><b>TikTok</b><small>@edcarsky</small></span><i>↗</i></a>
-    <a href="https://www.instagram.com/edcarsky/" target="_blank" rel="noopener" aria-label="Instagram, @edcarsky"><span class="social-icon ig"><img class="brand-icon" src="assets/social/instagram-ffffff.svg" alt="" aria-hidden="true"></span><span><b>Instagram</b><small>@edcarsky</small></span><i>↗</i></a>
-    <a href="https://x.com/edcarSky" target="_blank" rel="noopener" aria-label="X, @edcarSky"><span class="social-icon x-social"><img class="brand-icon" src="assets/social/x-ffffff.svg" alt="" aria-hidden="true"></span><span><b>X</b><small>@edcarSky</small></span><i>↗</i></a>
-    <a href="https://m.me/edcarSkyglive" target="_blank" rel="noopener" aria-label="Open Messenger chat"><span class="social-icon"><img class="brand-icon" src="assets/social/messenger-ffffff.svg" alt="" aria-hidden="true"></span><span><b>Messenger</b><small>Direct message</small></span><i>↗</i></a>
+    <a data-social-preview="youtube" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/" target="_blank" rel="noopener"><span class="social-icon yt"><img class="brand-icon" src="assets/social/youtube-ff0033.svg" alt="" aria-hidden="true"></span><span><b>YouTube</b><small>Videos & family vlogs</small></span><i>↗</i></a>
+    <a data-social-preview="facebook" href="https://www.facebook.com/edcarSkyglive" target="_blank" rel="noopener"><span class="social-icon fb"><img class="brand-icon" src="assets/social/facebook-ffffff.svg" alt="" aria-hidden="true"></span><span><b>Facebook</b><small>edcarSky g! live</small></span><i>↗</i></a>
+    <a data-social-preview="tiktok" href="https://www.tiktok.com/@edcarsky" target="_blank" rel="noopener"><span class="social-icon tt"><img class="brand-icon" src="assets/social/tiktok-ffffff.svg" alt="" aria-hidden="true"></span><span><b>TikTok</b><small>@edcarsky</small></span><i>↗</i></a>
+    <a data-social-preview="instagram" href="https://www.instagram.com/edcarsky/" target="_blank" rel="noopener" aria-label="Instagram, @edcarsky"><span class="social-icon ig"><img class="brand-icon" src="assets/social/instagram-ffffff.svg" alt="" aria-hidden="true"></span><span><b>Instagram</b><small>@edcarsky</small></span><i>↗</i></a>
+    <a data-social-preview="x" href="https://x.com/edcarSky" target="_blank" rel="noopener" aria-label="X, @edcarSky"><span class="social-icon x-social"><img class="brand-icon" src="assets/social/x-ffffff.svg" alt="" aria-hidden="true"></span><span><b>X</b><small>@edcarSky</small></span><i>↗</i></a>
+    <a data-social-preview="friendster" href="https://friendster.com/profile/23152210-68FD-4EDE-AC95-4D07B7DBC732" target="_blank" rel="noopener" aria-label="Friendster profile"><span class="social-icon fs-social"><img class="brand-icon" src="https://friendster.com/favicon.ico" alt="Friendster" onerror="this.hidden=true"></span><span><b>Friendster</b><small>Personal profile</small></span><i>↗</i></a>
   </div>
+<div id="socialPreviewDrawer" hidden aria-label="Social content preview"><div class="social-preview-head"><strong id="socialPreviewTitle"></strong><button type="button" id="socialPreviewClose" aria-label="Close preview">×</button></div><div id="socialPreviewItems"></div><a id="socialPreviewProfile" target="_blank" rel="noopener">View profile ↗</a></div>
 </section>
 
 
@@ -755,5 +770,14 @@ html body #journey .journey-highlight>i{display:block!important;font-size:12px!i
 </script>
 
 
+<script id="social-preview-script-20261206">
+(()=>{const root=document.getElementById("social"),drawer=document.getElementById("socialPreviewDrawer"),items=document.getElementById("socialPreviewItems"),title=document.getElementById("socialPreviewTitle"),profile=document.getElementById("socialPreviewProfile");if(!root||!drawer)return;
+const labels={youtube:"YouTube Shorts",facebook:"Facebook Reels",tiktok:"TikTok Videos",instagram:"Instagram Reels",x:"X Posts",friendster:"Friendster Profile"};
+const feeds={youtube:[],facebook:[],tiktok:[],instagram:[],x:[],friendster:[]};
+let active="";
+function show(link){const key=link.dataset.socialPreview;if(active===key&&!drawer.hidden)return;active=key;title.textContent=labels[key];profile.href=key==="youtube"?link.href.replace(/\/$/,"")+"/shorts":key==="facebook"?link.href+"/reels":key==="instagram"?link.href+"reels/":link.href;items.replaceChildren();const records=feeds[key]||[];if(!records.length){const p=document.createElement("p");p.textContent=key==="friendster"?"Connect through my Friendster profile.":"Individual previews are not available yet. View the official profile for current content.";items.append(p);}else{records.slice(0,6).forEach(record=>{const a=document.createElement("a");a.href=record.url;a.target="_blank";a.rel="noopener";a.textContent=record.title;items.append(a);});}drawer.hidden=false;root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-expanded",String(a===link)));}
+function close(){drawer.hidden=true;active="";root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-expanded","false"));}
+root.querySelectorAll("[data-social-preview]").forEach(link=>{link.setAttribute("aria-controls","socialPreviewDrawer");link.setAttribute("aria-expanded","false");link.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(link)});link.addEventListener("focus",()=>{if(matchMedia("(hover:hover)").matches)show(link)});link.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){e.preventDefault();show(link);}});});document.getElementById("socialPreviewClose").addEventListener("click",close);root.addEventListener("keydown",e=>{if(e.key==="Escape")close()});})();
+</script>
 </body>
 </html>
