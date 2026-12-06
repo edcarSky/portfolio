@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/details.css?v=20261128-final3">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/story-layout.css?v=20261128-final3">
 <link rel="stylesheet" href="https://edcarsky.github.io/portfolio/formal-theme.css?v=20261130-footer-fixed-testimonials1">
-<link rel="stylesheet" href="production-theme.css?v=20261130-community-compact1"><style id="production-accessibility-fixes">
+<link rel="stylesheet" href="production-theme.css?v=20261206-sequence1"><style id="production-accessibility-fixes">
 /* Production fixes: document verification, logo framing and readable contrast. */
 #community .community-actions .button-light{background:#F7F9FB!important;color:#263746!important;border:1px solid #F7F9FB!important}
 #community .community-actions .button-outline{background:#263746!important;color:#FFFFFF!important;border:1px solid #E6A0AE!important}
@@ -163,34 +163,10 @@ body{color:#263746!important}
 @media(max-width:700px){.professional-section .section-heading{padding:18px!important;gap:12px!important}}
 </style>
 <style id="professional-experience-gray-cards-20261130">
-#professional .expertise-grid{border-color:#C9CED4!important}
-#professional .expertise-grid article{
-  background:#E3E6E9!important;
-  background-image:none!important;
-  color:#111827!important;
-  border-color:#C5CBD1!important;
-  box-shadow:0 5px 16px rgba(15,23,42,.08)!important;
-}
-#professional .expertise-grid article>span,
-#professional .expertise-grid article h3,
-#professional .expertise-grid article p{
-  color:#111827!important;
-}
-#professional .section-heading{
-  background:#E3E6E9!important;
-  border-color:#C5CBD1!important;
-}
-#professional .section-heading h2,
-#professional .section-heading h2 em,
-#professional .section-heading p,
-#professional .section-heading .story-text-link{
-  color:#111827!important;
-}
-#professional .section-heading .button-dark{
-  background:#273746!important;
-  color:#FFFFFF!important;
-  border-color:#273746!important;
-}
+#professional .expertise-grid article,#professional .section-heading{background:#DCEAF5!important;background-image:none!important;color:#20364D!important;border:1px solid #A9C3D8!important;border-radius:12px!important;box-shadow:0 5px 16px #142b3e18!important}
+#professional .expertise-grid article>span,#professional .expertise-grid article h3,#professional .section-heading h2,#professional .section-heading h2 em{color:#20364D!important}
+#professional .expertise-grid article p,#professional .section-heading p{color:#344D65!important}
+#professional .section-heading .button-dark{background:#284B69!important;color:#fff!important;border-color:#284B69!important}
 </style>
 
 
@@ -214,6 +190,20 @@ body{color:#263746!important}
 @media(min-width:1024px){.social-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;width:100%!important}.social-grid>a{min-width:0!important;padding:10px 7px!important;gap:6px!important;display:flex!important;align-items:center!important}.social-grid>a>span:nth-child(2){min-width:0!important}.social-grid>a b{font-size:12px!important}.social-grid>a small{font-size:10px!important;overflow-wrap:anywhere!important}.social-grid>a .social-icon{width:30px!important;height:30px!important;flex:0 0 30px!important}.social-grid>a i{font-size:10px!important}}
 </style>
 
+<style id="section-sequence-20261206">
+body #home,body #professional,body #documents,body #certified-creator,body #community,body #contact{background:#263746!important;color:#F7F9FB!important}
+body #creator,body #journey,body #social,body #join-team,body #ai-technologies,body #recommendations{background:#E6EDF3!important;color:#263746!important}
+body :is(#social,#join-team,#ai-technologies,#recommendations,#creator,#journey) :is(.section-kicker,h2,h2 em){color:#263746!important}
+body #creator .section-heading p,body #social .section-heading p,body #recommendations .testimonial-inner>div:first-child p,body #join-team .join-team-copy>p,body #ai-technologies .ai-tech-lead{color:#354D61!important}
+body #join-team .join-team-copy :is(h2,h2 em,.section-kicker){color:#263746!important}
+body #certified-creator :is(h2,h2 em,.section-kicker,.certified-kicker),body #contact :is(h2,h2 em,.section-kicker){color:#F7F9FB!important}
+body #certified-creator .certified-creator-copy :is(p,small),body #contact .contact-grid>div:not(.inquiry-form)>p{color:#E1E8ED!important}
+body #certified-creator .story-text-link,body #contact .story-text-link{color:#BBDCF5!important}
+body #social .social-grid :is(b,small),body #recommendations .testimonial-card :is(p,blockquote,strong){color:#263746!important}
+body #join-team .join-team-copy .story-text-link,body #recommendations .story-text-link{color:#24577E!important}
+body #contact .inquiry-form :is(h2,h3,p,label,small){color:#263746!important}
+body #creator .video-thumb img{width:100%!important;height:100%!important;object-fit:contain!important;background:#172738!important}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -266,19 +256,19 @@ body{color:#263746!important}
     <div class="section-heading light-heading"><div><h2>Selected <em>work.</em></h2><p data-content-key="creator_intro">A selection of creator projects, video production, social media operations and channel-development work. This section brings together portfolio videos, campaign presentations, family-channel milestones and practical examples of the digital workflows I manage.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="creator-story">Explore details <span aria-hidden="true">↗</span></a></div><a class="button button-outline" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/" target="_blank" rel="noopener">Visit YouTube channel ↗</a></div>
     <div class="video-grid">
       <a class="video-card featured-video" href="https://www.youtube.com/watch?v=3TjTSFc8TnQ" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://i.ytimg.com/vi/3TjTSFc8TnQ/hqdefault.jpg" alt="edcarSky online portfolio video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/3TjTSFc8TnQ/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/3TjTSFc8TnQ/default.jpg'}"><span class="play">▶</span><span class="video-label">PORTFOLIO</span></div><div class="video-info"><small>OCTOBER 2025 · INTRODUCTION</small><h3>edcarSky™ g! live Online Portfolio</h3><p>Online Marketing / Social Media Executive</p></div>
+        <div class="video-thumb"><img src="https://img.youtube.com/vi/3TjTSFc8TnQ/hqdefault.jpg" alt="edcarSky online portfolio video thumbnail"><span class="play">▶</span><span class="video-label">PORTFOLIO</span></div><div class="video-info"><small>OCTOBER 2025 · INTRODUCTION</small><h3>edcarSky™ g! live Online Portfolio</h3><p>Online Marketing / Social Media Executive</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=JRnKG9kY1cI" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://i.ytimg.com/vi/JRnKG9kY1cI/hqdefault.jpg" alt="Real Results Since 2021 video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/JRnKG9kY1cI/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/JRnKG9kY1cI/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>PROMOTIONAL VIDEO</small><h3>Want to Earn in Monetization?</h3><p>edcarSky Team v5.1.1 introduction</p></div>
+        <div class="video-thumb"><img src="https://img.youtube.com/vi/JRnKG9kY1cI/hqdefault.jpg" alt="Real Results Since 2021 video thumbnail"><span class="play">▶</span></div><div class="video-info"><small>PROMOTIONAL VIDEO</small><h3>Want to Earn in Monetization?</h3><p>edcarSky Team v5.1.1 introduction</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=XA4HeeI-HCg" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://img.youtube.com/vi/XA4HeeI-HCg/hqdefault.jpg" alt="SSP+ program tactics featuring Lobo" onerror="if(!this.dataset.loboRetry){this.dataset.loboRetry='1';this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/0.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/XA4HeeI-HCg/mqdefault.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>CREATIVE PROMOTION</small><h3>Supercharge Engagement & Visibility</h3><p>SSP+ program tactics featuring Lobo</p></div>
+        <div class="video-thumb"><img src="https://img.youtube.com/vi/XA4HeeI-HCg/hqdefault.jpg" alt="SSP+ program tactics video thumbnail"><span class="play">▶</span></div><div class="video-info"><small>CREATIVE PROMOTION</small><h3>Supercharge Engagement & Visibility</h3><p>SSP+ program tactics featuring Lobo</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=sDT89IbMLt0" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://i.ytimg.com/vi/sDT89IbMLt0/hqdefault.jpg" alt="SSP+ and APP+ programs video thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/sDT89IbMLt0/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/sDT89IbMLt0/default.jpg'}"><span class="play">▶</span></div><div class="video-info"><small>13-MINUTE PRESENTATION</small><h3>All SSP+ APP+ Programs</h3><p>Promotional presentation and program overview</p></div>
+        <div class="video-thumb"><img src="https://img.youtube.com/vi/sDT89IbMLt0/hqdefault.jpg" alt="SSP+ and APP+ programs video thumbnail"><span class="play">▶</span></div><div class="video-info"><small>13-MINUTE PRESENTATION</small><h3>All SSP+ APP+ Programs</h3><p>Promotional presentation and program overview</p></div>
       </a>
       <a class="video-card" href="https://www.youtube.com/watch?v=XgGOPt9qHso" target="_blank" rel="noopener">
-        <div class="video-thumb"><img src="https://i.ytimg.com/vi/XgGOPt9qHso/hqdefault.jpg" alt="Familia Thimawah 100K milestone thumbnail" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://i.ytimg.com/vi/XgGOPt9qHso/mqdefault.jpg'}else{this.onerror=null;this.src='https://i.ytimg.com/vi/XgGOPt9qHso/default.jpg'}"><span class="play">▶</span><span class="video-label">FAMILY MILESTONE</span></div><div class="video-info"><small>FAMILIA THIMAWAH</small><h3>We've Made It! 100K Creator Awards</h3><p>A family milestone told through our story</p></div>
+        <div class="video-thumb"><img src="https://img.youtube.com/vi/XgGOPt9qHso/hqdefault.jpg" alt="Familia Thimawah 100K milestone thumbnail"><span class="play">▶</span><span class="video-label">FAMILY MILESTONE</span></div><div class="video-info"><small>FAMILIA THIMAWAH</small><h3>We've Made It! 100K Creator Awards</h3><p>A family milestone told through our story</p></div>
       </a>
       <a class="video-card channel-card" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/" target="_blank" rel="noopener">
         <div class="video-thumb"><img id="mainChannelThumbnail" src="https://img.youtube.com/vi/XgGOPt9qHso/hqdefault.jpg" alt="Familia Thimawah 100K Creator Award video thumbnail for the main edcarSky g! live channel" onerror="this.onerror=null;this.src='https://edcarsky.github.io/portfolio/assets/channel-thumbnail.webp'"><span class="play">▶</span><span class="video-label">MAIN YOUTUBE CHANNEL</span></div><div class="video-info"><small>EDCARSKY™ G! LIVE</small><h3>Visit my main YouTube channel</h3><p>Official channel for my creator content and updates</p></div>
