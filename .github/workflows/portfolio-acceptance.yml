@@ -1,0 +1,38 @@
+name: Portfolio production smoke tests and offline backup
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - app.js
+      - slides.js
+      - scripts/portfolio_smoke_test.py
+      - .github/workflows/portfolio-acceptance.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Create offline ZIP from exact source commit
+        run: git archive --format=zip --output=edcarsky-portfolio-offline.zip HEAD
+      - name: Check offline ZIP integrity
+        run: unzip -t edcarsky-portfolio-offline.zip | tail -1
+      - name: Publish offline source backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: edcarsky-offline-source
+          path: edcarsky-portfolio-offline.zip
+          retention-days: 30
+      - name: Public production HTTP acceptance checks
+        run: python scripts/portfolio_smoke_test.py
