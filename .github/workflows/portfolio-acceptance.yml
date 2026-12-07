@@ -7,6 +7,7 @@ on:
       - app.js
       - slides.js
       - scripts/portfolio_smoke_test.py
+      - scripts/browser_acceptance.cjs
       - PORTFOLIO_AUDIT_REGISTER.md
       - AI_PROMPT.txt
       - config.js
@@ -44,3 +45,27 @@ jobs:
           retention-days: 30
       - name: Public production HTTP acceptance checks
         run: python scripts/portfolio_smoke_test.py
+
+  browser-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright
+        run: npm install --no-save playwright@1.56.1
+      - name: Install Chromium runtime
+        run: npx playwright install --with-deps chromium
+      - name: Execute desktop and mobile-emulated acceptance tests
+        run: node scripts/browser_acceptance.cjs
+      - name: Preserve screenshots and exact results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-browser-evidence
+          path: artifacts/browser/
+          retention-days: 30
