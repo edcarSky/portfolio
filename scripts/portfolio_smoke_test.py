@@ -47,7 +47,7 @@ try:
 
     with open("config.js", encoding="utf-8") as file:
         config = file.read()
-    match = re.search(r'SUPABASE_ANON_KEY:\\s*"([^"]+)"', config)
+    match = re.search(r'SUPABASE_ANON_KEY:\s*"([^"]+)"', config)
     if not match:
         check("Public Supabase publishable key found in local config", False)
     else:
