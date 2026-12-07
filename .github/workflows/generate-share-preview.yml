@@ -1,0 +1,33 @@
+name: Generate professional social sharing preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/build_share_banner.py
+      - .github/workflows/generate-share-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image library
+        run: python -m pip install Pillow==11.3.0
+      - name: Render sharing preview
+        run: python scripts/build_share_banner.py
+      - name: Verify PNG metadata
+        run: python -c "from PIL import Image; im=Image.open('assets/portfolio-social-preview.png'); assert im.size==(1200,630); im.verify(); print('Sharing PNG valid')"
+      - name: Commit generated image to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/portfolio-social-preview.png
+          git diff --cached --quiet || (git commit -m "Add 1200x630 professional social preview image" && git push origin HEAD:main)
