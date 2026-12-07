@@ -2,9 +2,7 @@
   "use strict";
   const $ = selector => document.querySelector(selector);
   const cfg = window.PORTFOLIO_CONFIG || {};
-  const supa = window.supabase;
-  const client = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && supa
-    ? supa.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  const client = window.portfolioSupabaseClient || null;
   const popup = $("#recommendationDialog");
   const open = $("#addRecommendationButton");
   const close = $("#recommendationClose");
