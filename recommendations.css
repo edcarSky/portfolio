@@ -1,0 +1,40 @@
+/* edcarSky recommendation intake, visitor verification, and owner moderation */
+.recommendation-add-link{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:5px 0;border:0;border-bottom:1px solid currentColor;color:#EAF5FF;background:transparent;font:700 13px/1.5 inherit;cursor:pointer;text-decoration:none}
+.recommendation-add-link:hover,.recommendation-add-link:focus-visible{color:#BFE2FF;outline-offset:4px}
+.recommendation-dialog[hidden]{display:none!important}
+.recommendation-dialog{position:fixed;inset:0;z-index:3200;display:grid;place-items:center;padding:16px;box-sizing:border-box}
+.recommendation-dialog-backdrop{position:absolute;inset:0;background:rgba(5,16,30,.76);border:0;width:100%;height:100%;cursor:default}
+.recommendation-dialog-panel{position:relative;width:min(580px,100%);max-height:min(800px,calc(100dvh - 28px));overflow:auto;background:#F3F8FC;border:1px solid #AFC7DB;border-radius:15px;box-shadow:0 16px 55px rgba(7,25,45,.42);padding:24px;box-sizing:border-box;color:#182F46;line-height:1.5}
+.recommendation-dialog-panel h2{margin:0 30px 5px 0;color:#122B44;font-size:24px;line-height:1.2}
+.recommendation-dialog-panel p{color:#324E68;font-size:13px;margin:8px 0}
+.recommendation-dialog-panel .rec-muted{font-size:11px;color:#4B6277}
+.recommendation-dialog-close{position:absolute;right:13px;top:12px;width:32px;height:32px;border:1px solid #B9CFE1;border-radius:50%;background:#fff;color:#18334E;font-size:22px;cursor:pointer}
+.rec-identity{background:#E3EDF7;border-radius:8px;padding:10px;margin:12px 0;min-height:36px;color:#213A54;font-size:12px}
+.rec-auth-grid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.rec-auth-grid button{display:grid;place-items:center;border:1px solid #B6CADA;border-radius:50%;width:42px;height:42px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.rec-auth-grid button:hover,.rec-auth-grid button:focus-visible{background:#D9ECFD;border-color:#477FB0;outline:2px solid #84B2D6}
+.rec-auth-grid img{width:23px;height:23px;object-fit:contain}
+.rec-auth-grid button:disabled{opacity:.45;cursor:not-allowed}
+.rec-form{display:grid;gap:11px;margin-top:14px}
+.rec-form label{font:600 12px/1.5 inherit;color:#203950;display:grid;gap:4px}
+.rec-form input,.rec-form select,.rec-form textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #AFC4D8;background:#fff;border-radius:8px;padding:9px 12px;font:400 14px/1.45 inherit;color:#152D45}
+.rec-form textarea{min-height:116px;resize:vertical}
+.rec-form input:focus,.rec-form select:focus,.rec-form textarea:focus{outline:2px solid #6EA3D2;outline-offset:1px}
+.rec-form label.rec-consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-size:12px;font-weight:500}
+.rec-form label.rec-consent input{width:16px;height:16px;min-height:16px;margin-top:2px}
+.rec-form button[type=submit]{background:#213F5A;color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
+.rec-form button[type=submit]:disabled{background:#8194A6;cursor:not-allowed}
+.rec-status{min-height:22px;font-size:12px;color:#1F4F70;white-space:pre-line}
+.rec-confirmation{padding:13px;border:1px solid #B1C8DA;background:#E6F0F8;border-radius:9px;white-space:pre-line;color:#1C3853;font-size:12px}
+.rec-owner{border-top:1px solid #B9CAD9;margin-top:20px;padding-top:12px}
+.rec-owner[hidden]{display:none!important}
+.rec-owner h3{margin:0;color:#1C344B;font-size:17px}
+.rec-owner-list{display:grid;gap:10px;margin-top:10px}
+.rec-owner-item{padding:11px;background:#fff;border:1px solid #C2D3E0;border-radius:9px;font-size:12px;overflow-wrap:anywhere}
+.rec-owner-item strong{display:block;font-size:13px;margin-bottom:4px}
+.rec-owner-item p{white-space:pre-wrap}
+.rec-owner-actions{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+.rec-owner-actions button{border:1px solid #9EBBD1;border-radius:7px;background:#E9F3FA;color:#18334B;padding:7px 11px;cursor:pointer;font-weight:700}
+.rec-owner-actions button:first-child{background:#244961;color:#fff}
+.rec-open{overflow:hidden!important}
+@media(max-width:600px){.recommendation-dialog{padding:8px}.recommendation-dialog-panel{padding:18px 15px;max-height:calc(100dvh - 16px)}.recommendation-dialog-panel h2{font-size:20px}.rec-auth-grid button{width:40px;height:40px}}
