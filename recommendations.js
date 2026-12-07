@@ -64,9 +64,14 @@
       ownerMode = isOwner(signedIn);
       const provider = providerOf(signedIn);
       identity.textContent = signedIn
-        ? "Connected account: " + (provider || "account") + ". " +
-          (isSocial(signedIn) ? "Verified social identity." : "A supported social account is required for submission.") +
-          (ownerMode ? " Owner moderation access verified." : "")
+        ? "Thank you for visiting our Official edcarSky™ Online Professional Live Portfolio. " +
+          "Your account session was checked on " +
+          new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila", dateStyle:"medium", timeStyle:"medium"}) +
+          " (Philippine time). Platform: " + (provider || "account") +
+          ". Device/browser: " + device() + ". " +
+          (isSocial(signedIn) ? "Social-account verification recognized. You may submit a recommendation for review."
+            : "Connect one of the supported social providers below to submit a recommendation.") +
+          (ownerMode ? " Your authorized owner role permits review and publication of pending submissions." : "")
         : "Connect a supported social account below before submitting. No recommendation is published automatically.";
       if (signedIn && !form.elements.display_name.value) {
         const m = signedIn.user_metadata || {};
