@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Public production smoke test for edcarSky. Does not read or print secrets."""
+import json
+import re
+import sys
+import time
+from urllib import error, request
+
+ORIGIN = "https://edcarsky.github.io/portfolio/"
+PROJECT = "https://cslsyziwxpnmgbatebda.supabase.co"
+EXPECTED_MARKER = "20261207-oauth-provider-check2"
+failures = []
+
+def http(url, method="GET", payload=None, key=None):
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"User-Agent": "edcarSky-public-smoke-test/1.0"}
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+    if key:
+        headers["apikey"] = key
+    req = request.Request(url, method=method, data=data, headers=headers)
+    try:
+        with request.urlopen(req, timeout=22) as response:
+            return response.status, response.read(600_000).decode("utf-8", "replace")
+    except error.HTTPError as exc:
+        return exc.code, exc.read(3000).decode("utf-8", "replace")
+
+def check(label, passed, detail=""):
+    print(("[PASS] " if passed else "[FAIL] ") + label + (": " + detail if detail else ""))
+    if not passed:
+        failures.append(label)
+
+try:
+    page_status, html = 0, ""
+    for attempt in range(8):
+        page_status, html = http(ORIGIN)
+        if page_status == 200 and EXPECTED_MARKER in html:
+            break
+        if attempt < 7:
+            time.sleep(8)
+    check("Homepage serves the new production revision", page_status == 200 and EXPECTED_MARKER in html, f"HTTP {page_status}")
+    check("Public homepage contains no previously embedded direct phone-number messaging paths", "wa.me/639177832874" not in html and "viber://contact?number=" not in html and "tg://resolve?phone=" not in html)
+    check("Professional Recommendations container exists", 'id="testimonials"' in html)
+    check("Five-slide script is referenced", "20261207-navigation1" in html)
+    status, js = http(ORIGIN + "app.js?v=" + EXPECTED_MARKER)
+    check("Production AI/OAuth script reachable", status == 200 and "Checking " in js and "/auth/v1/settings" in js, f"HTTP {status}")
+
+    with open("config.js", encoding="utf-8") as file:
+        config = file.read()
+    match = re.search(r'SUPABASE_ANON_KEY:\\s*"([^"]+)"', config)
+    if not match:
+        check("Public Supabase publishable key found in local config", False)
+    else:
+        public_key = match.group(1)
+        settings_status, settings_text = http(PROJECT + "/auth/v1/settings", key=public_key)
+        check("Supabase public Auth settings endpoint reachable", settings_status == 200, f"HTTP {settings_status}")
+        if settings_status == 200:
+            settings = json.loads(settings_text)
+            external = settings.get("external") if isinstance(settings, dict) else None
+            if isinstance(external, dict):
+                for provider in ("google", "facebook", "linkedin_oidc", "twitter"):
+                    print("[INFO] OAuth %s enabled: %s" % (provider, str(external.get(provider, "not specified")).lower()))
+        ai_url = PROJECT + "/functions/v1/portfolio-ai-chat"
+        health_status, health_text = http(ai_url, key=public_key)
+        check("Public AI metadata GET returns JSON", health_status == 200, f"HTTP {health_status}")
+        try:
+            info = json.loads(health_text)
+            print("[INFO] Gemini metadata configured: %s" % str(info.get("configured", "not reported")).lower())
+        except Exception:
+            print("[INFO] AI health body was not parseable JSON")
+        post_status, post_text = http(ai_url, method="POST", payload={
+            "message": "In one sentence, what does the edcarSky professional portfolio show?",
+            "history": []
+        }, key=public_key)
+        try:
+            body = json.loads(post_text)
+        except Exception:
+            body = {}
+        answer = body.get("answer", "") if isinstance(body, dict) else ""
+        check("Actual Gemini visitor POST returns a nonempty answer", post_status == 200 and isinstance(answer, str) and bool(answer.strip()), f"HTTP {post_status}, answer chars {len(answer)}")
+        if post_status != 200:
+            print("[INFO] AI generation failed at endpoint; no secret values are displayed")
+except Exception as exc:
+    check("Smoke test completed without unexpected exception", False, type(exc).__name__ + ": " + str(exc)[:180])
+print("[RESULT] %d failed checks" % len(failures))
+sys.exit(1 if failures else 0)
