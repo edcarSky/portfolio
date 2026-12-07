@@ -8,7 +8,7 @@ from urllib import error, request
 
 ORIGIN = "https://edcarsky.github.io/portfolio/"
 PROJECT = "https://cslsyziwxpnmgbatebda.supabase.co"
-EXPECTED_MARKER = "20261207-oauth-provider-check2"
+EXPECTED_MARKER = "20261207-recommendation-auth1"
 failures = []
 
 def http(url, method="GET", payload=None, key=None):
