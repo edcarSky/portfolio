@@ -7,6 +7,14 @@ on:
       - app.js
       - slides.js
       - scripts/portfolio_smoke_test.py
+      - PORTFOLIO_AUDIT_REGISTER.md
+      - AI_PROMPT.txt
+      - config.js
+      - styles.css
+      - formal-theme.css
+      - production-theme.css
+      - details.js
+      - privacy.html
       - .github/workflows/portfolio-acceptance.yml
   workflow_dispatch:
 
