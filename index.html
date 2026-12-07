@@ -846,7 +846,7 @@ body>.floating-contact{bottom:calc(94px + env(safe-area-inset-bottom))!important
 <script src="https://edcarsky.github.io/portfolio/config.js"></script>
 
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261207-navigation1"></script>
-<script src="https://edcarsky.github.io/portfolio/app.js?v=20261207-oauth-provider-check2"></script>
+<script src="https://edcarsky.github.io/portfolio/app.js?v=20261207-recommendation-auth1"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261206-formal-records" defer></script>
 <script>
 (function(){
@@ -887,6 +887,6 @@ root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-e
 function close(){drawer.hidden=true;active="";root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-expanded","false"));}
 root.querySelectorAll("[data-social-preview]").forEach(link=>{link.setAttribute("aria-controls","socialPreviewDrawer");link.setAttribute("aria-expanded","false");link.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(link)});link.addEventListener("focus",()=>{if(matchMedia("(hover:hover)").matches)show(link)});link.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){e.preventDefault();show(link);}});});document.getElementById("socialPreviewClose").addEventListener("click",close);root.addEventListener("keydown",e=>{if(e.key==="Escape")close()});})();
 </script>
-<script src="recommendations.js?v=20261207-1" defer></script>
+<script src="recommendations.js?v=20261207-session2" defer></script>
 </body>
 </html>
