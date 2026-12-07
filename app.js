@@ -2,6 +2,8 @@
  const $=s=>document.querySelector(s),cfg=window.PORTFOLIO_CONFIG||{};
  const configured=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_URL.includes("PASTE_")&&!cfg.SUPABASE_ANON_KEY.includes("PASTE_");
  const client=configured&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+ // Share the existing browser session with the recommendation popup; avoid duplicate Auth clients.
+ if(client)window.portfolioSupabaseClient=client;
  const promoItems=[
   {label:"Team edcarSky program terms",kicker:"TEAM EDCARSKY™ · PROGRAM TERMS REMINDER",copy:"30-DAY PROGRAM · STRICTLY NO SELF-WATCHING ON MONETIZED CHANNELS",cta:"Read terms & join",href:"#join-team"},
   {label:"Social media and creator updates",kicker:"SOCIAL MEDIA · CONTENT & UPDATES",copy:"Follow creator videos, family stories and updates across the official social channels.",cta:"View social channels",href:"#social"},
