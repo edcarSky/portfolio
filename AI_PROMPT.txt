@@ -487,3 +487,7 @@ Use concise status labels and exact evidence. Do not repeat the same issue as a 
 FINAL RULE
 
 The objective is a working, secure and readable portfolio, not a sequence of cosmetic patches. Preserve the owner's approved work. Repair the actual cause. Verify the real visitor experience. Protect private information. Report only what the evidence proves.
+
+
+25. MANDATORY EXECUTION ORDER — VERSION 7.2 (2026-12-07)
+Use connected GitHub and Supabase tools before declaring a blocker. Verify existing credentials by a safe functional request or logs; never expose or request secret values unnecessarily. Read the permanent audit register, select up to five eligible unresolved defects, and implement actual repairs before reporting. Prioritize security and functional failures, then contrast and responsive defects. Preserve approved behavior. Do not stop at inspection, deployment status, or documentation. For each defect record exact source change, commit, actual test output, deployment and remaining limitations. If one issue is blocked, continue independent repairs. Distinguish source inspection from executed tests and live browser verification. Do not make unnecessary edits to satisfy a quota. A zero-repair session requires evidence explaining why no eligible repair was feasible. Update the register with actual results and provide a full implementation report and next batch. Never weaken authorization or publish secrets. Execute the authorized work now, within available tools and resources.
