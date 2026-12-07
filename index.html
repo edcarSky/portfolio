@@ -887,6 +887,6 @@ root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-e
 function close(){drawer.hidden=true;active="";root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-expanded","false"));}
 root.querySelectorAll("[data-social-preview]").forEach(link=>{link.setAttribute("aria-controls","socialPreviewDrawer");link.setAttribute("aria-expanded","false");link.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(link)});link.addEventListener("focus",()=>{if(matchMedia("(hover:hover)").matches)show(link)});link.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){e.preventDefault();show(link);}});});document.getElementById("socialPreviewClose").addEventListener("click",close);root.addEventListener("keydown",e=>{if(e.key==="Escape")close()});})();
 </script>
-<script src="recommendations.js?v=20261207-session2" defer></script>
+<script src="recommendations.js?v=20261207-ack3" defer></script>
 </body>
 </html>
