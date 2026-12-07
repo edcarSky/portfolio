@@ -66,6 +66,7 @@ try:
         try:
             info = json.loads(health_text)
             print("[INFO] Gemini metadata configured: %s" % str(info.get("configured", "not reported")).lower())
+            print("[INFO] Gemini metadata reason: %s" % (info.get("reason", "none") if info.get("reason") in ("missing_secret","key_rejected","model_unavailable","quota","provider_unavailable") else "none/other"))
         except Exception:
             print("[INFO] AI health body was not parseable JSON")
         post_status, post_text = http(ai_url, method="POST", payload={
