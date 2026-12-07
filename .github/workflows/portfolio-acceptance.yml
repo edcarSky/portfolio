@@ -15,6 +15,10 @@ on:
       - formal-theme.css
       - production-theme.css
       - details.js
+      - recommendations.js
+      - recommendations.css
+      - supabase/migrations/**
+      - assets/portfolio-social-preview.png
       - privacy.html
       - .github/workflows/portfolio-acceptance.yml
   workflow_dispatch:
