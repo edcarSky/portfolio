@@ -41,6 +41,8 @@ try:
     check("Homepage serves the new production revision", page_status == 200 and EXPECTED_MARKER in html, f"HTTP {page_status}")
     check("Public homepage contains no previously embedded direct phone-number messaging paths", "wa.me/639177832874" not in html and "viber://contact?number=" not in html and "tg://resolve?phone=" not in html)
     check("Professional Recommendations container exists", 'id="testimonials"' in html)
+    check("Add Recommendation control and private popup are published", 'id="addRecommendationButton"' in html and 'id="recommendationDialog"' in html)
+    check("Professional social sharing banner metadata published", "assets/portfolio-social-preview.png" in html)
     check("Five-slide script is referenced", "20261207-navigation1" in html)
     status, js = http(ORIGIN + "app.js?v=" + EXPECTED_MARKER)
     check("Production AI/OAuth script reachable", status == 200 and "Checking " in js and "/auth/v1/settings" in js, f"HTTP {status}")
@@ -54,6 +56,8 @@ try:
         public_key = match.group(1)
         settings_status, settings_text = http(PROJECT + "/auth/v1/settings", key=public_key)
         check("Supabase public Auth settings endpoint reachable", settings_status == 200, f"HTTP {settings_status}")
+        rec_status, rec_body = http(PROJECT + "/rest/v1/recommendation_submissions?select=id&limit=1", key=public_key)
+        check("Anonymous visitors denied recommendation identity records", rec_status in (401,403), f"HTTP {rec_status}")
         if settings_status == 200:
             settings = json.loads(settings_text)
             external = settings.get("external") if isinstance(settings, dict) else None
