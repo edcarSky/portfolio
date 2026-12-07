@@ -290,6 +290,7 @@ body>.floating-contact{bottom:calc(94px + env(safe-area-inset-bottom))!important
  body>footer .footer-links a{font-size:9px!important}
 }
 </style>
+<link rel="stylesheet" href="recommendations.css?v=20261207-1">
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -714,6 +715,38 @@ body>.floating-contact{bottom:calc(94px + env(safe-area-inset-bottom))!important
 
 
 <div id="testimonialModal" class="testimonial-modal" hidden role="dialog" aria-modal="true" aria-labelledby="testimonialModalTitle"><div class="testimonial-modal-backdrop" data-close-testimonial></div><div class="testimonial-modal-panel"><button type="button" class="testimonial-modal-close" data-close-testimonial aria-label="Close testimonial">×</button><div class="section-kicker">PROFESSIONAL TESTIMONIAL</div><h2 id="testimonialModalTitle">Recommendation</h2><blockquote id="testimonialModalQuote"></blockquote><p id="testimonialModalAuthor"></p></div></div>
+
+<div id="recommendationDialog" class="recommendation-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="recommendationDialogTitle">
+  <button type="button" class="recommendation-dialog-backdrop" aria-label="Close recommendation window"></button>
+  <section class="recommendation-dialog-panel">
+    <button type="button" id="recommendationClose" class="recommendation-dialog-close" aria-label="Close">×</button>
+    <h2 id="recommendationDialogTitle">Add Recommendation</h2>
+    <p>Share a personal recommendation, feedback about professional work, or comments on this portfolio. Every submission requires a verified social account and administrator review before publication.</p>
+    <div id="recommendationIdentity" class="rec-identity" role="status">Checking account verification...</div>
+    <p class="rec-muted">Connect a supported account. These small icons are for sign-in, not for publicly posting your recommendation.</p>
+    <div class="rec-auth-grid" aria-label="Social account verification options">
+      <button type="button" data-recommendation-provider="google" aria-label="Connect with Google" title="Google / YouTube"><img src="assets/social/youtube-ff0033.svg" alt=""></button>
+      <button type="button" data-recommendation-provider="facebook" aria-label="Connect with Facebook" title="Facebook"><img src="assets/social/facebook-1877f2.svg" alt=""></button>
+      <button type="button" data-recommendation-provider="linkedin_oidc" aria-label="Connect with LinkedIn" title="LinkedIn"><img src="assets/social/linkedin-0a66c2.svg" alt=""></button>
+      <button type="button" data-recommendation-provider="twitter" aria-label="Connect with X" title="X"><img src="assets/social/x-111111.svg" alt=""></button>
+    </div>
+    <form id="recommendationForm" class="rec-form">
+      <label>Full name<input name="display_name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Name to display if approved"></label>
+      <label>Recommendation category<select name="category" required><option value="" disabled selected>Choose category</option><option value="personal">Personal matters and character</option><option value="professional">Professional work and collaboration</option><option value="portfolio">Online portfolio page feedback</option></select></label>
+      <label>Your recommendation<textarea name="message" required minlength="20" maxlength="1500" placeholder="Write your recommendation in your own words."></textarea></label>
+      <label class="rec-consent"><input name="publication_consent" type="checkbox" required><span>I agree to submit this recommendation for private review. If approved, my chosen display name, category, and recommendation text will appear publicly. The connected account, submission time, and basic device/browser details remain private. <a href="privacy.html" target="_blank" rel="noopener">Read Privacy Notice</a>.</span></label>
+      <button id="recommendationSubmit" type="submit" disabled>Submit recommendation for review</button>
+    </form>
+    <div id="recommendationStatus" class="rec-status" role="status" aria-live="polite"></div>
+    <div id="recommendationConfirmation" class="rec-confirmation" hidden role="status"></div>
+    <section id="recommendationOwner" class="rec-owner" hidden aria-label="Owner recommendation moderation">
+      <h3>Owner review and publication</h3>
+      <p>Only a session verified with the portfolio_owner role has Approve and Publish or Reject controls. These controls are available outside the Admin dashboard.</p>
+      <div id="recommendationOwnerList" class="rec-owner-list"></div>
+    </section>
+  </section>
+</div>
+
 </main>
 
 <div id="documentAccessModal" class="document-access-modal" hidden>
@@ -773,7 +806,7 @@ body>.floating-contact{bottom:calc(94px + env(safe-area-inset-bottom))!important
   </div>
 </section>
 <section id="recommendations" class="testimonial-section">
- <div class="section-wrap testimonial-inner"><div><div class="section-kicker">13 / PROFESSIONAL RECOMMENDATIONS</div><h2>Words from<br><em>people I've worked with.</em></h2><p data-content-key="testimonial_intro">Read professional feedback here without leaving this portfolio. Select a recommendation to open the complete comment, then use the details link to review the wider professional background.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="recommendations-story">Explore details <span aria-hidden="true">↗</span></a></div><div id="testimonials" class="testimonial-list" aria-live="polite"></div></div>
+ <div class="section-wrap testimonial-inner"><div><div class="section-kicker">13 / PROFESSIONAL RECOMMENDATIONS</div><h2>Words from<br><em>people I've worked with.</em></h2><p data-content-key="testimonial_intro">Read professional feedback here without leaving this portfolio. Select a recommendation to open the complete comment, then use the details link to review the wider professional background.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="recommendations-story">Explore details <span aria-hidden="true">↗</span></a><div><button type="button" id="addRecommendationButton" class="recommendation-add-link" aria-haspopup="dialog" aria-controls="recommendationDialog">Add Recommendation <span aria-hidden="true">↗</span></button></div></div><div id="testimonials" class="testimonial-list" aria-live="polite"></div></div>
 </section>
 <footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><p data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</p><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"><img class="footer-contact-icon" src="assets/social/messenger-ffffff.svg" alt=""> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a><a href="#" id="desktopViewLink">Desktop View</a><a href="#" id="mobileViewLink">Mobile View</a></div></div><div class="copyright">© <span id="year"></span> Edcar Aguirre Tenedero. All rights reserved. <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div></footer>
 <div class="floating-contact" aria-label="Quick contact and sharing">
@@ -852,5 +885,6 @@ root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-e
 function close(){drawer.hidden=true;active="";root.querySelectorAll("[data-social-preview]").forEach(a=>a.setAttribute("aria-expanded","false"));}
 root.querySelectorAll("[data-social-preview]").forEach(link=>{link.setAttribute("aria-controls","socialPreviewDrawer");link.setAttribute("aria-expanded","false");link.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(link)});link.addEventListener("focus",()=>{if(matchMedia("(hover:hover)").matches)show(link)});link.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){e.preventDefault();show(link);}});});document.getElementById("socialPreviewClose").addEventListener("click",close);root.addEventListener("keydown",e=>{if(e.key==="Escape")close()});})();
 </script>
+<script src="recommendations.js?v=20261207-1" defer></script>
 </body>
 </html>
