@@ -316,6 +316,25 @@ body>.floating-contact{bottom:calc(48px + env(safe-area-inset-bottom))!important
 #aiDemoPanel{bottom:calc(54px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 145px)!important}
 @media(max-width:950px){body>footer{gap:8px!important;padding:4px 8px!important}body>footer .copyright{font-size:8px!important}body>footer .footer-links a{font-size:9px!important}}
 </style>
+<style id="mobile-pinned-bars-20261207">
+@media(max-width:950px){
+html body .site-header{position:fixed!important;inset:0 0 auto!important;width:100%!important;max-width:100%!important;z-index:1200!important;transform:none!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important}
+html body{padding-top:var(--mobile-header-height,76px)!important;padding-bottom:calc(46px + env(safe-area-inset-bottom))!important}
+html body>footer{position:fixed!important;inset:auto 0 0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;gap:5px!important;padding:5px 7px calc(5px + env(safe-area-inset-bottom))!important;overflow:hidden!important;transform:none!important;visibility:visible!important;opacity:1!important}
+html body>footer .footer-mark{display:none!important}
+html body>footer .copyright{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:9px!important;text-align:left!important}
+html body>footer .copyright [data-content-key="footer_tagline"],html body>footer .copyright [data-content-key="footer_tagline"]+span{display:none!important}
+html body>footer .footer-links{flex:0 0 auto!important;gap:5px!important}
+html body>footer .footer-links a{font-size:9px!important}
+html body>footer .footer-links a:not(:first-child){display:none!important}
+html body>footer .copyright .visitor-counter,html body>footer .copyright .theme-refresh{display:none!important}
+html body>footer .mobile-footer-menu{display:block!important;flex:none!important}
+html body>footer .mobile-footer-menu summary{cursor:pointer;font-size:11px;color:#fff}
+html body>footer .mobile-footer-menu[open] .mobile-footer-links{position:fixed;bottom:calc(40px + env(safe-area-inset-bottom));right:8px;background:#263746;color:white;padding:12px;border-radius:8px;display:grid;gap:10px;white-space:normal;z-index:1201}
+html body>footer .mobile-footer-links a{color:white!important;font-size:13px!important}
+}
+.mobile-footer-menu{display:none}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -833,7 +852,7 @@ body>.floating-contact{bottom:calc(48px + env(safe-area-inset-bottom))!important
 <section id="recommendations" class="testimonial-section">
  <div class="section-wrap testimonial-inner"><div><div class="section-kicker">13 / PROFESSIONAL RECOMMENDATIONS</div><h2>Words from<br><em>people I've worked with.</em></h2><p data-content-key="testimonial_intro">Read professional feedback here without leaving this portfolio. Select a recommendation to open the complete comment, then use the details link to review the wider professional background.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="recommendations-story">Explore details <span aria-hidden="true">↗</span></a><div><button type="button" id="addRecommendationButton" class="recommendation-add-link" aria-haspopup="dialog" aria-controls="recommendationDialog">Add Recommendation <span aria-hidden="true">↗</span></button></div></div><div id="testimonials" class="testimonial-list" aria-live="polite"></div></div>
 </section>
-<footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a><a href="#" id="desktopViewLink">Desktop View</a><a href="#" id="mobileViewLink">Mobile View</a></div></div><div class="copyright"><span data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</span><span aria-hidden="true"> | </span>© <span id="year"></span> Edcar Aguirre Tenedero. All rights reserved. <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div></footer>
+<footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a><a href="#" id="desktopViewLink">Desktop View</a><a href="#" id="mobileViewLink">Mobile View</a></div></div><div class="copyright"><span data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</span><span aria-hidden="true"> | </span>© <span id="year"></span> Edcar Aguirre Tenedero. All rights reserved. <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div><details class="mobile-footer-menu"><summary>More</summary><div class="mobile-footer-links"><span>Professional portfolio · Digital creator · Family storyteller</span><a href="#contact">Private inquiry</a><a href="admin.html">Admin</a><a href="#" onclick="document.getElementById('desktopViewLink').click();return false;">Desktop View</a><a href="#" onclick="document.getElementById('mobileViewLink').click();return false;">Mobile View</a></div></details></footer>
 <div class="floating-contact" aria-label="Quick contact and sharing">
   <button class="float-ai" id="aiDemoToggle" type="button" aria-label="Open edcarSky AI Assistant" title="Chat with edcarSky AI"><span aria-hidden="true">✦</span></button>
   <a class="float-messenger" href="https://m.me/edcarSkyglive" data-copy-message target="_blank" rel="noopener" aria-label="Messenger" title="Messenger"><img class="brand-icon" src="assets/social/messenger-ffffff.svg" alt="" aria-hidden="true"></a>
@@ -911,5 +930,5 @@ function close(){drawer.hidden=true;active="";root.querySelectorAll("[data-socia
 root.querySelectorAll("[data-social-preview]").forEach(link=>{link.setAttribute("aria-controls","socialPreviewDrawer");link.setAttribute("aria-expanded","false");link.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(link)});link.addEventListener("focus",()=>{if(matchMedia("(hover:hover)").matches)show(link)});link.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){e.preventDefault();show(link);}});});document.getElementById("socialPreviewClose").addEventListener("click",close);root.addEventListener("keydown",e=>{if(e.key==="Escape")close()});})();
 </script>
 <script src="recommendations.js?v=20261207-ack3" defer></script>
-</body>
+<script>(()=>{const h=document.querySelector('.site-header');if(!h)return;const update=()=>document.documentElement.style.setProperty('--mobile-header-height',h.getBoundingClientRect().height+'px');update();if(window.ResizeObserver)new ResizeObserver(update).observe(h);window.addEventListener('resize',update);})();</script></body>
 </html>
