@@ -58,6 +58,8 @@ try:
         check("Supabase public Auth settings endpoint reachable", settings_status == 200, f"HTTP {settings_status}")
         rec_status, rec_body = http(PROJECT + "/rest/v1/recommendation_submissions?select=id&limit=1", key=public_key)
         check("Anonymous visitors denied recommendation identity records", rec_status in (401,403), f"HTTP {rec_status}")
+        rpc_status, rpc_body = http(PROJECT + "/rest/v1/rpc/moderate_portfolio_recommendation", method="POST", payload={"p_id":"00000000-0000-0000-0000-000000000001","p_approve": True}, key=public_key)
+        check("Anonymous cannot approve or publish recommendations", rpc_status in (401,403,404), f"HTTP {rpc_status}")
         if settings_status == 200:
             settings = json.loads(settings_text)
             external = settings.get("external") if isinstance(settings, dict) else None
