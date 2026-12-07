@@ -32,6 +32,10 @@
  controls.setAttribute("aria-label","Introduction slide controls");
  controls.innerHTML='<button type="button" class="deck-arrow" data-direction="-1" aria-label="Previous slide">‹</button>'+[1,2,3,4,5].map(n=>'<button type="button" class="deck-dot" data-index="'+(n-1)+'" aria-label="Go to slide '+n+'">'+String(n).padStart(2,"0")+'</button>').join("")+'<span class="deck-status" aria-live="polite">01 / 05</span><button type="button" class="deck-arrow" data-direction="1" aria-label="Next slide">›</button>';
  deck.append(controls);
+ const sideNav=document.createElement("div");
+ sideNav.className="deck-side-navigation";
+ sideNav.innerHTML='<button type="button" class="deck-side-arrow previous" aria-label="Previous slide">‹</button><button type="button" class="deck-side-arrow next" aria-label="Next slide">›</button>';
+ deck.append(sideNav);
  main.insertBefore(deck,main.firstElementChild);
  let active=0;
  const all=[...deck.querySelectorAll(".deck-slide")];
@@ -58,7 +62,7 @@
  const deckInterval=6000;
  let autoSlide=null;
  const stopAuto=()=>{if(autoSlide){clearInterval(autoSlide);autoSlide=null;}};
- const startAuto=()=>{if(reduceMotion||autoSlide)return;autoSlide=setInterval(()=>show(active+1),deckInterval);};
+ const startAuto=()=>{if(reduceMotion||autoSlide||deck.matches(":hover")&&window.matchMedia("(hover: hover)").matches||deck.contains(document.activeElement))return;autoSlide=setInterval(()=>show(active+1),deckInterval);};
  const restartAuto=()=>{stopAuto();startAuto();};
  controls.addEventListener("click",e=>{if(e.target.closest("[data-index],[data-direction]"))restartAuto();});
  deck.addEventListener("mouseenter",stopAuto);
@@ -67,6 +71,7 @@
  deck.addEventListener("focusout",e=>{if(!deck.contains(e.relatedTarget))startAuto();});
  deck.addEventListener("touchstart",stopAuto,{passive:true});
  deck.addEventListener("touchend",()=>{stopAuto();startAuto();},{passive:true});
+ sideNav.addEventListener("click",e=>{const button=e.target.closest("button");if(button){show(active+(button.classList.contains("previous")?-1:1));restartAuto();}});
  startAuto();
 
 })();
