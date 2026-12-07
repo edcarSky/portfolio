@@ -231,6 +231,22 @@
     const providerLabel=providerLabels[provider]||provider;
     const isDocumentGate=button.dataset.oauthReturn==="documents";
     const messageTarget=isDocumentGate?documentAuthMessage:socialMessage;
+    if(messageTarget)messageTarget.textContent="Checking "+providerLabel+" sign-in availability...";
+    // Public Auth settings prevent navigation to the raw "Unsupported provider" error page.
+    // Network/settings errors are inconclusive, so retain the existing OAuth path.
+    try{
+     const settingsResponse=await fetch(cfg.SUPABASE_URL+"/auth/v1/settings",{
+      headers:{apikey:cfg.SUPABASE_ANON_KEY},cache:"no-store"
+     });
+     if(settingsResponse.ok){
+      const settings=await settingsResponse.json();
+      const enabled=settings?.external;
+      if(enabled&&Object.prototype.hasOwnProperty.call(enabled,provider)&&enabled[provider]===false){
+       if(messageTarget)messageTarget.textContent=providerLabel+" sign-in is currently disabled. Contact the portfolio owner through the private inquiry form. Your document access remains protected.";
+       return;
+      }
+     }
+    }catch(_unavailableSettings){/* An inconclusive configuration check must not block enabled providers. */}
     if(messageTarget)messageTarget.textContent="Connecting securely to "+providerLabel+"...";
     if(isDocumentGate&&pendingDocumentAction){try{sessionStorage.setItem("edcarsky-pending-document",JSON.stringify(pendingDocumentAction));}catch(e){}}
     const returnHash=isDocumentGate?"#documents":"#contact";
