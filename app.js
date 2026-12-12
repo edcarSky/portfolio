@@ -391,7 +391,7 @@
   }catch(error){
    const detail=String(error?.message||"");
    const lower=detail.toLowerCase();
-   const friendly=detail.includes("429")||lower.includes("quota")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"The AI assistant is temporarily unavailable. Please try again later.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
+   const friendly=detail.includes("429")||lower.includes("quota")||lower.includes("limit reached")||lower.includes("free tier limit")||lower.includes("non-2xx")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"The AI assistant is temporarily unavailable. Please try again later.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
    addAiChatMessage("bot",friendly);
    if(aiChatStatus)aiChatStatus.textContent=friendly;
    setAiOfflineChoices(true);
