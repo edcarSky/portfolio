@@ -190,3 +190,17 @@ Original owner request on 2026-12-07 00:55:57Z: Add Recommendation directly bene
 Security note: the official owner email appearing in user instructions is NOT an admin authorization claim. The Supabase server-controlled role is authoritative. The address is not published with recommendation form details.
 
 2026-12-07 browser evidence, run 47726121170: 18 of 18 desktop Chromium/mobile-emulated assertions passed, including Section 13 popup appearance and owner controls hidden while anonymous. The public AI POST failure remains separate: Gemini runtime reported `missing_secret` and HTTP 503; four Supabase OAuth providers are disabled. Do not treat source UI acceptance as completed authenticated submission.
+
+
+## 2026-12-12 Section 08 responsive links and Gemini visitor-humanization (2027 control)
+
+Owner report 2026-12-12T06:35:22Z. Existing source commit: f8dde1a1122546ffbdb8e495eb207e683a9c1b18.
+
+| Issue | Root cause and correction | Status and evidence |
+|---|---|---|
+| UI-SECTION08 | Index inline style for join-program-last-row forced nowrap plus overflow-x:auto, creating an internal scrollbar on narrower cards. Removed overflow scrolling, enabled natural wrapping, kept existing three cards and all six program links. Added focused desktop and 390px mobile browser assertions and screenshots in scripts/browser_acceptance.cjs. | SOURCE FIXED at f8dde1a; live browser acceptance PENDING until workflow results checked. |
+| AI-HUMAN-2027 | Existing Supabase Gemini systemPrompt had no plain-text style rules and incorrectly claimed social login was mandatory for public CV. Updated system prompt for English, Filipino and Taglish; removed outdated CV/social messaging guidance; added server-side cleanVisitorReply plus aligned frontend cleaner. No secrets altered. | SOURCE FIXED at f8dde1a; deployed Supabase portfolio-ai-chat Edge Function version 11 ACTIVE on 2026-12-12. Actual language POST and visual output PENDING until separate tests. |
+| QA-SMOKE-2027 | Smoke test asserted that approved public WhatsApp direct-chat URL was absent, contrary to current production owner instructions. Replaced that obsolete assertion with validation of the current approved WhatsApp and Viber URLs and increased AI POST timeout. | SOURCE FIXED at f8dde1a; test results PENDING. |
+| QA-GENERAL | Previous 2026-12-12 workflow 48942174229 browser-acceptance PASS 18/18, production-acceptance FAIL 2, direct phone-number assertion conflicting with approved links and Gemini request timeout. | Browser test confirmed general desktop/mobile but did not inspect Section 08 layout. OAuth google/facebook/linkedin_oidc/twitter disabled, remains untested for actual sign-in. |
+
+Release accounting: GitHub source commit, GitHub Pages deployment, live rendered desktop/mobile and successful Gemini POST must be recorded independently. Do not claim that a running Edge Function guarantees a successful model response.

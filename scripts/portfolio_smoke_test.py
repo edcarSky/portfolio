@@ -75,18 +75,31 @@ try:
             print("[INFO] Gemini metadata reason: %s" % (info.get("reason", "none") if info.get("reason") in ("missing_secret","key_rejected","model_unavailable","quota","provider_unavailable") else "none/other"))
         except Exception:
             print("[INFO] AI health body was not parseable JSON")
-        post_status, post_text = http(ai_url, method="POST", timeout=55, payload={
-            "message": "In one sentence, what does the edcarSky professional portfolio show?",
-            "history": []
-        }, key=public_key)
-        try:
-            body = json.loads(post_text)
-        except Exception:
-            body = {}
-        answer = body.get("answer", "") if isinstance(body, dict) else ""
-        check("Actual Gemini visitor POST returns a nonempty answer", post_status == 200 and isinstance(answer, str) and bool(answer.strip()), f"HTTP {post_status}, answer chars {len(answer)}")
-        if post_status != 200:
-            print("[INFO] AI generation failed at endpoint; no secret values are displayed")
+        language_cases = [
+            ("English", "In one brief English sentence, describe this professional portfolio."),
+            ("Filipino", "Sa Filipino, ano ang ipinapakita ng propesyonal na portfolio ni Edcar? Isang pangungusap lang."),
+            ("Taglish", "Pwede mo bang i-explain in natural Taglish kung ano ang Team edcarSky? One short sentence lang."),
+        ]
+        for language, visitor_message in language_cases:
+            try:
+                post_status, post_text = http(ai_url, method="POST", timeout=55, payload={
+                    "message": visitor_message,
+                    "history": []
+                }, key=public_key)
+                try:
+                    body = json.loads(post_text)
+                except Exception:
+                    body = {}
+                answer = body.get("answer", "") if isinstance(body, dict) else ""
+                nonempty = post_status == 200 and isinstance(answer, str) and bool(answer.strip())
+                check("Actual Gemini visitor POST responds in " + language, nonempty, f"HTTP {post_status}, answer chars {len(answer)}")
+                if nonempty:
+                    invalid = bool(re.search(r"(?m)^\\s*#{1,6}\\s|\\*\\*|__|`|[—–\\u200B-\\u200D\\uFEFF]|[\\U0001F300-\\U0001FAFF]", answer))
+                    check(language + " answer has no raw Markdown or disallowed symbols", not invalid)
+                else:
+                    print("[INFO] " + language + " generation unavailable, no confidential answer text displayed")
+            except Exception as exc:
+                check("Actual Gemini visitor POST responds in " + language, False, type(exc).__name__ + ": " + str(exc)[:120])
 except Exception as exc:
     check("Smoke test completed without unexpected exception", False, type(exc).__name__ + ": " + str(exc)[:180])
 print("[RESULT] %d failed checks" % len(failures))
