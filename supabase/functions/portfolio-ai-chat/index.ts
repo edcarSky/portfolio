@@ -68,6 +68,7 @@ Deno.serve(async (req: Request) => {
   if (profanityPattern.test(message)) {
     return json({ answer: "Let's keep this conversation respectful and free of profanity. I can help with the portfolio, creator work, Team edcarSky programs, or career opportunities.", model: MODEL, assistant: "visitor", moderated: true });
   }
+  if (/^(hi|hello|hey)[!.\s]*$/i.test(message)) return json({ answer: "As an AI Assistant, I am here to help you learn about Edcar's professional experience, creator projects and Team edcarSky programs. How may I help you?", model: MODEL, assistant: "visitor" });
   const history = Array.isArray(body.history) ? body.history.slice(-8).filter((m: any) => m && ["user", "model"].includes(m.role) && typeof m.text === "string").map((m: any) => ({ role: m.role, parts: [{ text: m.text.slice(0, 2000) }] })) : [];
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
