@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const descriptions = {
+    "AA+ PROGRAMS 2027": "OUR JOURNEY SINCE 2021\nTeam edcarSky developed its creator-support workflows through digital content work, channel analytics, creator education and organic audience-development initiatives.\n\nTHE 2027 DIRECTION\nAA+ PROGRAMS 2027 is the planned evolution of AA+ Analytics into a Channel Growth Engine built around ORGANIC AI-INTELLIGENCE. The initiative brings analytics interpretation, engagement strategy and SEO guidance into a dedicated creator workspace.\n\nPROMOTE ANALYTICS\nUse channel performance insights to guide content decisions and identify areas for improvement.\n\nACTIVATE ENGAGEMENT\nDevelop content and community strategies that encourage genuine audience interaction.\n\nENHANCE SEO\nImprove content titles, descriptions and search relevance through AI-assisted research and human review.\n\nPROGRAM INTEGRITY\nAI supports analysis and planning, not artificial views, subscribers or watch time. Results and monetization are not guaranteed. The 2027 direction describes planned capabilities, not a claim that every feature is already operational.",
     "Executive & Administrative Support": "More than 20 years of combined experience supporting executives, managers and office teams. Work includes executive assistance, calendar and meeting coordination, correspondence, document preparation, records administration, confidential information handling, follow-ups and day-to-day office support. At Innovative Solutions, supported the CEO and coordinated PMO, HR, sales, IT and logistics matters. Earlier roles included Executive Assistant and Personal Assistant responsibilities at MediVisa, Dar Al Arkan and Fawaz Alhokair. The work requires discretion, accuracy, clear communication and reliable follow-through.",
     "Operations & Project Coordination": "Experience coordinating daily operations and cross-functional work across technology, administration, logistics, HR and customer support. At Innovative Solutions, supported executive office operations and PMO coordination. At MediVisa, assisted claims, operational and compliance workflows. At Dar Al Arkan, supported document control and internal audit processes. At Campus Net Café, handled store operations and IT systems management. Core strengths include tracking actions, organizing records, coordinating stakeholders, preparing reports and keeping operational tasks moving.",
     "IT & Technical Support": "A career foundation in information technology, technical support and business systems. Experience includes IT administration and technical support at Guzman Studio and Asianic, computer operations and payroll systems at Afras, IT and operations support at MediVisa and Innovative Solutions, and store systems management at Campus Net Café. Skills include Windows troubleshooting, desktop and peripheral support, software and hardware assistance, user support, basic web technologies, website administration and coordination with technical teams. Tools and technologies include Microsoft Office, Google Workspace, Windows, WordPress, HTML, CSS, PHP and MySQL.",
@@ -113,6 +114,7 @@
     previousFocus = trigger || document.activeElement;
     titleEl.textContent = title;
     renderDescription(description);
+    if (title === 'AA+ PROGRAMS 2027') { const link = document.createElement('a'); link.href='https://aapro.edcarsky.workers.dev/'; link.target='_blank'; link.rel='noopener'; link.className='story-text-link'; link.textContent='One click to run your channel ↗'; bodyEl.append(link); }
     modal.hidden = false;
     document.body.classList.add("modal-open");
     modal.querySelector(".detail-close").focus();
@@ -189,6 +191,7 @@
       if (event.type === "keydown") event.preventDefault();
       if (event.type === "click") event.preventDefault();
       const storyTitles = {
+        "AA+ PROGRAMS 2027":"AA+ PROGRAMS 2027",
         "portfolio-story":"One Portfolio. Many Stories.",
         "bitl-freelance-story":"Business Partner & Executive Technology Advisor",
         "online-freelance-story":"Operations & Executive Support | Digital Marketing & SEO | Project Coordinator | Content Creator",
