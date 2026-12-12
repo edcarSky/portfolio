@@ -617,6 +617,24 @@ html body #join-team .join-team-copy{gap:12px!important}
 html body #join-team .join-team-reminder a.story-text-link,html body #join-team #aa2027-board .aa2027-actions,html body #join-team .join-team-side-foot{margin-top:auto!important}
 @media(max-width:900px){html body #join-team .join-three-grid{align-items:start!important}html body #join-team .join-three-grid :is(.join-team-reminder,.aa2027-board,.join-team-side-compact){align-self:start!important}}
 </style>
+<style id="join-social-style-final">
+body section#join-team.section-wrap{background:transparent!important;width:min(1120px,92%)!important;margin:0 auto!important;padding:24px 0!important;min-height:0!important;height:auto!important}
+html body section#join-team .join-team-wrap{width:100%!important;padding:0!important}
+html body section#join-team .join-intro-grid{display:block!important;margin:0!important}
+html body section#join-team .join-intro-title h2{font-size:clamp(28px,4vw,48px)!important;line-height:1.12!important;margin:8px 0!important}
+html body section#join-team .join-intro-title h2 em{font-size:inherit!important;color:inherit!important}
+html body section#join-team .join-team-kicker{background:none!important;color:#344c60!important;padding:0!important}
+html body section#join-team .join-intro-description{margin:8px 0!important}
+html body section#join-team .join-three-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:12px!important}
+html body section#join-team .join-three-grid > :is(.join-team-reminder,#aa2027-board,.join-team-side-compact){background:#fff!important;background-image:none!important;color:#243744!important;border:1px solid #dce3e9!important;border-radius:10px!important;box-shadow:0 5px 15px #24374412!important;padding:16px!important;height:auto!important;min-height:0!important;align-self:stretch!important}
+html body section#join-team .join-three-grid > :is(.join-team-reminder,#aa2027-board,.join-team-side-compact) *{color:#243744!important;-webkit-text-fill-color:#243744!important;text-shadow:none!important;opacity:1!important}
+html body section#join-team .join-three-grid .join-program-chips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body section#join-team .join-three-grid .join-program-last-row{display:contents!important}
+html body section#join-team .join-logo-summary .join-logo-frame{width:56px!important;height:56px!important;min-width:56px!important;max-height:56px!important;border-radius:50%!important}
+html body section#join-team .join-team-action-row{margin:0!important;padding:0!important;min-height:0!important;gap:8px 16px!important}
+html body section#join-team .join-team-action-row a{background:none!important;border:0!important;box-shadow:none!important;color:#243744!important;-webkit-text-fill-color:#243744!important}
+@media(max-width:900px){html body section#join-team .join-three-grid{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -749,16 +767,16 @@ html body #join-team .join-team-reminder a.story-text-link,html body #join-team 
 
 
 
-<section id="join-team" class="join-team-section">
+<section id="join-team" class="join-team-section section-wrap">
   <div class="section-wrap join-team-wrap">
     <div class="join-team-copy">
-<div class="join-intro-grid"><div class="join-intro-title">
+<div class="join-intro-grid section-heading"><div class="join-intro-title">
       <div class="section-kicker">08 / CREATOR LEARNING · MEMBERSHIP & PROGRAMS</div>
       <span id="certified-creator" class="join-team-kicker">JOIN TEAM EDCARSKY</span>
       <h2>Grow with purpose.<br><em>Start with the knowledge.</em></h2>
 </div><div class="join-intro-description">
       <p>Build your creator foundation through content planning, platform policies, analytics, audience development and responsible monetization. Explore Team edcarSky programs under the published Terms &amp; Conditions.</p><a class="story-text-link join-learning-link" href="#portfolioDetailModal" data-detail-story="learning-story">Explore creator learning ↗</a><small class="join-learning-note">No certification or platform endorsement is implied.</small></div></div>
-<div class="join-three-grid"><div class="join-three-left">      <div class="join-team-reminder">
+<div class="join-three-grid">      <div class="join-team-reminder">
         <strong>IMPORTANT REMINDER FOR ALL ACTIVE & INCOMING MEMBERS</strong>
         <p>All active members must follow the applicable 30-day program terms. STRICTLY NO SELF-WATCHING on monetized channels. Do not use repeated personal views, artificial playback or conflicting services during an active campaign.</p><a href="#portfolioDetailModal" class="story-text-link" data-detail-story="member-terms-story">One click for full member guidance <span aria-hidden="true">↗</span></a>
       </div>
@@ -771,7 +789,7 @@ html body #join-team .join-team-reminder a.story-text-link,html body #join-team 
         </button>
         <div class="aa2027-actions"><a href="#portfolioDetailModal" data-detail-story="AA+ PROGRAMS 2027">Read the full story ↗</a><a href="https://aapro.edcarsky.workers.dev/" target="_blank" rel="noopener">One click to run your channel ↗</a></div>
       </div>
-</div>    <div class="join-team-side join-team-side-compact" aria-label="Team edcarSky program overview">
+    <div class="join-team-side join-team-side-compact" aria-label="Team edcarSky program overview">
       <div class="join-logo-summary"><div class="join-logo-frame"><img class="join-team-logo-inline" src="https://edcarsky.github.io/portfolio/assets/edcarsky-glive-logo.svg" alt="Official edcarSky g! live logo"></div>
       <p class="join-program-summary">Organic creator-support services covering channel analytics, content promotion, audience development, viewer retention, creator workflows, monetization guidance and channel recovery.</p></div>
       <div class="join-program-chips" aria-label="Available clickable programs">
@@ -780,7 +798,7 @@ html body #join-team .join-team-reminder a.story-text-link,html body #join-team 
       <a href="#portfolioDetailModal" class="join-team-side-foot" data-detail-story="integrity-story">100% LEGIT, SAFE & ORGANIC. ✓</a>
     </div></div>      <div class="join-team-links join-team-action-row"><small class="join-team-note">Read terms first. YouTube manages membership.</small>
         <a href="https://www.facebook.com/edcarSkyglive/posts/pfbid023DLMwoqK1EPmQCDkcRT3ADXXTHKyLW9AKDKJZZZXQf3rvoaDEhbCRCxznSyLqXdCl" target="_blank" rel="noopener">Facebook Terms ↗</a>
-        <a class="button button-join-team" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/join" target="_blank" rel="noopener">Join on YouTube ↗</a>
+        <a class="story-text-link" href="https://www.youtube.com/channel/UCoz2lfYpVjxYmBp2Z9MZ25g/join" target="_blank" rel="noopener">Join on YouTube ↗</a>
       <a href="#portfolioDetailModal" class="story-text-link section-story-cta" data-detail-story="team-story">Team Story <span aria-hidden="true">↗</span></a></div>
     </div>
 
