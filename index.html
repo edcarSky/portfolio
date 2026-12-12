@@ -382,6 +382,20 @@ html body #aiDemoToggle{position:relative;overflow:visible!important;background:
 html body #aiDemoToggle .ai-profile-icon{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 html body #aiDemoToggle .ai-profile-spark{position:absolute;right:-3px;bottom:-3px;background:#203B59;color:#D8F5FF;border:1px solid #78C9FF;border-radius:50%;font-size:12px;line-height:17px;width:17px;height:17px}
 </style>
+<style id="mobile-alignment-20261212">
+@media(max-width:700px){
+html body #professional .expertise-grid{align-items:stretch!important;grid-auto-rows:1fr!important;gap:10px!important;border:0!important}
+html body #professional .expertise-grid article{height:100%!important;box-sizing:border-box!important;min-width:0!important}
+html body .section-wrap :is(.journey-grid,.video-grid,.document-grid,.community-milestone-grid,.client-success-grid){align-items:stretch!important}
+html body .section-wrap :is(.community-milestone-grid,.client-success-grid,.video-grid,.document-grid)>article{min-width:0!important;box-sizing:border-box!important}
+html body>.floating-contact{right:8px!important;bottom:calc(48px + env(safe-area-inset-bottom))!important}
+html body>.floating-contact:not(.contact-expanded)>:is(a,.float-share){display:none!important}
+html body>.floating-contact>.contact-expand-toggle{display:grid!important;place-items:center;background:#203B59;color:white;border:1px solid #A9C3D8;border-radius:50%;font-size:18px}
+html body>.floating-contact.contact-expanded{background:#203B59;padding:6px;border-radius:24px;box-shadow:0 4px 18px #0005}
+html body #aiDemoToggle{position:relative!important}
+}
+@media(min-width:701px){.contact-expand-toggle{display:none!important}}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -989,5 +1003,8 @@ function close(){drawer.hidden=true;active="";root.querySelectorAll("[data-socia
 root.querySelectorAll("[data-social-preview]").forEach(link=>{link.setAttribute("aria-controls","socialPreviewDrawer");link.setAttribute("aria-expanded","false");link.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(link)});link.addEventListener("focus",()=>{if(matchMedia("(hover:hover)").matches)show(link)});link.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){e.preventDefault();show(link);}});});document.getElementById("socialPreviewClose").addEventListener("click",close);root.addEventListener("keydown",e=>{if(e.key==="Escape")close()});})();
 </script>
 <script src="recommendations.js?v=20261207-ack3" defer></script>
-<script>(()=>{const h=document.querySelector('.site-header');if(!h)return;const update=()=>document.documentElement.style.setProperty('--mobile-header-height',h.getBoundingClientRect().height+'px');update();if(window.ResizeObserver)new ResizeObserver(update).observe(h);window.addEventListener('resize',update);})();</script></body>
+<script>(()=>{const h=document.querySelector('.site-header');if(!h)return;const update=()=>document.documentElement.style.setProperty('--mobile-header-height',h.getBoundingClientRect().height+'px');update();if(window.ResizeObserver)new ResizeObserver(update).observe(h);window.addEventListener('resize',update);})();</script><script id="mobile-contact-collapse-20261212">
+(()=>{const root=document.querySelector('.floating-contact');if(!root)return;const b=document.createElement('button');b.type='button';b.className='contact-expand-toggle';b.textContent='⋯';b.setAttribute('aria-label','Show messaging and share options');b.setAttribute('aria-expanded','false');root.append(b);function set(open){root.classList.toggle('contact-expanded',open);b.setAttribute('aria-expanded',String(open));b.textContent=open?'×':'⋯'}b.addEventListener('click',()=>set(!root.classList.contains('contact-expanded')));document.addEventListener('click',e=>{if(!root.contains(e.target))set(false)});root.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false)));})();
+</script>
+</body>
 </html>
