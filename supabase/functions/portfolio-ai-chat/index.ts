@@ -36,6 +36,19 @@ function cleanVisitorReply(value: string): string {
     .trim();
 }
 const profanityPattern = new RegExp("\\b(?:f\\*?u\\*?c\\*?k(?:er|ing|ed|s)?|sh\\*?i\\*?t(?:ty|s)?|bullsh\\*?t|b\\*?i\\*?tch(?:es)?|asshole|bastard|motherfucker|cunt|putang\\s*ina|tangina|tang\\s+ina|gago|gag0|tanga|bobo|ulol|inutil|tarantado|pakshet|pucha|punyeta|hindot|kantot|yawa|bwisit)\\b", "i");
+async function recordSecurityIncident(req: Request, category: string, message: string | null) {
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return;
+    const hash = message === null ? null : Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(message)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+    const result = await fetch(url + "/rest/v1/portfolio_security_incidents", {method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({category,message,evidence_sha256:hash,user_agent:(req.headers.get("user-agent")||"").slice(0,300),source_page:"https://edcarsky.github.io/portfolio/"})});
+    if (!result.ok) console.error("Security incident write failed",result.status);
+  } catch { console.error("Security incident write unavailable"); }
+}
+function queueSecurityIncident(req: Request, category: string, message: string | null) {
+  try { EdgeRuntime.waitUntil(recordSecurityIncident(req,category,message)); } catch { console.error("Security incident queue unavailable"); }
+}
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") || "";
   if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403);
@@ -66,6 +79,7 @@ Deno.serve(async (req: Request) => {
   const message = typeof body.message === "string" ? body.message.trim() : "";
   if (!message || message.length > 2000) return json({ error: "Enter a message between 1 and 2,000 characters." }, 400);
   if (profanityPattern.test(message)) {
+    queueSecurityIncident(req,"abusive_language",message);
     return json({ answer: "Let's keep this conversation respectful and free of profanity. I can help with the portfolio, creator work, Team edcarSky programs, or career opportunities.", model: MODEL, assistant: "visitor", moderated: true });
   }
   if (/^(hi|hello|hey)[!.\s]*$/i.test(message)) return json({ answer: "As an AI Assistant, I am here to help you learn about Edcar's professional experience, creator projects and Team edcarSky programs. How may I help you?", model: MODEL, assistant: "visitor" });
