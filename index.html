@@ -693,6 +693,13 @@ html body section#join-team.section-wrap #aa2027-board .aa2027-pillars{font-size
 html body section#join-team.section-wrap #aa2027-board .aa2027-actions{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin-top:14px!important;width:100%!important}
 html body section#join-team.section-wrap #aa2027-board .aa2027-actions a{font-size:11px!important;font-weight:700!important;text-decoration:underline!important}
 </style>
+<style id="ai-chat-viewport-only-20261212">
+#aiDemoPanel.ai-chat-panel:not([hidden]).ai-expanded{position:fixed!important;inset:12px 12px 76px!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important}
+#aiDemoPanel.ai-expanded #aiChatMessages{flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important}
+#aiDemoPanel .ai-chat-head,#aiDemoPanel .ai-chat-direct,#aiDemoPanel .ai-chat-compose,#aiDemoPanel .ai-chat-status{flex-shrink:0!important}
+#aiChatMaximize{margin-left:auto;cursor:pointer;background:transparent;border:0;color:inherit;font-size:22px}
+@media(max-width:767px){#aiChatMaximize{display:none!important}#aiDemoPanel.ai-chat-panel:not([hidden]){position:fixed!important;inset:calc(env(safe-area-inset-top,0px) + 6px) 6px calc(env(safe-area-inset-bottom,0px) + 66px)!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important}#aiDemoPanel #aiChatMessages{flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important}}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -1224,7 +1231,7 @@ html body section#join-team.section-wrap #aa2027-board .aa2027-actions a{font-si
   <a class="float-telegram" href="https://t.me/+639177832874?text=Hi%20Edcar%2C%20I%20am%20here%20at%20your%20Professional%20Online%20Portfolio.%20I%20have%20a%20question%20to%20ask." data-copy-message target="_blank" rel="noopener" aria-label="Open Telegram chat" title="Open Telegram chat"><img class="brand-icon" src="assets/social/telegram-ffffff.svg" alt="" aria-hidden="true"></a>
   <button class="float-share" id="sharePortfolioToggle" type="button" aria-label="Share portfolio" title="Share portfolio"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg></button>
   <section class="float-ai-panel ai-chat-panel" id="aiDemoPanel" hidden aria-label="edcarSky AI Assistant">
-  <div class="ai-chat-head"><div class="ai-chat-brand"><img class="ai-chat-logo" src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo" width="48" height="48"><div class="ai-chat-brand-copy"><strong>edcarSky AI Assistant</strong><small>Visitor support · Gemini AI</small></div></div><button type="button" id="aiChatClose" aria-label="Close AI assistant">×</button></div>
+  <div class="ai-chat-head"><div class="ai-chat-brand"><img class="ai-chat-logo" src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo" width="48" height="48"><div class="ai-chat-brand-copy"><strong>edcarSky AI Assistant</strong><small>Visitor support · Gemini AI</small></div></div><button type="button" id="aiChatMaximize" aria-label="Maximize AI assistant" title="Maximize AI assistant">⛶</button><button type="button" id="aiChatClose" aria-label="Close AI assistant">×</button></div>
   <div class="ai-chat-direct" aria-label="Direct contact options">
     <span>Need a direct reply?</span>
     <div class="ai-chat-direct-icons">
@@ -1316,5 +1323,6 @@ document.addEventListener('DOMContentLoaded',()=>{const aa=document.getElementBy
 <script id="mobile-direct-messaging-20261212">
 (()=>{const msg="Hi Edcar, I am here at your Professional Online Portfolio. I have a question to ask.";document.querySelectorAll('[data-messenger-direct],[data-viber-direct]').forEach(a=>{a.addEventListener('click',()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(msg).catch(()=>{});},{capture:true});});})();
 </script>
+<script id="ai-chat-viewport-control-only">(()=>{const p=document.getElementById('aiDemoPanel'),b=document.getElementById('aiChatMaximize');if(!p||!b)return;b.addEventListener('click',()=>{const on=p.classList.toggle('ai-expanded');b.textContent=on?'❐':'⛶';b.setAttribute('aria-label',on?'Restore AI assistant':'Maximize AI assistant');b.title=b.getAttribute('aria-label');});})();</script>
 </body>
 </html>
