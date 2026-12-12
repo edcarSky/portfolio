@@ -11,7 +11,7 @@ PROJECT = "https://cslsyziwxpnmgbatebda.supabase.co"
 EXPECTED_MARKER = "20261207-recommendation-auth1"
 failures = []
 
-def http(url, method="GET", payload=None, key=None):
+def http(url, method="GET", payload=None, key=None, timeout=22):
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"User-Agent": "edcarSky-public-smoke-test/1.0"}
     if payload is not None:
@@ -20,7 +20,7 @@ def http(url, method="GET", payload=None, key=None):
         headers["apikey"] = key
     req = request.Request(url, method=method, data=data, headers=headers)
     try:
-        with request.urlopen(req, timeout=22) as response:
+        with request.urlopen(req, timeout=timeout) as response:
             return response.status, response.read(600_000).decode("utf-8", "replace")
     except error.HTTPError as exc:
         return exc.code, exc.read(3000).decode("utf-8", "replace")
@@ -39,7 +39,7 @@ try:
         if attempt < 7:
             time.sleep(8)
     check("Homepage serves the new production revision", page_status == 200 and EXPECTED_MARKER in html, f"HTTP {page_status}")
-    check("Public homepage contains no previously embedded direct phone-number messaging paths", "wa.me/639177832874" not in html and "viber://contact?number=" not in html and "tg://resolve?phone=" not in html)
+    check("Published messaging links retain approved direct-chat routes", "https://wa.me/" in html and "viber://chat?" in html and "tg://resolve?phone=" not in html)
     check("Professional Recommendations container exists", 'id="testimonials"' in html)
     check("Add Recommendation control and private popup are published", 'id="addRecommendationButton"' in html and 'id="recommendationDialog"' in html)
     check("Professional social sharing banner metadata published", "assets/portfolio-social-preview.png" in html)
@@ -75,7 +75,7 @@ try:
             print("[INFO] Gemini metadata reason: %s" % (info.get("reason", "none") if info.get("reason") in ("missing_secret","key_rejected","model_unavailable","quota","provider_unavailable") else "none/other"))
         except Exception:
             print("[INFO] AI health body was not parseable JSON")
-        post_status, post_text = http(ai_url, method="POST", payload={
+        post_status, post_text = http(ai_url, method="POST", timeout=55, payload={
             "message": "In one sentence, what does the edcarSky professional portfolio show?",
             "history": []
         }, key=public_key)

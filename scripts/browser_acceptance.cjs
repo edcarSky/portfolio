@@ -36,6 +36,16 @@ async function test() {
     check("Header remains visible after scrolling", !!headerAfter && headerAfter.y >= -2 && headerAfter.y < 10, String(headerAfter?.y));
     const footerState = await desktop.locator("footer").evaluate(el => ({ position: getComputedStyle(el).position, bottom: el.getBoundingClientRect().bottom, viewport: window.innerHeight, parentTag: el.parentElement?.tagName, parentClass: el.parentElement?.className, directChild: el.matches("body>footer"), pinnedStyleLoaded: !!document.getElementById("pinned-footer-20261207") }));
     check("Footer stays pinned to viewport", ["fixed","sticky"].includes(footerState.position) && footerState.bottom <= footerState.viewport + 2, JSON.stringify(footerState));
+    const section08 = desktop.locator("#join-team");
+    const section08Structure = await section08.evaluate(el => ({
+      columns: getComputedStyle(el.querySelector(".join-three-grid")).gridTemplateColumns.split(" ").filter(Boolean).length,
+      cards: el.querySelectorAll(".join-three-left > .join-team-reminder, .join-three-left > .aa2027-board, .join-three-grid > .join-team-side-compact").length,
+      links: el.querySelectorAll(".join-program-last-row a").length,
+      rowOverflow: getComputedStyle(el.querySelector(".join-program-last-row")).overflowX
+    }));
+    check("Section 08 preserves three cards and three final program links", section08Structure.cards === 3 && section08Structure.links === 3, JSON.stringify(section08Structure));
+    check("Section 08 program links have no internal scrollbar", section08Structure.rowOverflow !== "auto" && section08Structure.rowOverflow !== "scroll", JSON.stringify(section08Structure));
+    await section08.screenshot({ path: "artifacts/browser/section-08-desktop.png" });
     const addRec = desktop.locator("#addRecommendationButton");
     check("Recommendation Add button exists below Explore details", await addRec.count() === 1);
     await addRec.click();
@@ -55,6 +65,14 @@ async function test() {
     check("Mobile side navigation does not obstruct the compact view", !(await mobile.locator(".deck-side-arrow.next").isVisible()));
     const overflow = await mobile.evaluate(() => ({ width: window.innerWidth, scroll: document.documentElement.scrollWidth }));
     check("Mobile page has no horizontal overflow", overflow.scroll <= overflow.width + 2, JSON.stringify(overflow));
+    const section08Mobile = await mobile.locator("#join-team .join-program-last-row").evaluate(el => ({
+      overflow: getComputedStyle(el).overflowX,
+      width: el.getBoundingClientRect().width,
+      scrollWidth: el.scrollWidth,
+      linkCount: el.querySelectorAll("a").length
+    }));
+    check("Section 08 mobile links wrap without internal scrolling", section08Mobile.linkCount === 3 && section08Mobile.overflow !== "auto" && section08Mobile.overflow !== "scroll" && section08Mobile.scrollWidth <= section08Mobile.width + 2, JSON.stringify(section08Mobile));
+    await mobile.locator("#join-team").screenshot({ path: "artifacts/browser/section-08-mobile.png" });
     await mobile.locator("#addRecommendationButton").click();
     check("Recommendation popup opens on emulated 390px mobile", await mobile.locator("#recommendationDialog").isVisible());
     const popupSize = await mobile.locator(".recommendation-dialog-panel").evaluate(el => ({ left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right, width: window.innerWidth }));

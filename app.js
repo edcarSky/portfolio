@@ -297,7 +297,7 @@
  $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
  let aiChatHistory=[],aiChatSending=false;
- const cleanAiReply=value=>String(value).replace(/\r\n?/g,"\n").replace(/^\s*#{1,6}\s+/gm,"").replace(/^\s*[-*+•]\s+/gm,"").replace(/\*\*|__|`/g,"").replace(/\*([^*\n]+)\*/g,"$1").replace(/_([^_\n]+)_/g,"$1").replace(/\s*[—–]\s*/g,", ").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\p{Extended_Pictographic}|\uFE0F/gu,"").trim();
+ const cleanAiReply=value=>String(value).replace(/\r\n?/g,"\n").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/[—–]/g,", ").replace(/^\s*#{1,6}\s+/gm,"").replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/gm,"").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,"$1 ($2)").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/__([^_\n]+)__/g,"$1").replace(/\*([^*\n]+)\*/g,"$1").replace(/`([^`\n]+)`/g,"$1").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
  const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=role==="bot"?cleanAiReply(message):message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
  const openAiChat=()=>{
   if(!aiPanel)return;
