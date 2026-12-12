@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return json({ error: "Gemini is not connected. Add GEMINI_API_KEY under Supabase Project Settings, Edge Functions, Secrets." }, 503);
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allowed(ip)) return json({ error: "Visitor limit reached. Wait one minute and try again." }, 429);
+  if (!allowed(ip)) { queueSecurityIncident(req,"rate_limit",null); return json({ error: "Visitor limit reached. Wait one minute and try again." }, 429); }
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -86,6 +86,7 @@ Deno.serve(async (req: Request) => {
   const history = Array.isArray(body.history) ? body.history.slice(-8).filter((m: any) => m && ["user", "model"].includes(m.role) && typeof m.text === "string").map((m: any) => ({ role: m.role, parts: [{ text: m.text.slice(0, 2000) }] })) : [];
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+    const startedAt = performance.now();
     const requestBody = {
   systemInstruction: { parts: [{ text: systemPrompt }] },
   contents: [...history, { role: "user", parts: [{ text: message }] }],
@@ -111,6 +112,7 @@ Deno.serve(async (req: Request) => {
       });
     }
     const result = await response.json();
+    console.info("portfolio_ai_provider_latency_ms",Math.round(performance.now()-startedAt),response.status);
     if (!response.ok) {
       const error = response.status === 429 ? "Gemini Free Tier limit reached. Try again later. No paid fallback is enabled." :
         response.status === 503 ? "Gemini Free is temporarily overloaded. Try again shortly. No paid fallback is enabled." :
@@ -118,6 +120,7 @@ Deno.serve(async (req: Request) => {
         "Gemini request failed. No paid fallback is enabled.";
       return json({ error, providerStatus: response.status }, response.status === 429 ? 429 : response.status === 503 ? 503 : 502);
     }
+    if (result?.promptFeedback?.blockReason || result?.candidates?.[0]?.finishReason === "SAFETY") { queueSecurityIncident(req,"provider_safety_review",message); return json({ answer: "Please keep the conversation respectful and related to the portfolio.", model: MODEL, assistant: "visitor", moderated: true }); }
     const answer = result?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
     if (!answer) return json({ error: "Gemini returned an empty response. Try again." }, 502);
     if (profanityPattern.test(answer)) {
