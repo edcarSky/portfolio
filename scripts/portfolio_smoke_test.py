@@ -94,7 +94,7 @@ try:
                 nonempty = post_status == 200 and isinstance(answer, str) and bool(answer.strip())
                 check("Actual Gemini visitor POST responds in " + language, nonempty, f"HTTP {post_status}, answer chars {len(answer)}")
                 if nonempty:
-                    invalid = bool(re.search(r"(?m)^\\s*#{1,6}\\s|\\*\\*|__|`|[—–\\u200B-\\u200D\\uFEFF]|[\\U0001F300-\\U0001FAFF]", answer))
+                    invalid = bool(re.search(r"(?m)^\s*#{1,6}\s|\*\*|__|`|[—–\u200B-\u200D\uFEFF]|[\U0001F300-\U0001FAFF]", answer))
                     check(language + " answer has no raw Markdown or disallowed symbols", not invalid)
                 else:
                     print("[INFO] " + language + " generation unavailable, no confidential answer text displayed")
