@@ -501,3 +501,5 @@ Test source, deployment, browser layout and real model replies separately. A Gem
 
 
 2026-12-12 owner update: Every successful visitor AI answer must begin with As an AI Assistant, and end with the standard direct-contact invitation and thank you. Backend version 12 ACTIVE, commit 889b5c5. Section 08 circular logo fills frame; six program links use uniform formal underlined text without nested capsule, commit 0f5838c. Live visual and reply acceptance pending.
+
+2026-12-12 OWNER LOCK: Working AI chat confirmed by owner. Do not modify Gemini backend, model, prompts, language rules, response formatting, or chat request logic without explicit owner authorization. UI viewport and separate authenticated attachment workflow only.
