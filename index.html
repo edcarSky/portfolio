@@ -473,6 +473,19 @@ html body #aa2027-board .aa2027-actions{margin-top:7px!important}
 html body #aa2027-board .aa2027-story{font-size:13px!important;gap:6px!important}
 @media(max-width:700px){#join-team .join-three-left{grid-template-rows:auto auto!important}#join-team .join-three-grid>.join-team-side-compact{padding:16px!important}#join-team .join-three-grid .join-logo-frame{margin:0 auto 8px!important}}
 </style>
+<style id="join-final-clean-20261212">
+#join-team .join-intro-grid{align-items:center!important}
+#join-team .join-intro-description,#join-team .join-intro-description p{display:block!important;color:#263746!important;-webkit-text-fill-color:#263746!important;opacity:1!important;visibility:visible!important}
+#join-team .join-three-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;gap:12px}
+#join-team .join-three-left{display:flex!important;flex-direction:column;gap:12px!important}
+#join-team .join-three-left>.join-team-reminder{flex:0 0 auto!important;min-height:0!important;height:auto!important;cursor:pointer}
+html body #aa2027-board{flex:1 0 auto!important;min-height:0!important;height:auto!important;display:flex;flex-direction:column;justify-content:center}
+#join-team .join-three-grid>.join-team-side-compact{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center!important;gap:10px!important;padding:16px!important}
+#join-team .join-three-grid .join-logo-frame{width:120px!important;height:120px!important;margin:0 0 6px!important}
+#join-team .join-three-grid .join-program-chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#join-team .join-three-grid .join-program-chips a{font-size:12px!important;padding:6px 9px!important}
+@media(max-width:700px){#join-team .join-three-grid{grid-template-columns:minmax(0,1fr)!important}#join-team .join-three-grid>.join-team-side-compact{height:auto!important}#join-team .join-intro-grid{align-items:start!important}}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -629,7 +642,6 @@ html body #aa2027-board .aa2027-story{font-size:13px!important;gap:6px!important
           <strong>AA+ PROGRAMS 2027</strong>
           <span>The Channel Growth Engine · ORGANIC AI-INTELLIGENCE</span>
           <span class="aa2027-pillars">Promote Analytics · Activate Engagement · Enhance SEO</span>
-          <span>AI-assisted channel intelligence, organic content strategies and data-driven creator development.</span>
         </button>
         <div class="aa2027-actions"><a href="#portfolioDetailModal" data-detail-story="AA+ PROGRAMS 2027">Read the full story ↗</a><a href="https://aapro.edcarsky.workers.dev/" target="_blank" rel="noopener">One click to run your channel ↗</a></div>
       </div>
@@ -1101,5 +1113,6 @@ document.querySelectorAll('[data-viber-direct]').forEach(a=>a.addEventListener('
 <script id="join-card-click-20261212">
 document.addEventListener('DOMContentLoaded',()=>{const aa=document.getElementById('aa2027-board');const side=document.querySelector('#join-team .join-three-grid>.join-team-side-compact');for(const [card,trigger] of [[aa,aa?.querySelector('.aa2027-story')],[side,side?.querySelector('.join-team-side-foot')]]){if(!card||!trigger)continue;card.addEventListener('click',e=>{if(!e.target.closest('a,button'))trigger.click()});}});
 </script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const c=document.querySelector('#join-team .join-team-reminder');if(c)c.addEventListener('click',e=>{if(!e.target.closest('a,button'))c.querySelector('a')?.click()});});</script>
 </body>
 </html>
