@@ -297,7 +297,8 @@
  $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
  let aiChatHistory=[],aiChatSending=false;
- const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
+ const cleanAiReply=value=>String(value).replace(/\r\n?/g,"\n").replace(/^\s*#{1,6}\s+/gm,"").replace(/^\s*[-*+•]\s+/gm,"").replace(/\*\*|__|`/g,"").replace(/\*([^*\n]+)\*/g,"$1").replace(/_([^_\n]+)_/g,"$1").replace(/\s*[—–]\s*/g,", ").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\p{Extended_Pictographic}|\uFE0F/gu,"").trim();
+ const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=role==="bot"?cleanAiReply(message):message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
  const openAiChat=()=>{
   if(!aiPanel)return;
   aiPanel.hidden=false;
@@ -381,7 +382,7 @@
     throw new Error(serverMessage||error.message||"AI request failed.");
    }
    if(data?.error)throw new Error(data.error);
-   const answer=String(data?.answer||"I did not receive a response. Please try again.");
+   const answer=cleanAiReply(data?.answer||"I did not receive a response. Please try again.");
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
    aiChatInput.value="";
