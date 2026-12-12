@@ -360,6 +360,13 @@ html body #recommendations .testimonial-card blockquote{font-style:italic!import
 html body .community-achievements-visible .community-milestone-panel,
 html body .community-achievements-visible .community-milestone-heading{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
 </style>
+<style id="responsive-fit-20261212">
+.portfolio-mobile-preview{position:fixed;inset:0;z-index:2147483000;background:#182638;display:flex;flex-direction:column;align-items:center;padding:8px;box-sizing:border-box}
+.portfolio-preview-bar{width:min(100%,390px);display:flex;align-items:center;justify-content:space-between;color:white;padding:6px 0;font-size:14px}
+.portfolio-preview-bar button{background:#DCEAF5;color:#20364D;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+.portfolio-mobile-preview iframe{display:block;width:min(100%,390px);flex:1;min-height:0;border:0;background:white}
+@media(max-width:700px){html:not(.desktop-view-forced),html:not(.desktop-view-forced) body{max-width:100%;overflow-x:clip}html:not(.desktop-view-forced) .section-wrap{max-width:100%;box-sizing:border-box}html:not(.desktop-view-forced) img,html:not(.desktop-view-forced) video{max-width:100%;height:auto}html:not(.desktop-view-forced) iframe{max-width:100%}html:not(.desktop-view-forced) .section-wrap :is(article,p,h2,h3){min-width:0;overflow-wrap:anywhere}}
+</style>
 </head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -915,22 +922,41 @@ html body .community-achievements-visible .community-milestone-heading{backgroun
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261207-navigation1"></script>
 <script src="https://edcarsky.github.io/portfolio/app.js?v=20261207-recommendation-auth1"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261206-formal-records" defer></script>
-<script>
+<script id="responsive-view-switch-20261212">
 (function(){
-  var desktopLink=document.getElementById('desktopViewLink');
-  var mobileLink=document.getElementById('mobileViewLink');
-  var viewport=document.querySelector('meta[name="viewport"]');
-  if(!desktopLink||!mobileLink||!viewport)return;
-  var mobileContent='width=device-width,initial-scale=1,viewport-fit=cover';
-  var desktopContent='width=1280,initial-scale=0.35,minimum-scale=0.25,maximum-scale=2,viewport-fit=cover';
-  function setView(mode){
-    var useDesktop=mode==='desktop'&&window.innerWidth<=700;
-    viewport.setAttribute('content',useDesktop?desktopContent:mobileContent);
-    document.documentElement.classList.toggle('desktop-view-forced',useDesktop);
-    window.scrollTo({top:0,behavior:'auto'});
+  const viewport=document.querySelector('meta[name="viewport"]');
+  const desktop=document.getElementById('desktopViewLink'),mobile=document.getElementById('mobileViewLink');
+  if(!viewport||!desktop||!mobile)return;
+  const natural='width=device-width,initial-scale=1,viewport-fit=cover';
+  const embedded=new URLSearchParams(location.search).get('viewPreview')==='mobile';
+  const deviceWidth=()=>Math.min(screen.width,screen.height);
+  let mode='auto',overlay=null;
+  function closePreview(){if(overlay){overlay.remove();overlay=null;document.body.style.removeProperty('overflow');}}
+  function setView(next){
+    if(embedded&&next==='desktop'){window.parent.postMessage('portfolio-close-mobile-preview',location.origin);return;}
+    closePreview();mode=next;
+    if(next==='mobile'&&deviceWidth()>700&&!embedded){
+      viewport.content=natural;
+      overlay=document.createElement('div');overlay.className='portfolio-mobile-preview';
+      const bar=document.createElement('div');bar.className='portfolio-preview-bar';
+      const label=document.createElement('span');label.textContent='Mobile View';
+      const back=document.createElement('button');back.type='button';back.textContent='Desktop View';back.onclick=()=>setView('desktop');
+      bar.append(label,back);
+      const frame=document.createElement('iframe');frame.title='Mobile portfolio preview';
+      const url=new URL(location.href);url.searchParams.set('viewPreview','mobile');frame.src=url.href;
+      overlay.append(bar,frame);document.body.append(overlay);document.body.style.overflow='hidden';return;
+    }
+    viewport.content=next==='desktop'&&deviceWidth()<=700?'width=1280,viewport-fit=cover':natural;
+    document.documentElement.classList.toggle('desktop-view-forced',next==='desktop'&&deviceWidth()<=700);
+    desktop.setAttribute('aria-current',next==='desktop'?'true':'false');mobile.setAttribute('aria-current',next==='mobile'?'true':'false');
+    document.querySelector('.mobile-footer-menu')?.removeAttribute('open');
+    window.scrollTo(0,0);
   }
-  desktopLink.addEventListener('click',function(event){event.preventDefault();setView('desktop');});
-  mobileLink.addEventListener('click',function(event){event.preventDefault();setView('mobile');});
+  desktop.addEventListener('click',e=>{e.preventDefault();setView('desktop')});
+  mobile.addEventListener('click',e=>{e.preventDefault();setView('mobile')});
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&overlay&&e.source===overlay.querySelector('iframe').contentWindow&&e.data==='portfolio-close-mobile-preview')setView('desktop')});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay)setView('desktop')});
+  if(embedded)viewport.content=natural;
 })();
 </script>
 
