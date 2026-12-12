@@ -23,6 +23,10 @@ on:
       - .github/workflows/portfolio-acceptance.yml
   workflow_dispatch:
 
+concurrency:
+  group: portfolio-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

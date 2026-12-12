@@ -204,3 +204,14 @@ Owner report 2026-12-12T06:35:22Z. Existing source commit: f8dde1a1122546ffbdb8e
 | QA-GENERAL | Previous 2026-12-12 workflow 48942174229 browser-acceptance PASS 18/18, production-acceptance FAIL 2, direct phone-number assertion conflicting with approved links and Gemini request timeout. | Browser test confirmed general desktop/mobile but did not inspect Section 08 layout. OAuth google/facebook/linkedin_oidc/twitter disabled, remains untested for actual sign-in. |
 
 Release accounting: GitHub source commit, GitHub Pages deployment, live rendered desktop/mobile and successful Gemini POST must be recorded independently. Do not claim that a running Edge Function guarantees a successful model response.
+
+### 2026-12-12 verified acceptance results
+
+Production revision: fceeecfafb46f2095637bc203e05877468d054fa. GitHub Actions workflow: https://github.com/edcarSky/portfolio/actions/runs/48942750701, production-acceptance SUCCESS, browser-acceptance SUCCESS.
+
+- UI-SECTION08: CONFIRMED FIXED LIVE in automated Chromium desktop 1440px and mobile-emulated 390px. Three cards, three last-row program links, no horizontal link-row scroll, mobile page scrollWidth 390 and inner row scrollWidth 332 within a 334px container. Browser suite 21/21 PASS. Header and footer fixed, recommendation popup smoke checks also pass. Actual physical mobile-device rendering NOT TESTED.
+- AI-HUMAN-2027: Edge Function portfolio-ai-chat version 11 ACTIVE. Actual POST calls in the successful run: English HTTP 200, 235 answer characters; Filipino HTTP 200, 278 answer characters; Taglish HTTP 200, 168 answer characters. All three returned nonempty text and passed automated checks for raw Markdown and prohibited formatting characters. Detailed language naturalness, factual quality and personally identifying output in arbitrary prompts remain outside this limited smoke test.
+- QA-SMOKE-2027: Homepage current revision HTTP 200, messaging links and AI frontend script HTTP 200. Anonymous recommendation access denied HTTP 401. No failed production assertions.
+- DOCUMENTATION: AI_PROMPT.txt includes permanent 2027 presentation and regression rules. Remaining approved section-heading font-size parity across all three specific headings has not been measured in this run; refrain from claiming that separate visual requirement proved.
+- OFFLINE BACKUP: Run 48942750701 uploaded edcarsky-offline-source ZIP artifact 16603455433; workflow unzip integrity step SUCCESS. Artifact https://github.com/edcarSky/portfolio/actions/runs/48942750701/artifacts/16603455433. Browser evidence/screenshots artifact 16603064015. ZIP is a GitHub source snapshot, not an offline Supabase backend.
+- KNOWN EXTERNAL LIMITATIONS: OAuth Google, Facebook, LinkedIn OIDC and X settings report disabled. Prior overlapping language tests saw temporary HTTP 429, while the final sequential test run completed 3/3 successful. Actual authenticated recommendations and real mobile devices remain untested.
