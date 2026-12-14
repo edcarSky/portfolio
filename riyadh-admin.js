@@ -18,13 +18,19 @@ window.startRiyadhImporter = async db=>{
  </style>
  <h2>Google Photos · Private preview</h2>
  <p>06 / Those Times · When in Riyadh, KSA</p>
- <p>Select photos in Google Photos and choose Done. The portfolio server retrieves your selection for private viewing in this tab. Previews disappear on reload. Only Save as Draft or Publish Selected stores a portfolio copy. Your Google originals stay unchanged.</p>
+ <p>Search for a place or year in Google Photos. Select multiple photos together, then choose Done. The portfolio server retrieves your selection for private viewing in this tab. Previews disappear on reload. Only Save as Draft or Publish Selected stores a portfolio copy. Your Google originals stay unchanged.</p>
  <fieldset><div class="row-actions"><button id="ri-connect" class="primary" disabled>Connect Google Photos</button><button id="ri-pick" disabled>Select Photos</button><button id="ri-stop" disabled>Disconnect</button></div>
  <button id="ri-view-all" type="button">All · View with Google Photos</button>
  <p>For private viewing, choose Google Photos, review each solo photo and tick its review box. Add a year and categories in Edit Details to include them in filters. No saving required.</p>
  <p id="ri-state" role="status">Google Photos disconnected</p>
  <p id="ri-picker"></p>
- <div class="row-actions"><button id="ri-import" disabled>Retry Preview</button><button id="ri-all">Select All</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
+ <details open><summary>Batch details for new previews</summary>
+ <p>Optional. Enter these once before selecting photos. Leave the year blank if uncertain. Edit individual details below.</p>
+ <label>Company<input id="ri-company" maxlength="100" placeholder="MediVisa"></label>
+ <label>Verified year<input id="ri-year" inputmode="numeric" maxlength="4" placeholder="2005 to 2020"></label>
+ <label>Categories, separated by commas<input id="ri-tags" maxlength="180" placeholder="Office, Corporate Life"></label>
+ </details>
+ <div class="row-actions"><button id="ri-import" disabled>Retry Preview</button><button id="ri-all">Select New Previews</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
  <p>Review each photo at full size. Publish solo photos only. Check for visible IDs, documents and personal information. Enter verified details only. Separate categories with commas.</p>
  <div class="row-actions"><button id="ri-save">Save as Draft</button><button id="ri-publish" class="primary">Publish Selected</button><button id="ri-hide">Unpublish</button><button id="ri-remove">Remove Selected Previews</button><button id="ri-delete">Delete Saved Copies</button></div>
  <p role="status" id="ri-msg"></p>
@@ -47,6 +53,7 @@ window.startRiyadhImporter = async db=>{
  const history=()=>db.from('riyadh_imports')
  const result=async request=>{const {data,error}=await request;if(error)throw error;return data}
  const cards=new Map(), hashes=new Set()
+ let batchDetails={}
  let token='',expires=0,session='',pending=[],timer,expiry,client,run=0
  const say=t=>el('state').textContent=t
  const api=async(action,id='',pageToken='')=>{
@@ -74,7 +81,7 @@ window.startRiyadhImporter = async db=>{
    token='';expires=0;el('pick').disabled=el('stop').disabled=true
    say('Google Photos disconnected. Reconnect to select more photos.')
  }
- el('stop').onclick=()=>disconnect(true)
+ el('stop').onclick=()=>{disconnect(true);[...cards.values()].filter(c=>c.photo).forEach(remove);msg('Unsaved previews cleared.')}
  const script=document.createElement('script')
  script.src='https://accounts.google.com/gsi/client'
  script.onerror=()=>say('Google sign-in unavailable. Reload to retry.')
@@ -125,6 +132,10 @@ window.startRiyadhImporter = async db=>{
    }catch(e){if(n===run)say(e.message+' Retry with Select Photos.')}
  }
  el('pick').onclick=async()=>{
+   const company=el('company').value.trim(),taken=el('year').value.trim()
+   if(taken&&!/^(200[5-9]|201[0-9]|2020)$/.test(taken)){say('Use a year from 2005 to 2020 or leave it blank.');return}
+   const tags=[...new Set(['Saudi Arabia','Riyadh',company,...el('tags').value.split(',')].map(t=>t.trim().replace(/^#+/,'')).filter(Boolean))]
+   batchDetails={company,taken,tags,place:'Riyadh, Saudi Arabia'}
    endSession()
    const n=run
    say('Opening Google Photos…')
@@ -172,7 +183,15 @@ window.startRiyadhImporter = async db=>{
    badge.textContent=photo?'Preview':row.published?'Published':'Private draft'
    node.querySelector('p').textContent=[meta?.filename,meta?.google_time?'Google timestamp, verify before use. '+meta.google_time:''].filter(Boolean).join(' · ')
    if(thumb)img.src=URL.createObjectURL(thumb)
-   else readMemory(row,'thumb').then(({data})=>{if(data&&node.isConnected)img.src=URL.createObjectURL(data)})
+   else{
+     const loadThumb=()=>readMemory(row,'thumb').then(({data})=>{if(data&&node.isConnected)img.src=URL.createObjectURL(data)})
+     if('IntersectionObserver' in window){
+       const observer=new IntersectionObserver(entries=>{
+         if(entries.some(e=>e.isIntersecting)){observer.disconnect();loadThumb()}
+       },{rootMargin:'160px'})
+       observer.observe(img)
+     }else loadThumb()
+   }
    img.onclick=async()=>{
      try{
        const file=photo||await result(readMemory(row,'photo'))
@@ -196,7 +215,7 @@ window.startRiyadhImporter = async db=>{
    cards.delete(c.row.id);hashes.delete(c.meta?.fingerprint);c.node.remove()
  }
  const selected=()=>[...cards.values()].filter(c=>c.check.checked)
- el('all').onclick=()=>cards.forEach(c=>c.check.checked=true)
+ el('all').onclick=()=>cards.forEach(c=>c.check.checked=!!c.photo)
  el('clear').onclick=()=>cards.forEach(c=>c.check.checked=false)
  el('remove').onclick=()=>selected().filter(c=>c.photo).forEach(remove)
  el('check').onclick=()=>msg(hashes.size+' distinct photo fingerprints. Exact repeats are skipped during preview.')
@@ -205,7 +224,7 @@ window.startRiyadhImporter = async db=>{
  if(gallery&&panel){
    root.after(gallery)
    panel.getReviewed=()=>[...cards.values()].filter(c=>c.photo&&c.solo.checked&&!c.row.published).map(c=>({
-     id:c.row.id,privateBlob:c.photo,caption:c.fields.caption.value,taken:c.fields.taken.value,
+     id:c.row.id,company:c.fields.company.value,place:c.fields.place.value,privateBlob:c.photo,caption:c.fields.caption.value,taken:c.fields.taken.value,
      tags:c.fields.tags.value.split(',').map(t=>t.trim().replace(/^#+/,'')).filter(Boolean)
    }))
    el('view-all').onclick=async()=>{
@@ -221,7 +240,7 @@ window.startRiyadhImporter = async db=>{
      else if(!gallery.dataset.loading){
        gallery.dataset.loading='1'
        const js=document.createElement('script')
-       js.src='those-times.js?v=9'
+       js.src='those-times.js?v=11'
        js.onerror=()=>{delete gallery.dataset.loading;panel.textContent='Unable to load gallery. Try again.'}
        document.head.append(js)
      }
@@ -252,6 +271,7 @@ window.startRiyadhImporter = async db=>{
    try{await work()}catch(e){msg('Operation failed. '+(e.message||'Retry.'))}finally{fs.disabled=false}
  }
  const previewSelection=()=>busy(async()=>{
+   const previewRun=run
    const retry=[]
    let reason=''
    let added=0,skipped=0,i=0
@@ -262,7 +282,8 @@ window.startRiyadhImporter = async db=>{
        const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('')
        if(hashes.has(fingerprint)){skipped++;continue}
        const photo=await resize(file,2048),thumb=await resize(photo,520)
-       add({id:crypto.randomUUID(),tags:[]},{fingerprint,filename:item.mediaFile.filename,google_time:item.createTime},photo,thumb)
+       if(previewRun!==run)return
+       add({id:crypto.randomUUID(),...batchDetails},{fingerprint,filename:item.mediaFile.filename,google_time:item.createTime},photo,thumb)
        added++
      }catch(e){
        const status=e.context?.status
@@ -270,6 +291,7 @@ window.startRiyadhImporter = async db=>{
        retry.push(item)
      }
    }
+   if(previewRun!==run)return
    pending=retry
    if(!retry.length){endSession();say('Private preview complete. No new photos saved or published.')}else say('Some previews failed. Choose Retry Preview.')
    msg(added+' previews, '+skipped+' duplicates, '+retry.length+' failed.'+(retry.length?' '+reason:' Click a preview to enlarge it.'))
@@ -310,7 +332,7 @@ window.startRiyadhImporter = async db=>{
      const items=selected().filter(c=>!c.photo||['save','publish'].includes(action))
      if(!items.length){msg('Select applicable photos first.');return}
      if(action==='publish'&&items.some(c=>!c.solo.checked)){
-       msg('Review each selected photo and confirm that only Edcar appears. Select All does not confirm the review.');return
+       msg('Review each selected photo and confirm that only Edcar appears. Selecting a batch does not confirm review.');return
      }
      if(action==='publish'&&!confirm('Publish '+items.length+' photos publicly? Confirm you reviewed every photo, only Edcar appears, and all details are safe to share.'))return
      if(action==='delete'&&!confirm('Delete '+items.length+' saved portfolio copies and their import records? Google originals stay unchanged.'))return
