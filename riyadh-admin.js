@@ -32,6 +32,15 @@ window.startRiyadhImporter = async db=>{
  const el=id=>root.querySelector('#ri-'+id)
  const msg=t=>el('msg').textContent=t
  const bucket=db.storage.from('riyadh-memories')
+ async function readMemory(row,size){
+   if(!row.archive_copy)return db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp')
+   try{
+     const {data,error}=await db.from('riyadh_archive').select('webp').eq('id',row.id).single()
+     if(error)throw error
+     const bytes=Uint8Array.from(atob(data.webp),ch=>ch.charCodeAt(0))
+     return {data:new Blob([bytes],{type:'image/webp'}),error:null}
+   }catch(error){return {data:null,error}}
+ }
  const table=()=>db.from('riyadh_memories')
  const history=()=>db.from('riyadh_imports')
  const result=async request=>{const {data,error}=await request;if(error)throw error;return data}
@@ -130,16 +139,21 @@ window.startRiyadhImporter = async db=>{
    const node=document.createElement('article')
    node.innerHTML=`<label><input type="checkbox"><span></span></label><img alt="Review photo" tabindex="0" role="button"><p></p><details><summary>Edit Details</summary></details>`
    const badge=node.querySelector('span'),check=node.querySelector('input'),img=node.querySelector('img')
-   const c={node,check,row,meta,photo,thumb,badge,fields:{}}
+   const solo=document.createElement('input'),review=document.createElement('label')
+   solo.type='checkbox'
+   solo.checked=row.solo_reviewed===true
+   review.append(solo,'I reviewed this photo. Only Edcar appears, with no other people or sensitive details.')
+   node.querySelector('details').before(review)
+   const c={node,check,row,meta,photo,thumb,badge,solo,fields:{}}
    cards.set(row.id,c)
    if(meta?.fingerprint)hashes.add(meta.fingerprint)
    badge.textContent=photo?'Preview':row.published?'Published':'Private draft'
    node.querySelector('p').textContent=[meta?.filename,meta?.google_time?'Google timestamp, verify before use. '+meta.google_time:''].filter(Boolean).join(' · ')
    if(thumb)img.src=URL.createObjectURL(thumb)
-   else bucket.download(row.id+'/thumb.webp').then(({data})=>{if(data&&node.isConnected)img.src=URL.createObjectURL(data)})
+   else readMemory(row,'thumb').then(({data})=>{if(data&&node.isConnected)img.src=URL.createObjectURL(data)})
    img.onclick=async()=>{
      try{
-       const file=photo||await result(bucket.download(row.id+'/photo.webp'))
+       const file=photo||await result(readMemory(row,'photo'))
        const viewer=el('preview')
        viewer.querySelector('img').src=URL.createObjectURL(file)
        viewer.showModal()
@@ -207,7 +221,7 @@ window.startRiyadhImporter = async db=>{
      }
      c.photo=null;c.thumb=null;c.badge.textContent='Private draft'
    }else await result(history().update({source}).eq('id',id))
-   await result(table().update({...details,published}).eq('id',id).select('id').single())
+   await result(table().update({...details,published,solo_reviewed:c.solo.checked}).eq('id',id).select('id').single())
    c.row.published=published
    c.badge.textContent=published?'Published':'Private draft'
  }
@@ -221,6 +235,9 @@ window.startRiyadhImporter = async db=>{
    el(action).onclick=()=>busy(async()=>{
      const items=selected().filter(c=>!c.photo||['save','publish'].includes(action))
      if(!items.length){msg('Select applicable photos first.');return}
+     if(action==='publish'&&items.some(c=>!c.solo.checked)){
+       msg('Review each selected photo and confirm that only Edcar appears. Select All does not confirm the review.');return
+     }
      if(action==='publish'&&!confirm('Publish '+items.length+' photos publicly? Confirm you reviewed every photo, only Edcar appears, and all details are safe to share.'))return
      if(action==='delete'&&!confirm('Delete '+items.length+' saved portfolio copies and their import records? Google originals stay unchanged.'))return
      if(action==='save'&&items.some(c=>c.row.published)&&!confirm('Saving as draft will unpublish the selected public photos. Continue?'))return
@@ -232,7 +249,7 @@ window.startRiyadhImporter = async db=>{
            await result(table().update({published:false}).eq('id',c.row.id).select('id').single())
            c.row.published=false;c.badge.textContent='Private draft'
            if(action==='delete'){
-             await result(bucket.remove(paths(c.row.id)))
+             if(!c.row.archive_copy)await result(bucket.remove(paths(c.row.id)))
              await result(table().delete().eq('id',c.row.id))
              remove(c)
            }

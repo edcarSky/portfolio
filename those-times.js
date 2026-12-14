@@ -14,8 +14,17 @@
    queue.unobserve(entry.target)
    load(entry.target,'thumb')
  }),{rootMargin:'240px'})
+ async function readMemory(row,size){
+   if(!row.archive_copy)return db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp')
+   try{
+     const {data,error}=await db.from('riyadh_archive').select('webp').eq('id',row.id).single()
+     if(error)throw error
+     const bytes=Uint8Array.from(atob(data.webp),ch=>ch.charCodeAt(0))
+     return {data:new Blob([bytes],{type:'image/webp'}),error:null}
+   }catch(error){return {data:null,error}}
+ }
  async function load(img,size){
-   const {data,error}=await db.storage.from('riyadh-memories').download(img.dataset.id+'/'+size+'.webp')
+   const {data,error}=await readMemory(img.memory,size)
    if(!img.isConnected)return
    if(error){img.replaceWith('Photo unavailable. Refresh memories.');return}
    img.src=URL.createObjectURL(data)
@@ -28,7 +37,9 @@
    clear(preview)
    const img=new Image()
    img.alt=label(row)
+   img.memory=row
    img.dataset.id=row.id
+   if(row.caption==='Outside Dar Al Arkan')img.dataset.scene='entrance'
    img.onclick=()=>img.classList.toggle('zoom')
    preview.append(img)
    load(img,'photo')
@@ -41,11 +52,13 @@
  function render(){
    queue.disconnect()
    clear(grid)
+   const previous=list[0]?.id
    list=all.filter(r=>!tag||r.tags.includes(tag))
    for(let i=list.length-1;i>0;i--){
      const j=Math.floor(Math.random()*(i+1))
      ;[list[i],list[j]]=[list[j],list[i]]
    }
+   if(list.length>1&&list[0].id===previous)list.push(list.shift())
    el('filters').replaceChildren()
    const tags=new Set(['','Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags)])
    for(const name of tags){
@@ -62,7 +75,9 @@
      const b=document.createElement('button'),img=new Image()
      b.className='tt-tile '+['wide','tall','','wide','','tall','','wide'][i%8]
      b.setAttribute('aria-label','Open '+label(row))
-     img.dataset.id=row.id
+     img.memory=row
+   img.dataset.id=row.id
+   if(row.caption==='Outside Dar Al Arkan')img.dataset.scene='entrance'
      img.alt=label(row)
      b.append(img)
      b.onclick=()=>{show(i);dialog.showModal()}
@@ -75,7 +90,7 @@
    try{
      const rows=[]
      for(let i=0;;i+=500){
-       const {data,error}=await db.from('riyadh_memories').select('id,caption,tags,taken,place,company,position').eq('published',true).order('id').range(i,i+499)
+       const {data,error}=await db.from('riyadh_memories').select('id,archive_copy,caption,tags,taken,place,company,position').eq('published',true).order('id').range(i,i+499)
        if(error)throw error
        rows.push(...data)
        if(data.length<500)break
