@@ -65,6 +65,8 @@
    if(id==="home"){
     const home=new URL("index.html",location.href);
     if(new URLSearchParams(location.search).get("viewPreview")==="mobile")home.searchParams.set("viewPreview","mobile");
+    const version=new URLSearchParams(location.search).get("v");
+    if(version&&/^[a-z0-9-]{1,32}$/i.test(version))home.searchParams.set("v",version);
     home.hash="home";
     history.replaceState(null,"",home.href);
     if("scrollRestoration" in history)history.scrollRestoration="manual";

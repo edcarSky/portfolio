@@ -3,6 +3,31 @@
  const cfg=window.PORTFOLIO_CONFIG
  const db=cfg&&window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'tt-public'}})
  const grid=el('grid'), dialog=el('dialog'), preview=dialog.querySelector('.tt-preview')
+ // Mount the controls with their script so cached portfolio pages also work.
+ if(!grid||!dialog)return
+ if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button">Previous batch</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button">Next batch</button></div>`)
+ const style=document.createElement('style')
+ style.textContent=`#those-times #tt-grid{max-width:100%;border-radius:9px;overflow:hidden}
+#those-times #tt-grid[data-count="1"]{max-width:420px;margin-inline:auto}
+#those-times #tt-grid[data-count="2"]{max-width:840px;margin-inline:auto}
+#those-times #tt-grid{display:grid;grid-auto-rows:auto;grid-auto-flow:row;grid-template-columns:repeat(var(--groups,1),minmax(0,1fr));gap:4px;margin-inline:auto}
+#those-times #tt-grid:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"]){max-width:470px}
+#those-times #tt-grid:is([data-count="5"],[data-count="6"],[data-count="7"],[data-count="8"]){max-width:850px}
+#those-times .tt-block{display:grid;width:100%;min-width:0;aspect-ratio:1.93;gap:4px}
+#those-times #tt-grid[data-count="1"]{max-width:260px}
+#those-times #tt-grid[data-count="1"] .tt-block{aspect-ratio:.88}
+#those-times #tt-grid[data-count="2"] .tt-block{aspect-ratio:1.5}
+#those-times #tt-pages:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#those-times #tt-pages button:disabled{opacity:.55;cursor:default}
+#those-times #tt-info{margin:4px 0 10px;font-size:14px}
+@media(max-width:820px){#those-times #tt-grid{grid-template-columns:1fr;gap:3px}#those-times .tt-block{gap:3px;aspect-ratio:2.12}}
+@media(min-width:600px) and (max-width:820px){#those-times #tt-grid{max-width:560px}}
+#those-times #tt-grid .tt-tile{display:block;position:relative;min-height:0;min-width:0;flex:1 1 0;overflow:hidden;padding:0;border:0!important;border-radius:0!important}
+#those-times #tt-grid .tt-tile img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+#those-times #tt-grid .tt-tile:focus-visible{outline:3px solid white;outline-offset:-5px}
+
+`
+ document.head.append(style)
  let all=[], list=[], tag='', index=0, start=0, generation=0
  const label=row=>[row.caption,row.position,row.company,row.place,row.taken].filter(Boolean).join(' · ')||'Edcar in Riyadh'
  const clear=node=>{
