@@ -218,3 +218,7 @@ Production revision: fceeecfafb46f2095637bc203e05877468d054fa. GitHub Actions wo
 
 
 2026-12-12 owner update: Every successful visitor AI answer must begin with As an AI Assistant, and end with the standard direct-contact invitation and thank you. Backend version 12 ACTIVE, commit 889b5c5. Section 08 circular logo fills frame; six program links use uniform formal underlined text without nested capsule, commit 0f5838c. Live visual and reply acceptance pending.
+
+2026-12-14 PHT • Section 06, Those Times, When in Riyadh, KSA
+Preserve the approved story, navigation, navy typography, collage and other locked sections. The owner uses admin.html#riyadh-import to authorize Google Photos Picker, select solo photographs, review private previews, verify historical details, save drafts and explicitly publish. Never expose credentials, private Google links, GPS, original filenames or drafts. No automatic library scans. Private riyadh-memories storage reads follow publication status. Unpublishing removes future access through the gallery. Keep owner-only riyadh-photo and RLS policies. Verify actual authorization, selected photo transfer, private storage, live display, mobile layout and removal separately. Do not infer publication from an OAuth client or deployment.
+Migration 20261214080430 and riyadh-photo v2 active. Rollback test showed one published row and zero drafts as anon. Node simulations passed duplicate, save, publish, hide, delete, filter and navigation. Real Google authorization, transfer and visual checks pending at commit time.

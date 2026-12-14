@@ -856,10 +856,23 @@ html body #those-times .tt-tile small,html body #tt-dialog :is(strong,span,.tt-p
 <div class="section-kicker">06 / THOSE TIMES · WHEN IN RIYADH, KSA</div>
 <div class="tt-top"><h2 id="tt-heading">Those times.<br><em>The years that shaped my professional journey, 2005–2020.</em></h2><button type="button" class="tt-refresh" id="tt-shuffle">↻ Refresh memories</button></div>
 <div class="tt-story" style="max-width:920px"><p>For fifteen years, Saudi Arabia was my second home. It was where I built my corporate career, embraced new responsibilities, developed lasting professional relationships and experienced life beyond the Philippines.</p><p>From my early employment to the executive offices of leading companies in Riyadh, every chapter contributed to the professional and person I am today.</p><p>The COVID-19 pandemic in 2020 marked the end of my overseas corporate career and the beginning of a new journey in the Philippines.</p><p>These photographs preserve the places, experiences and personal memories of those years.</p></div><div class="tt-top" style="margin:12px 0"><span>Memories from 2005–2020</span><button type="button" class="tt-refresh" id="tt-shuffle-only">Shuffle</button></div>
-<div class="tt-grid" id="tt-grid" aria-label="Historical photo gallery preview"></div>
-<p style="font-size:13px;margin-bottom:0">Gallery preview · Original photographs, verified dates and locations to follow.</p>
-<dialog id="tt-dialog" aria-labelledby="tt-caption"><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">Close ×</button></div><div class="tt-preview">Original photograph pending</div><div class="tt-controls"><button type="button" id="tt-prev">← Previous</button><span id="tt-count"></span><button type="button" id="tt-next">Next →</button></div></dialog>
-<script>(function(){const grid=document.getElementById('tt-grid'),dialog=document.getElementById('tt-dialog');let current=0,order=[];const n=8;function show(i){current=(i+n)%n;document.getElementById('tt-caption').textContent='Memory '+String(order[current]+1).padStart(2,'0');document.getElementById('tt-count').textContent=(current+1)+' / '+n;}function shuffle(){order=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}grid.replaceChildren();order.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='tt-tile '+(['wide','tall','','wide','','tall','','wide'][v]);b.setAttribute('aria-label','Open memory placeholder '+(v+1));b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg><small>Memory '+String(v+1).padStart(2,'0')+'</small>';b.addEventListener('click',()=>{show(i);dialog.showModal();});grid.append(b);});}document.getElementById('tt-shuffle').addEventListener('click',shuffle);document.getElementById('tt-shuffle-only').addEventListener('click',shuffle);document.getElementById('tt-close').addEventListener('click',()=>dialog.close());document.getElementById('tt-prev').addEventListener('click',()=>show(current-1));document.getElementById('tt-next').addEventListener('click',()=>show(current+1));dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});shuffle();})();</script>
+<style>
+#tt-filters{display:flex;gap:6px;flex-wrap:wrap}
+html body #those-times #tt-filters button{font-size:13px;padding:7px 11px;border-radius:18px}
+html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!important;color:white!important;-webkit-text-fill-color:white!important}
+#those-times .tt-tile{overflow:hidden;padding:0}
+#those-times .tt-tile img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+#tt-dialog .tt-preview{overflow:auto;display:block;text-align:center}
+#tt-dialog img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#tt-dialog img.zoom{width:200%;height:auto;max-width:none;cursor:zoom-out}
+#tt-dialog .tt-controls{align-items:center;flex-wrap:wrap}
+#tt-caption{overflow-wrap:anywhere;flex:1;min-width:120px}
+</style>
+<div id="tt-filters" role="group" aria-label="Filter memories"></div>
+<p id="tt-info" role="status">Loading photographs…</p>
+<div class="tt-grid" id="tt-grid" aria-label="Historical photo gallery"></div>
+<dialog id="tt-dialog" aria-labelledby="tt-caption"><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">Close ×</button></div><div class="tt-preview"></div><div class="tt-controls"><button type="button" id="tt-prev">← Previous</button><button id="tt-zoom">Zoom</button><span id="tt-count"></span><button type="button" id="tt-next">Next →</button></div></dialog>
+<script defer src="those-times.js?v=1"></script>
 </section>
 
 <section id="social" class="section-wrap social-section">

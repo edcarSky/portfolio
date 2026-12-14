@@ -25,7 +25,7 @@
    $("#loginMessage").textContent="This account is not authorized for portfolio administration.";
    return;
   }
-  $("#loginPanel").classList.add("hidden");$("#dashboard").classList.remove("hidden");$("#logout").classList.remove("hidden");$("#setupNotice").classList.add("hidden");refresh();
+  $("#loginPanel").classList.add("hidden");$("#dashboard").classList.remove("hidden");$("#logout").classList.remove("hidden");$("#setupNotice").classList.add("hidden");refresh();window.startRiyadhImporter?.(sb);
  }
  $("#logout").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
  let previewUrl=null;

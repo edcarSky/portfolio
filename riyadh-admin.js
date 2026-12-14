@@ -1,0 +1,255 @@
+window.startRiyadhImporter = async db=>{
+ const root=document.getElementById('riyadh-import')
+ if(root.childElementCount)return
+ root.innerHTML=`<style>
+ #riyadh-import{color:#172b42;overflow-wrap:anywhere}
+ #riyadh-import button{border:1px solid #294762;background:white;color:#172b42;border-radius:7px;padding:9px 13px;font:600 14px system-ui;cursor:pointer}
+ #riyadh-import button.primary{background:#173858;color:white}
+ #riyadh-import button:disabled{opacity:.55;cursor:default}
+ #riyadh-import fieldset{border:0;padding:0;margin:0;min-width:0}
+ #riyadh-import input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+ #ri-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+ #ri-cards article{border:1px solid #bfcbd8;border-radius:10px;padding:12px;background:#f4f7fa}
+ #ri-cards img{width:100%;height:190px;object-fit:contain;cursor:zoom-in}
+ #ri-cards label{margin:7px 0}
+ #ri-cards input{padding:8px;box-sizing:border-box}
+ #ri-preview{max-width:92vw;background:white;border:none;border-radius:10px}
+ #ri-preview img{display:block;max-width:84vw;max-height:75vh;object-fit:contain}
+ </style>
+ <h2>Google Photos Import Center</h2>
+ <p>06 / Those Times · When in Riyadh, KSA</p>
+ <p>Only photos you choose pass through the portfolio server for preview. Save a private copy in Supabase or publish it on the public portfolio. Delete removes the portfolio copy. Your Google originals stay unchanged.</p>
+ <fieldset><div class="row-actions"><button id="ri-connect" class="primary" disabled>Connect Google Photos</button><button id="ri-pick" disabled>Select Photos</button><button id="ri-stop" disabled>Disconnect</button></div>
+ <p id="ri-state">Google Photos disconnected</p>
+ <p id="ri-picker"></p>
+ <div class="row-actions"><button id="ri-import" disabled>Import Selected</button><button id="ri-all">Select All</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
+ <p>Review each photo at full size. Publish solo photos only. Check for visible IDs, documents and personal information. Enter verified details only. Separate categories with commas.</p>
+ <div class="row-actions"><button id="ri-save">Save as Draft</button><button id="ri-publish" class="primary">Publish Selected</button><button id="ri-hide">Unpublish</button><button id="ri-remove">Remove Selected Previews</button><button id="ri-delete">Delete Saved Copies</button></div>
+ <p role="status" id="ri-msg"></p>
+ <div id="ri-cards"></div></fieldset>
+ <details><summary>Import History</summary><div id="ri-log"></div></details>
+ <dialog id="ri-preview"><button>Close</button><img alt="Private photo review"></dialog>`
+ const el=id=>root.querySelector('#ri-'+id)
+ const msg=t=>el('msg').textContent=t
+ const bucket=db.storage.from('riyadh-memories')
+ const table=()=>db.from('riyadh_memories')
+ const history=()=>db.from('riyadh_imports')
+ const result=async request=>{const {data,error}=await request;if(error)throw error;return data}
+ const cards=new Map(), hashes=new Set()
+ let token='',expires=0,session='',pending=[],timer,expiry,client,run=0
+ const say=t=>el('state').textContent=t
+ const api=async(path,method='GET')=>{
+   if(!token||Date.now()>=expires)throw Error('Reconnect Google Photos.')
+   const r=await fetch('https://photospicker.googleapis.com/v1/'+path,{method,headers:{Authorization:'Bearer '+token,...(method==='POST'?{'Content-Type':'application/json'}:{})},body:method==='POST'?'{}':undefined})
+   if(!r.ok)throw Error('Google Photos '+r.status+'. Check consent, test user and Picker API, then reconnect.')
+   return r.json()
+ }
+ const endSession=()=>{
+   clearTimeout(timer);run++
+   if(session)api('sessions/'+encodeURIComponent(session),'DELETE').catch(()=>{})
+   session='';pending=[];el('picker').replaceChildren();el('import').disabled=true
+ }
+ function disconnect(revoke){
+   endSession();clearTimeout(expiry)
+   if(revoke&&token)google.accounts.oauth2.revoke(token,()=>{})
+   token='';expires=0;el('pick').disabled=el('stop').disabled=true
+   say('Google Photos disconnected. Reconnect to select more photos.')
+ }
+ el('stop').onclick=()=>disconnect(true)
+ const script=document.createElement('script')
+ script.src='https://accounts.google.com/gsi/client'
+ script.onerror=()=>say('Google sign-in unavailable. Reload to retry.')
+ script.onload=()=>{
+   client=google.accounts.oauth2.initTokenClient({
+    client_id:'311621161706-b6fj64e54m0k1js2nogg0f5vdfr701vl.apps.googleusercontent.com',
+    scope:'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',include_granted_scopes:false,
+    error_callback:()=>say('Sign-in interrupted. Allow popups and retry.'),
+    callback:r=>{
+      if(!r.access_token){say('Authorization declined. Reconnect to retry.');return}
+      token=r.access_token;expires=Date.now()+Number(r.expires_in)*1000
+      expiry=setTimeout(()=>disconnect(false),Number(r.expires_in)*1000)
+      el('pick').disabled=el('stop').disabled=false
+      say('Google authorization granted. Choose Select Photos.')
+    }
+   })
+   el('connect').disabled=false
+ }
+ document.head.append(script)
+ el('connect').onclick=()=>{disconnect(false);client.requestAccessToken()}
+ const ms=(v,d)=>parseFloat(v)*1000||d
+ async function poll(n,until,wait){
+   if(n!==run)return
+   try{
+     if(Date.now()>until)throw Error('Selection expired. Choose Select Photos again.')
+     const s=await api('sessions/'+encodeURIComponent(session))
+     if(n!==run)return
+     if(!s.mediaItemsSet){timer=setTimeout(()=>poll(n,until,wait),ms(s.pollingConfig?.pollInterval,wait));return}
+     const items=[]
+     let page=''
+     do{
+       const data=await api('mediaItems?'+new URLSearchParams({sessionId:session,...(page?{pageToken:page}:{})}))
+       items.push(...(data.mediaItems||[]).filter(x=>x.type==='PHOTO'))
+       page=data.nextPageToken
+     }while(page&&n===run)
+     if(n!==run)return
+     pending=items;el('picker').replaceChildren()
+     say(items.length+' photos selected. Choose Import Selected for private previews.')
+     el('import').disabled=!items.length
+   }catch(e){if(n===run)say(e.message+' Retry with Select Photos.')}
+ }
+ el('pick').onclick=async()=>{
+   endSession()
+   const n=run
+   const win=window.open('about:blank','_blank')
+   if(win)win.opener=null
+   try{
+     const s=await api('sessions','POST')
+     if(n!==run){win?.close();return}
+     session=s.id
+     const link=document.createElement('a')
+     link.href=s.pickerUri;link.target='_blank';link.rel='noopener';link.textContent='Open Google Photos Picker'
+     el('picker').replaceChildren(link)
+     if(win)win.location.href=s.pickerUri
+     say('Select photos in Google Photos, choose Done, then return here.')
+     const wait=ms(s.pollingConfig?.pollInterval,5000)
+     const until=Date.now()+ms(s.pollingConfig?.timeoutIn,600000)
+     timer=setTimeout(()=>poll(n,until,wait),wait)
+   }catch(e){win?.close();say(e.message)}
+ }
+ async function resize(blob,width){
+   const img=await createImageBitmap(blob)
+   const ratio=Math.min(1,width/Math.max(img.width,img.height))
+   const c=document.createElement('canvas')
+   c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio))
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close()
+   const file=await new Promise(resolve=>c.toBlob(resolve,'image/webp',.9))
+   if(file?.type!=='image/webp')throw Error('WebP conversion failed')
+   return file
+ }
+ function add(row,meta,photo,thumb){
+   const node=document.createElement('article')
+   node.innerHTML=`<label><input type="checkbox"><span></span></label><img alt="Review photo" tabindex="0" role="button"><p></p><details><summary>Edit Details</summary></details>`
+   const badge=node.querySelector('span'),check=node.querySelector('input'),img=node.querySelector('img')
+   const c={node,check,row,meta,photo,thumb,badge,fields:{}}
+   cards.set(row.id,c)
+   if(meta?.fingerprint)hashes.add(meta.fingerprint)
+   badge.textContent=photo?'Preview':row.published?'Published':'Private draft'
+   node.querySelector('p').textContent=[meta?.filename,meta?.google_time?'Google timestamp, verify before use. '+meta.google_time:''].filter(Boolean).join(' · ')
+   if(thumb)img.src=URL.createObjectURL(thumb)
+   else bucket.download(row.id+'/thumb.webp').then(({data})=>{if(data&&node.isConnected)img.src=URL.createObjectURL(data)})
+   img.onclick=async()=>{
+     try{
+       const file=photo||await result(bucket.download(row.id+'/photo.webp'))
+       const viewer=el('preview')
+       viewer.querySelector('img').src=URL.createObjectURL(file)
+       viewer.showModal()
+     }catch{msg('Preview unavailable. Please retry.')}
+   }
+   img.onkeydown=e=>{if(e.key==='Enter')img.click()}
+   for(const [key,title] of Object.entries({caption:'Caption',tags:'Categories',taken:'Verified year or date',place:'City and country',company:'Company',position:'Position',source:'Private verification notes'})){
+     const label=document.createElement('label'),input=document.createElement('input')
+     label.textContent=title;input.value=key==='tags'?row.tags.join(', '):key==='source'?meta?.source||'':row[key]||''
+     input.maxLength=300;label.append(input);node.querySelector('details').append(label);c.fields[key]=input
+   }
+   el('cards').prepend(node)
+ }
+ el('preview').querySelector('button').onclick=()=>el('preview').close()
+ el('preview').onclose=()=>URL.revokeObjectURL(el('preview').querySelector('img').src)
+ function remove(c){
+   URL.revokeObjectURL(c.node.querySelector('img').src)
+   cards.delete(c.row.id);hashes.delete(c.meta?.fingerprint);c.node.remove()
+ }
+ const selected=()=>[...cards.values()].filter(c=>c.check.checked)
+ el('all').onclick=()=>cards.forEach(c=>c.check.checked=true)
+ el('clear').onclick=()=>cards.forEach(c=>c.check.checked=false)
+ el('remove').onclick=()=>selected().filter(c=>c.photo).forEach(remove)
+ el('check').onclick=()=>msg(hashes.size+' distinct photo fingerprints. Exact repeats are skipped during import.')
+ const busy=async work=>{
+   const fs=root.querySelector('fieldset')
+   fs.disabled=true
+   try{await work()}catch(e){msg('Operation failed. '+(e.message||'Retry.'))}finally{fs.disabled=false}
+ }
+ el('import').onclick=()=>busy(async()=>{
+   const retry=[]
+   let added=0,skipped=0,i=0
+   for(const item of pending){
+     msg('Preparing photo '+(++i)+' of '+pending.length)
+     try{
+       const file=await result(db.functions.invoke('riyadh-photo',{body:{baseUrl:item.mediaFile.baseUrl,token}}))
+       const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('')
+       if(hashes.has(fingerprint)){skipped++;continue}
+       const photo=await resize(file,2048),thumb=await resize(photo,520)
+       add({id:crypto.randomUUID(),tags:[]},{fingerprint,filename:item.mediaFile.filename,google_time:item.createTime},photo,thumb)
+       added++
+     }catch{retry.push(item)}
+   }
+   pending=retry
+   if(!retry.length)endSession()
+   msg(added+' previews, '+skipped+' duplicates, '+retry.length+' failed.'+(retry.length?' Retry Import Selected or reconnect and select again.':' Select previews to save or publish.'))
+ })
+ const paths=id=>[id+'/photo.webp',id+'/thumb.webp']
+ async function save(c,published){
+   const id=c.row.id
+   const values=Object.fromEntries(Object.entries(c.fields).map(([key,input])=>[key,input.value.trim()]))
+   const {source,...details}=values
+   details.tags=[...new Set(details.tags.split(',').map(v=>v.trim()).filter(Boolean))]
+   if(c.photo){
+     await result(table().insert({id,...details}))
+     try{
+       await result(history().insert({id,...c.meta,source}))
+       const [photo,thumb]=paths(id)
+       await result(bucket.upload(photo,c.photo,{cacheControl:'0'}))
+       await result(bucket.upload(thumb,c.thumb,{cacheControl:'0'}))
+     }catch(e){
+       await bucket.remove(paths(id))
+       await table().delete().eq('id',id)
+       throw e
+     }
+     c.photo=null;c.thumb=null;c.badge.textContent='Private draft'
+   }else await result(history().update({source}).eq('id',id))
+   await result(table().update({...details,published}).eq('id',id).select('id').single())
+   c.row.published=published
+   c.badge.textContent=published?'Published':'Private draft'
+ }
+ async function log(){
+   const data=await result(history().select('filename,imported_at').order('imported_at',{ascending:false}).limit(100))
+   el('log').replaceChildren(...data.map(r=>{
+     const p=document.createElement('p');p.textContent=new Date(r.imported_at).toLocaleString()+' · '+r.filename;return p
+   }))
+ }
+ for(const action of ['save','publish','hide','delete']){
+   el(action).onclick=()=>busy(async()=>{
+     const items=selected().filter(c=>!c.photo||['save','publish'].includes(action))
+     if(!items.length){msg('Select applicable photos first.');return}
+     if(action==='publish'&&!confirm('Publish '+items.length+' photos publicly? Confirm you reviewed every photo, only Edcar appears, and all details are safe to share.'))return
+     if(action==='delete'&&!confirm('Delete '+items.length+' saved portfolio copies and their import records? Google originals stay unchanged.'))return
+     if(action==='save'&&items.some(c=>c.row.published)&&!confirm('Saving as draft will unpublish the selected public photos. Continue?'))return
+     let ok=0,failed=0
+     for(const c of items){
+       msg('Processing '+(ok+failed+1)+' of '+items.length)
+       try{
+         if(action==='delete'||action==='hide'){
+           await result(table().update({published:false}).eq('id',c.row.id).select('id').single())
+           c.row.published=false;c.badge.textContent='Private draft'
+           if(action==='delete'){
+             await result(bucket.remove(paths(c.row.id)))
+             await result(table().delete().eq('id',c.row.id))
+             remove(c)
+           }
+         }else await save(c,action==='publish')
+         c.check.checked=false;ok++
+       }catch(e){failed++;c.badge.textContent='Check status. '+e.message}
+     }
+     msg(ok+' completed, '+failed+' failed.'+(failed?' Review errors and retry.':''))
+     await log()
+   })
+ }
+ await busy(async()=>{
+   for(let i=0;;i+=500){
+     const rows=await result(table().select('*,riyadh_imports(*)').order('created_at').order('id').range(i,i+499))
+     for(const row of rows)add(row,row.riyadh_imports)
+     if(rows.length<500)break
+   }
+   await log()
+ })
+}
