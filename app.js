@@ -62,9 +62,18 @@
   event.preventDefault();
   if(link.closest(".site-header")||id==="home"){
    $("#mainNav")?.classList.remove("open");
-   if(id==="home")document.querySelector('.deck-dot[data-index="0"]')?.click();
+   if(id==="home"){
+    const home=new URL("index.html",location.href);
+    if(new URLSearchParams(location.search).get("viewPreview")==="mobile")home.searchParams.set("viewPreview","mobile");
+    home.hash="home";
+    history.replaceState(null,"",home.href);
+    if("scrollRestoration" in history)history.scrollRestoration="manual";
+    window.scrollTo({top:0,behavior:"instant"});
+    location.reload();
+    return;
+   }
    const header=document.querySelector(".site-header");
-   const y=id==="home"?0:Math.max(0,target.getBoundingClientRect().top+window.scrollY-(header?.getBoundingClientRect().height||0)-8);
+   const y=Math.max(0,target.getBoundingClientRect().top+window.scrollY-(header?.getBoundingClientRect().height||0)-8);
    const hash="#"+encodeURIComponent(id);
    if(location.hash!==hash)history.pushState(null,"",hash);
    window.scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
