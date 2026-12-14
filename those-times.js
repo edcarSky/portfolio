@@ -1,5 +1,6 @@
 (() => {
  const el=id=>document.getElementById('tt-'+id)
+ const ownerView=document.getElementById('tt-private')
  const cfg=window.PORTFOLIO_CONFIG
  const db=cfg&&window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'tt-public'}})
  const grid=el('grid'), dialog=el('dialog'), preview=dialog.querySelector('.tt-preview')
@@ -34,12 +35,13 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
 `
  document.head.append(style)
  let all=[], list=[], tag='', index=0, start=0, generation=0
- const label=row=>[row.caption,row.position,row.company,row.place,row.taken].filter(Boolean).join(' · ')||'Edcar in Riyadh'
+ const label=row=>[row.privateBlob?'Private Google Photos preview':'',row.caption,row.position,row.company,row.place,row.taken].filter(Boolean).join(' · ')||'Edcar in Riyadh'
  const clear=node=>{
    node.querySelectorAll('img').forEach(img=>URL.revokeObjectURL(img.src))
    node.replaceChildren()
  }
  async function readMemory(row,size){
+   if(row.privateBlob)return {data:row.privateBlob,error:null}
    if(!row.archive_copy)return db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp')
    try{
      const {data,error}=await db.from('riyadh_archive').select('webp').eq('id',row.id).single()
@@ -128,7 +130,9 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
    if(Array.isArray(saved))prior=saved.slice(0,12)
  }catch{}
- let fallback=false,filtered=false
+ const requested=new URLSearchParams(location.search).get('memory')||''
+ if(years.includes(requested)||requested==='Alhokair')tag=requested
+ let fallback=false,filtered=!!ownerView||!!tag
  function setBatches(){
    const rows=all.filter(r=>!tag||(years.includes(tag)?yearOf(r)===tag:r.tags.includes(tag)))
    const recent=new Set(tag?list.map(r=>r.id):prior)
@@ -142,6 +146,8 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      const pool=rotated(rows.filter(r=>r.archive_copy))
      const fresh=pool.filter(r=>!recent.has(r.id))
      const dated=fresh.filter(r=>yearOf(r))
+     const lead=dated.find(r=>yearOf(r)==='2008')
+     if(lead)dated.unshift(...dated.splice(dated.indexOf(lead),1))
      const undated=fresh.filter(r=>!yearOf(r))
      const earlierCount=4+Math.floor(Math.random()*3)
      const first=mix([...dated.slice(0,12-earlierCount),...undated.slice(0,earlierCount)])
@@ -149,7 +155,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      ordered=first.concat(pool.filter(r=>!seen.has(r.id)),mix(rows.filter(r=>!r.archive_copy)))
    }else{
      // Give approved Picker records first priority for any explicit filter.
-     ordered=rotated(rows.filter(r=>!r.archive_copy)).concat(rotated(rows.filter(r=>r.archive_copy)))
+     ordered=rotated(rows.filter(r=>r.privateBlob)).concat(rotated(rows.filter(r=>!r.archive_copy&&!r.privateBlob)),rotated(rows.filter(r=>r.archive_copy)))
    }
    batches=[]
    for(let i=0;i<ordered.length;i+=12)batches.push(ordered.slice(i,i+12))
@@ -243,7 +249,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    grid.dataset.count=String(list.length)
    grid.style.setProperty('--groups',String(groups.length||1))
    grid.append(fragment)
-   if(!tag&&!filtered&&batch===0&&list.length){
+   if(!ownerView&&!tag&&!filtered&&batch===0&&list.length){
      prior=list.map(row=>row.id)
      try{localStorage.setItem(storageKey,JSON.stringify(prior))}catch{}
    }
@@ -275,7 +281,9 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      if(uploads.status==='rejected'&&picker.status==='rejected')throw Error('Gallery unavailable')
      const originals=uploads.value||[],imports=picker.value||[]
      if(run!==generation)return
-     all=originals.concat(imports)
+     const privateRows=ownerView?.getReviewed?.()||[]
+     all=privateRows.concat(originals,imports)
+     if(ownerView)ownerView.textContent='Private view · '+privateRows.length+' reviewed Google Photos previews plus '+(originals.length+imports.length)+' published photographs. Only you see the previews.'
      setBatches()
      filters()
      if(focus===true)el('filters').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
@@ -312,5 +320,6 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    if(Math.abs(dx)>55&&!preview.querySelector('.zoom'))show(index-Math.sign(dx))
  }
  el('zoom').onclick=()=>preview.querySelector('img')?.click()
+ if(ownerView)ownerView.reloadGallery=()=>{tag='';return refresh()}
  refresh()
 })()
