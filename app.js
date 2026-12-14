@@ -163,6 +163,7 @@
    const name=visitorName(nameField.value);
    if(!name){nameField.setCustomValidity("Enter a name using letters, spaces, hyphens, periods or apostrophes.");nameField.reportValidity();return}
    rememberName(name);
+   nameField.value="";
    $("#aiChatInput").focus();
  });
  showVisitor(null);
@@ -377,7 +378,7 @@
  const setAiOfflineChoices=show=>{if(aiOfflineChoices)aiOfflineChoices.hidden=!show;};
  $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
- let aiChatHistory=[],aiChatSending=false;
+ let aiChatHistory=[],aiChatSending=false,guideRetryAt=0;
  const cleanAiReply=value=>String(value).replace(/\r\n?/g,"\n").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/[—–]/g,", ").replace(/^\s*#{1,6}\s+/gm,"").replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/gm,"").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,"$1 ($2)").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/__([^_\n]+)__/g,"$1").replace(/\*([^*\n]+)\*/g,"$1").replace(/`([^`\n]+)`/g,"$1").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
  const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=role==="bot"?cleanAiReply(message):message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
  const openAiChat=()=>{
@@ -493,17 +494,35 @@
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!aiChatSend)return;
+  // Consume only the submitted draft. A later response must never erase new typing.
+  aiChatInput.value="";
+  aiChatInput.dispatchEvent(new Event("input",{bubbles:true}));
   aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
-  if(!linked){
-    const intro=message.match(/^(?:my name is|call me|ako si|ang pangalan ko ay)\s+([^.!?]+)[.!]?$/iu);
-    const name=visitorName(intro?.[1]||nameField?.value);
-    if(name&&nameForm&&!nameForm.hidden)rememberName(name);
-  }
+  const ph=/\b(ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta|ako|agad|wala|tanong|lang)\b/i.test(message);
   addAiChatMessage("user",message);
   setAiOfflineChoices(false);
+  if(aiChatStatus)aiChatStatus.textContent="Public portfolio";
   try{
-   const ph=/\b(ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta)\b/i.test(message);
+   const intro=message.match(/^(?:my name is|call me|ako si|ang pangalan ko ay)\s+([^.!?]+)[.!]?$/iu);
+   const typedName=!linked&&!nameForm?.hidden?visitorName(nameField?.value):"";
+   const name=visitorName(intro?.[1])||typedName;
+   if(!linked&&name){rememberName(name);if(nameField)nameField.value=""}
    const local=localGuide(message,ph);
+   const repeatedName=displayName&&message.toLowerCase()===displayName.toLowerCase();
+   const handle=!linked&&!displayName&&!local&&/^akosi\p{L}{2,30}$/iu.test(message);
+   if((intro&&visitorName(intro[1]))||repeatedName||handle){
+    if(handle)rememberName(message);
+    addAiChatMessage("bot",ph||handle?"Kumusta! Ano ang gusto mong malaman tungkol kay Edcar?":"Welcome! What would you like to know about Edcar?");
+    return;
+   }
+   if(/^(?:thanks|thank you|salamat|ok|okay|salamat po|thank you po)[.! ]*$/i.test(message)){
+    addAiChatMessage("bot",ph||/salamat/i.test(message)?"Walang anuman.":"You’re welcome.");
+    return;
+   }
+   if(/\b(?:wal[aá] pa(?:ng| kong)? tanong|reach agad|limit agad|bakit (?:may |ang )?limit|usage limit|rate limit|quota exceeded)\b/i.test(message)){
+    addAiChatMessage("bot",ph?"Walang bawas sa AI quota ang pagbati at mga sagot mula sa page. Subukan ang CV, trabaho, gallery o contact.":"Greetings and local portfolio answers do not use AI quota. Try CV, work experience, photos or contact.");
+    return;
+   }
    if(local?.answer&&(local.id.endsWith(".html")||document.getElementById(local.id))){
      const answer=local.answer;
      aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
@@ -515,10 +534,10 @@
      link.onclick=()=>{aiPanel.hidden=true};
      aiChatMessages.lastElementChild.append(link);
      aiChatMessages.scrollTop=aiChatMessages.scrollHeight;
-     aiChatInput.value="";
      if(aiChatStatus)aiChatStatus.textContent="Public portfolio";
      return;
    }
+   if(Date.now()<guideRetryAt)throw new Error("Guide cooling down");
    if(!client||navigator.onLine===false){
     addAiChatMessage("bot",ph?"Offline ang AI. Subukan ang CV, trabaho, gallery o contact.":"AI is offline. Ask about the CV, work history, photos or contact options.");
     return;
@@ -535,25 +554,31 @@
     result=await Promise.race([request,deadline]);
    }finally{clearTimeout(timer);pending.remove()}
    const {data,error}=result;
-   if(error){
-    let serverMessage="";
-    try{if(error.context&&typeof error.context.clone==="function"){const detail=await error.context.clone().json();serverMessage=String(detail?.error||"");}}catch(e){}
-    throw new Error(serverMessage||error.message||"AI request failed.");
+   if(error||data?.error){
+    const status=error?.context?.status||data?.providerStatus;
+    if(status===429)guideRetryAt=Date.now()+30000;
+    throw new Error("Detailed reply unavailable");
    }
-   if(data?.error)throw new Error(data.error);
    const answer=cleanAiReply(data?.answer||"I did not receive a response. Please try again.");
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
-   aiChatInput.value="";
    setAiOfflineChoices(false);
    if(aiChatStatus)aiChatStatus.textContent=({anonymous:"Guest · Brief answers",named:"Named visitor · Standard answers",authenticated:"Connected account · Detailed answers"}[data.accessLevel]||"Public portfolio guide")+" · "+(data.model||"Gemini");
   }catch(error){
-   const detail=String(error?.message||"");
-   const lower=detail.toLowerCase();
-   const friendly=detail==="Guide timeout"?"The detailed check took too long. Please retry or ask a shorter question.":detail.includes("429")||lower.includes("quota")||lower.includes("limit reached")||lower.includes("free tier limit")||lower.includes("non-2xx")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"The AI assistant is temporarily unavailable. Please try again later.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
-   addAiChatMessage("bot",friendly);
-   if(aiChatStatus)aiChatStatus.textContent=friendly;
-   setAiOfflineChoices(true);
+   const slow=error?.message==="Guide timeout";
+   const reason=ph?(slow?"Matagal ang detalyadong sagot.":"Pansamantalang hindi available ang detalyadong sagot."):(slow?"The detailed reply took too long.":"Detailed replies are temporarily unavailable.");
+   addAiChatMessage("bot",reason+(ph?" Piliin ang paksa sa ibaba.":" Choose a portfolio topic below."));
+   const bubble=aiChatMessages.lastElementChild;
+   for(const [id,label] of [["professional",ph?"Trabaho":"Experience"],["documents","CV"],["those-times",ph?"Mga larawan":"Photos"],["contact","Contact"]]){
+    if(!document.getElementById(id))continue;
+    const link=document.createElement("a");
+    link.href="#"+id;link.textContent=label;
+    link.style.cssText="display:inline-block;margin:6px 5px 0 0;padding:8px;background:white;color:#153552!important;-webkit-text-fill-color:#153552!important;text-decoration:underline";
+    link.onclick=()=>{aiPanel.hidden=true};
+    bubble.append(link);
+   }
+   aiChatMessages.scrollTop=aiChatMessages.scrollHeight;
+   if(aiChatStatus)aiChatStatus.textContent="Public portfolio";
   }finally{
    aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=false;aiChatInput?.focus();
   }
