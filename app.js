@@ -114,10 +114,63 @@
  };
  documentAccessModal?.querySelectorAll("[data-close-document-auth]").forEach(button=>button.addEventListener("click",closeDocumentAccess));
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&documentAccessModal&&!documentAccessModal.hidden)closeDocumentAccess();});
+ const greeting=$("#chatGreeting"),nameForm=$("#chatNameForm"),nameField=$("#chatName"),optional=$("#chatOptional"),authStatus=$("#chatAuthStatus");
+ const visitorName=value=>{
+   const s=String(value||"").trim().replace(/\s+/g," ");
+   return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,59}$/u.test(s)?s:"";
+ };
+ let displayName="",linked=false,availability=null;
+ try{displayName=visitorName(sessionStorage.getItem("chat-preferred-name"))}catch{}
+ function showVisitor(user){
+   if(!greeting)return;
+   const meta=user?.user_metadata||{};
+   linked=!!user;
+   const name=visitorName(meta.full_name||meta.name||meta.preferred_username)||displayName;
+   greeting.textContent=name?"Welcome, "+name+". How can I help you?":linked?"Welcome. Your account is connected.":"Welcome. What should I call you?";
+   optional.hidden=linked;
+   nameForm.hidden=linked||!!name;
+ }
+ function rememberName(name){
+   displayName=name;
+   try{sessionStorage.setItem("chat-preferred-name",name)}catch{}
+   showVisitor(null);
+ }
+ nameField?.addEventListener('input',()=>nameField.setCustomValidity(''));
+ nameForm?.addEventListener('submit',e=>{
+   e.preventDefault();
+   const name=visitorName(nameField.value);
+   if(!name){nameField.setCustomValidity("Enter a name using letters, spaces, hyphens, periods or apostrophes.");nameField.reportValidity();return}
+   rememberName(name);
+   $("#aiChatInput").focus();
+ });
+ showVisitor(null);
+ const providerNames={google:"Google",facebook:"Facebook",linkedin_oidc:"LinkedIn",twitter:"X"};
+ async function checkProviders(){
+   if(!authStatus)return;
+   if(!client){authStatus.textContent="Social sign-in is unavailable.";return}
+   try{
+     const r=await fetch(cfg.SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:cfg.SUPABASE_ANON_KEY},cache:"no-store"});
+     if(!r.ok)return;
+     availability=(await r.json()).external;
+     if(!availability)return;
+     const inactive=Object.keys(providerNames).filter(k=>availability[k]===false);
+     document.querySelectorAll("[data-oauth-provider]").forEach(button=>{
+       const key=button.dataset.oauthProvider;
+       if(!inactive.includes(key))return;
+       const label=providerNames[key]+" sign-in unavailable";
+       button.title=label;
+       button.setAttribute("aria-label",label);
+       if(button.dataset.oauthReturn==="chat")button.disabled=true;
+     });
+     if(inactive.length)authStatus.textContent="Sign-in unavailable for "+inactive.map(k=>providerNames[k]).join(", ")+".";
+   }catch{}
+ }
+ checkProviders();
  const updateDocumentAccess=(user)=>{
   const appMeta=user?.app_metadata||{};
   const linkedProviders=[appMeta.provider,...(Array.isArray(appMeta.providers)?appMeta.providers:[])].filter(Boolean);
   documentAuthUser=user&&linkedProviders.some(provider=>allowedDocumentProviders.has(provider))?user:null;
+  showVisitor(documentAuthUser);
   if(documentAuthUser)closeDocumentAccess();
  };
  const deliverDocument=async(type,action,button)=>{
@@ -232,7 +285,8 @@
     };
     const providerLabel=providerLabels[provider]||provider;
     const isDocumentGate=button.dataset.oauthReturn==="documents";
-    const messageTarget=isDocumentGate?documentAuthMessage:socialMessage;
+    const isChat=button.dataset.oauthReturn==="chat";
+    const messageTarget=isChat?authStatus:isDocumentGate?documentAuthMessage:socialMessage;
     if(messageTarget)messageTarget.textContent="Checking "+providerLabel+" sign-in availability...";
     // Public Auth settings prevent navigation to the raw "Unsupported provider" error page.
     // Network/settings errors are inconclusive, so retain the existing OAuth path.
@@ -244,23 +298,25 @@
       const settings=await settingsResponse.json();
       const enabled=settings?.external;
       if(enabled&&Object.prototype.hasOwnProperty.call(enabled,provider)&&enabled[provider]===false){
-       if(messageTarget)messageTarget.textContent=providerLabel+" sign-in is currently disabled. Contact the portfolio owner through the private inquiry form. Your document access remains protected.";
+       if(messageTarget)messageTarget.textContent=isChat?providerLabel+" sign-in is unavailable. Enter a name or continue as a guest.":providerLabel+" sign-in is currently disabled. Contact the portfolio owner through the private inquiry form. Your document access remains protected.";
        return;
       }
      }
     }catch(_unavailableSettings){/* An inconclusive configuration check must not block enabled providers. */}
     if(messageTarget)messageTarget.textContent="Connecting securely to "+providerLabel+"...";
     if(isDocumentGate&&pendingDocumentAction){try{sessionStorage.setItem("edcarsky-pending-document",JSON.stringify(pendingDocumentAction));}catch(e){}}
-    const returnHash=isDocumentGate?"#documents":"#contact";
+    if(isChat){try{sessionStorage.setItem("portfolio-chat-return",String(Date.now()));sessionStorage.removeItem("edcarsky-pending-document")}catch{} pendingDocumentAction=null}
+    const returnHash=isChat?"":isDocumentGate?"#documents":"#contact";
     const options={redirectTo:window.location.origin+window.location.pathname+returnHash};
     if(provider==="google")options.scopes="email profile";
     if(provider==="facebook")options.scopes="email public_profile";
     if(provider==="linkedin_oidc")options.scopes="openid profile email";
-    if(provider==="twitter")options.scopes="users.read tweet.read";
+    // Use the configured X provider default permissions.
     try{
      const {error}=await client.auth.signInWithOAuth({provider,options});
      if(error)throw error;
     }catch(error){
+     if(isChat){try{sessionStorage.removeItem("portfolio-chat-return")}catch{}}
      if(isDocumentGate){try{sessionStorage.removeItem("edcarsky-pending-document");}catch(e){}}
      if(messageTarget){
        const raw=String(error?.message||"");
@@ -303,7 +359,8 @@
   if(!aiPanel)return;
   aiPanel.hidden=false;
   if(sharePanel)sharePanel.hidden=true;
-  aiChatInput?.focus();
+  if(nameForm&&!nameForm.hidden)aiChatMessages.scrollTop=0;
+  if(!nameForm||nameForm.hidden)aiChatInput?.focus();
   checkAiAvailability();
  };
  const communityAiOpen=$("#communityAiOpen");
@@ -355,6 +412,11 @@
   })();
   return aiHealthCheck;
  };
+ try{
+  const back=Number(sessionStorage.getItem("portfolio-chat-return"));
+  sessionStorage.removeItem("portfolio-chat-return");
+  if(back&&Date.now()-back<900000)openAiChat();
+ }catch{}
  aiChatForm?.addEventListener("keydown",event=>{
   if(event.target!==aiChatInput||event.key!=="Enter"||event.shiftKey||event.isComposing)return;
   event.preventDefault();
@@ -372,10 +434,15 @@
   if(!message||aiChatSending||!client||!aiChatSend)return;
   // Metadata checks are diagnostic only: a GET failure must not block an actual POST.
   aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
+  if(!linked){
+    const intro=message.match(/^(?:my name is|call me|ako si|ang pangalan ko ay)\s+([^.!?]+)[.!]?$/iu);
+    const name=visitorName(intro?.[1]||nameField?.value);
+    if(name&&nameForm&&!nameForm.hidden)rememberName(name);
+  }
   addAiChatMessage("user",message);
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
   try{
-   const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:aiChatHistory}});
+   const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:!linked&&displayName?[{role:"user",text:"Call me "+displayName},...aiChatHistory.slice(-6)]:aiChatHistory}});
    if(error){
     let serverMessage="";
     try{if(error.context&&typeof error.context.clone==="function"){const detail=await error.context.clone().json();serverMessage=String(detail?.error||"");}}catch(e){}

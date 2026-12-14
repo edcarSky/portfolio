@@ -33,6 +33,11 @@
    preview.append(img)
    load(img,'photo')
  }
+ function category(raw){
+   const key=String(raw).trim().replace(/^#+/,'').replace(/\s+/g,' ').trim()
+   const alias={'ksa':'Saudi Arabia','saudiarabia':'Saudi Arabia','saudi arabia':'Saudi Arabia','riyadh':'Riyadh','office':'Office','travel':'Travel','corporate life':'Corporate Life','professional portraits':'Professional Portraits','personal memories':'Personal Memories','pandemic2020':'Pandemic 2020','pandemic 2020':'Pandemic 2020'}
+   return alias[key.toLowerCase()]||key
+ }
  function render(){
    queue.disconnect()
    clear(grid)
@@ -42,16 +47,16 @@
      ;[list[i],list[j]]=[list[j],list[i]]
    }
    el('filters').replaceChildren()
-   const tags=new Set(['','KSA','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags)])
+   const tags=new Set(['','Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags)])
    for(const name of tags){
      const b=document.createElement('button')
      b.className='tt-refresh'
-     b.textContent=name||'All Memories'
+     b.textContent=name?'#'+name:'All'
      b.setAttribute('aria-pressed',String(name===tag))
      b.onclick=()=>{tag=name;render();el('filters').querySelector('[aria-pressed=true]').focus()}
      el('filters').append(b)
    }
-   el('info').textContent=list.length?list.length+' '+(list.length===1?'photograph':'photographs'):all.length?'No photographs in this category yet.':'The first collection is awaiting publication.'
+   el('info').textContent=list.length?list.length+' '+(list.length===1?'photograph':'photographs'):all.length?'No photographs in this category yet.':'No photos published yet.'
    el('shuffle-only').disabled=list.length<2
    list.forEach((row,i)=>{
      const b=document.createElement('button'),img=new Image()
@@ -76,7 +81,7 @@
        if(data.length<500)break
      }
      if(run!==generation)return
-     all=rows
+     all=rows.map(r=>({...r,tags:r.tags.map(category).filter(Boolean)}))
      if(!all.some(r=>r.tags.includes(tag)))tag=''
      render()
    }catch{el('info').textContent='Gallery unavailable. Select Refresh memories to retry.'}
