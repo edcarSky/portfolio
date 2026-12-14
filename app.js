@@ -162,7 +162,10 @@
        button.setAttribute("aria-label",label);
        if(button.dataset.oauthReturn==="chat")button.disabled=true;
      });
-     if(inactive.length)authStatus.textContent="Sign-in unavailable for "+inactive.map(k=>providerNames[k]).join(", ")+".";
+     if(inactive.length===4){
+       optional.firstChild.textContent="You’re welcome to chat as a guest.";
+       authStatus.textContent="Social sign-in is currently unavailable.";
+     }else if(inactive.length)authStatus.textContent="Sign-in unavailable for "+inactive.map(k=>providerNames[k]).join(", ")+".";
    }catch{}
  }
  checkProviders();
@@ -442,6 +445,23 @@
   addAiChatMessage("user",message);
   if(aiChatStatus)aiChatStatus.textContent="Thinking...";
   try{
+   const galleryQuery=/\bthose times\b|\b(?:riyadh|ksa|saudi arabia)\b.*\b(?:gallery|photos?|pictures?|larawan|litrato|memories)\b|\b(?:gallery|photos?|pictures?|larawan|litrato|memories)\b.*\b(?:riyadh|ksa|saudi arabia)\b/i.test(message);
+   if(galleryQuery && $("#those-times") && !/\b(?:login|private|admin|oauth|secret|password|import|upload|api)\b/i.test(message)){
+     const ph=/\b(?:nasaan|nasan|saan|asan|paano|mga|larawan|litrato|tingnan|bakit|pwede|puwede)\b/i.test(message);
+     const count=$("#tt-grid").childElementCount;
+     const empty=$("#tt-info").textContent==="No photos published yet.";
+     const answer=(displayName&&!linked?displayName+", ":"")+(ph?"Nasa Section 06 ang Those Times, When in Riyadh, KSA. Piliin ang Those Times sa menu o gamitin ang link sa ibaba.":"Open Those Times in the main menu. Section 06, When in Riyadh, KSA, follows Professional Documents.")+
+       (empty?(ph?" Wala pang nailalathalang larawan.":" No photos have been published yet."):count?(ph?" Pumili ng kategorya para makita ang mga larawan.":" Choose a category to filter the photos."):"");
+     aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
+     addAiChatMessage("bot",answer);
+     const link=document.createElement("a");
+     link.href="#those-times";link.textContent=ph?"Buksan ang Those Times":"View Those Times";
+     link.style.cssText="display:block;margin-top:6px;color:#153552!important;-webkit-text-fill-color:#153552!important;background:white;padding:6px;text-decoration:underline;font-weight:700";
+     link.onclick=()=>{aiPanel.hidden=true;requestAnimationFrame(()=>$("#those-times").scrollIntoView())};
+     aiChatMessages.lastElementChild.append(link);
+     aiChatInput.value="";if(aiChatStatus)aiChatStatus.textContent="Portfolio guide · Section 06";
+     return;
+   }
    const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:!linked&&displayName?[{role:"user",text:"Call me "+displayName},...aiChatHistory.slice(-6)]:aiChatHistory}});
    if(error){
     let serverMessage="";
