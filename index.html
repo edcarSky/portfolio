@@ -765,7 +765,40 @@ html body #those-times #tt-shuffle-only{font-size:14px;padding:7px 12px}
 #those-times .tt-tile.wide img{object-position:50% 23%}
 #those-times .tt-tile img[data-scene="entrance"]{object-position:78% 30%}
 #tt-dialog .tt-preview{touch-action:pan-y pinch-zoom}
-</style></head>
+</style><style id="responsive-deck-20261215">
+#welcome .deck-controls{width:max-content!important;flex-wrap:nowrap!important;white-space:nowrap}
+#welcome .deck-picker{display:none}
+@media(max-width:1024px){
+ html body .program-announcement>a{color:#fff!important;text-decoration:underline!important;align-self:center}
+ #welcome{display:grid!important;grid-template-columns:minmax(0,1fr)}
+ #welcome .deck-slide{grid-area:1/1;display:flex!important;min-width:0}
+ #welcome .deck-slide[aria-hidden="true"]{visibility:hidden!important;pointer-events:none!important}
+ #welcome .deck-controls{padding:3px 5px!important;gap:2px!important;background:#102438!important;bottom:14px!important}
+ #welcome .deck-dot,#welcome .deck-status,#welcome .deck-side-navigation{display:none!important}
+ #welcome .deck-controls .deck-arrow{display:grid!important;place-items:center;width:44px!important;height:44px!important;font:26px/1 Arial!important;padding:0!important;color:white!important}
+ #welcome .deck-picker{display:block!important;width:94px;height:44px;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding:0;border:0;border-radius:24px;background:#d6e7f8;color:#102438;font:700 16px/1 system-ui;font-variant-numeric:tabular-nums;cursor:pointer}
+ #welcome .deck-controls :focus-visible{outline:2px solid white;outline-offset:1px}
+ #welcome .deck-slide,#welcome .deck-slide:first-child{height:auto!important;max-height:none!important;min-height:calc(100svh - 174px)!important;padding:26px clamp(16px,4vw,40px) 86px!important}
+ #welcome .deck-slide .hero-grid{display:block!important;height:auto!important;max-height:none!important;min-height:0!important;width:100%!important}
+ #welcome .deck-slide .hero-copy{max-width:100%!important;width:100%!important;min-width:0!important;overflow-wrap:anywhere}
+ #welcome .deck-slide .hero-copy h1{font-size:clamp(28px,9.5vw,48px)!important;line-height:1.06!important}
+ #welcome .hero-actions,#welcome .deck-actions{padding-inline:clamp(0px,calc(25vw - 80px),46px) 46px;flex-wrap:wrap!important}
+ #welcome .hero-copy .button{white-space:normal!important;height:auto!important;min-height:44px;max-width:100%;line-height:1.3!important}
+}
+@media(min-width:701px) and (max-width:1024px){
+ html body .site-header .menu-toggle{display:grid!important;place-items:center;width:44px;height:44px;background:#263746!important;color:white!important;border:1px solid #9aabba;border-radius:8px;margin-left:auto}
+ html body .site-header #mainNav{display:none!important;position:absolute!important;top:100%!important;left:0!important;width:100%!important;background:#263746!important;max-height:calc(100svh - 132px);overflow:auto;padding:10px 20px!important}
+ html body .site-header #mainNav.open{display:flex!important;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:2px!important}
+ html body .site-header #mainNav a{color:white!important;flex:none;min-height:42px;padding:10px!important}
+}
+@media(max-width:370px){html body>footer .copyright .rights-text{display:none!important}}
+@media(min-width:1025px) and (max-height:720px){
+ #welcome .deck-slide{height:auto!important;max-height:none!important;padding-bottom:82px!important}
+ #welcome .deck-slide .hero-grid{height:auto!important;max-height:none!important}
+}
+@media(min-width:951px) and (max-width:1024px){html body>footer .copyright .rights-text{display:none!important}html body>footer .footer-links{gap:5px!important}html body>footer .footer-links a{font-size:10px!important}}
+</style>
+</head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
   <strong>30-DAY PROGRAM · STRICTLY NO SELF-WATCHING ON MONETIZED CHANNELS</strong>
@@ -1313,7 +1346,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
   </div>
 </section>
 
-<footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a><a href="#" id="desktopViewLink">Desktop View</a><a href="#" id="mobileViewLink">Mobile View</a></div></div><div class="copyright"><span data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</span><span aria-hidden="true"> | </span>© <span id="year" data-current-year>2026</span> Edcar Aguirre Tenedero. All rights reserved. <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div><details class="mobile-footer-menu"><summary>More</summary><div class="mobile-footer-links"><span>Professional portfolio · Digital creator · Family storyteller</span><a href="#contact">Private inquiry</a><a href="admin.html">Admin</a><a href="#" onclick="document.getElementById('desktopViewLink').click();return false;">Desktop View</a><a href="#" onclick="document.getElementById('mobileViewLink').click();return false;">Mobile View</a></div></details></footer>
+<footer><div class="footer-main"><a class="wordmark footer-mark" href="#home" aria-label="edcarSky home"><span class="footer-profile-icon"><img src="https://edcarsky.github.io/portfolio/assets/edcar-profile.webp" alt="Edcar Tenedero profile photo"></span><span class="brand-lockup"><span>edcar<span class="muted-brand">Sky™</span></span><small class="brand-descriptor">Professional Portfolio</small></span></a><div class="footer-links"><a href="https://edcarsky.github.io/portfolio/privacy.html">Privacy Notice</a><a href="#contact" aria-label="Send a private inquiry"> Private inquiry</a><a href="https://edcarsky.github.io/portfolio/admin.html">Admin</a><a href="#" id="desktopViewLink">Desktop View</a><a href="#" id="mobileViewLink">Mobile View</a></div></div><div class="copyright"><span data-content-key="footer_tagline">Professional portfolio · Digital creator · Family storyteller</span><span aria-hidden="true"> | </span>© <span id="year" data-current-year>2026</span> Edcar Aguirre Tenedero.<span class="rights-text"> All rights reserved.</span> <span class="visitor-counter">Visitors: <span id="visitorCount">Loading</span></span><button type="button" id="themeRefresh" class="theme-refresh" aria-label="Change website color theme" title="Change color theme">↻</button></div><details class="mobile-footer-menu"><summary>More</summary><div class="mobile-footer-links"><span>Professional portfolio · Digital creator · Family storyteller</span><a href="#contact">Private inquiry</a><a href="admin.html">Admin</a><a href="#" onclick="document.getElementById('desktopViewLink').click();return false;">Desktop View</a><a href="#" onclick="document.getElementById('mobileViewLink').click();return false;">Mobile View</a></div></details></footer>
 <div class="floating-contact" aria-label="Quick contact and sharing">
   <button class="float-ai" id="aiDemoToggle" type="button" aria-label="Open edcarSky AI Assistant" title="Chat with edcarSky AI"><img class="ai-profile-icon" src="assets/edcar-profile.webp" alt=""><span class="ai-profile-spark" aria-hidden="true">✦</span></button>
   <a class="float-messenger" href="https://m.me/edcarSkyglive" data-copy-message data-messenger-direct aria-label="Messenger" title="Messenger"><img class="brand-icon" src="assets/social/messenger-ffffff.svg" alt="" aria-hidden="true"></a>
@@ -1350,7 +1383,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://edcarsky.github.io/portfolio/config.js"></script>
 
-<script src="https://edcarsky.github.io/portfolio/slides.js?v=20261214-borderless"></script>
+<script src="https://edcarsky.github.io/portfolio/slides.js?v=20261215-compact"></script>
 <script src="https://edcarsky.github.io/portfolio/app.js?v=20261214-home6"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261214-calendar-years" defer></script>
 <script id="responsive-view-switch-20261212">
