@@ -8,7 +8,11 @@ from urllib import error, request
 
 ORIGIN = "https://edcarsky.github.io/portfolio/"
 PROJECT = "https://cslsyziwxpnmgbatebda.supabase.co"
-EXPECTED_MARKER = "20261212-plain-chat2"
+from pathlib import Path
+source = Path(__file__).resolve().parents[1]
+homepage = (source / "index.html").read_text(encoding="utf-8")
+EXPECTED_MARKER = re.search(r'app\.js\?v=([\w.-]+)"', homepage).group(1)
+SLIDE_SCRIPT = re.search(r'slides\.js\?v=[\w.-]+"', homepage).group(0)
 failures = []
 
 def http(url, method="GET", payload=None, key=None, timeout=22):
@@ -43,9 +47,9 @@ try:
     check("Professional Recommendations container exists", 'id="testimonials"' in html)
     check("Add Recommendation control and private popup are published", 'id="addRecommendationButton"' in html and 'id="recommendationDialog"' in html)
     check("Professional social sharing banner metadata published", "assets/portfolio-social-preview.png" in html)
-    check("Five-slide script is referenced", "20261207-navigation1" in html)
+    check("Five-slide script is referenced", SLIDE_SCRIPT in html)
     status, js = http(ORIGIN + "app.js?v=" + EXPECTED_MARKER)
-    check("Production AI/OAuth script reachable", status == 200 and "Checking " in js and "/auth/v1/settings" in js, f"HTTP {status}")
+    check("Production AI/OAuth script reachable", status == 200 and "function localGuide(" in js and "portfolio-ai-chat" in js and js.strip() == (source / "app.js").read_text(encoding="utf-8").strip() and "/auth/v1/settings" in js, f"HTTP {status}")
 
     with open("config.js", encoding="utf-8") as file:
         config = file.read()
