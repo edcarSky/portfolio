@@ -416,7 +416,9 @@
   const reply=(id,en,tl)=>({id,answer:(ph&&tl)||en});
   if(/^(hello|hi|hey|kumusta|kamusta|help|good morning|good afternoon|good evening)( edcar| po)?$/.test(q))
    return reply("professional","Hi, I’m Edcar’s portfolio assistant. Ask about his experience, CV, projects or contact options.","Kumusta, ako ang portfolio assistant ni Edcar. Tanungin mo ako tungkol sa trabaho, CV o mga proyekto niya.");
-  const rest=q.replace(/\b(please|pls|po|ba|ko|mo|nya|niya|ni|ang|ng|mga|si|sa|yung|ano|anong|sino|paano|san|saan|nasan|nasaan|asan|patingin|makikita|makita|ilan|ilang|kailan|kelan|gaano|katagal|who|is|what|where|when|does|do|how|many|can|i|he|his|your|you|did|was|has|have|the|a|to|from|of|on|in|at|about|for|me|show|tell|find|get|open|view|see|edcar|aguirre|tenedero|edcarsky)\b/g," ").replace(/\s+/g," ").trim();
+  if(/^(?:what is |tell me about |describe |about |ano ang |ano ba ang )?(?:(?:edcar s |edcar |edcarsky |this |the |your |professional |ang |online )*portfolio)(?: about| ni edcar)?$/.test(q))
+   return reply("professional","Edcar Aguirre Tenedero’s portfolio covers executive support, operations, digital projects and Team edcarSky. Visit Professional Profile for his experience.","Makikita rito ang karanasan ni Edcar sa executive support, operations, paggawa ng content at Team edcarSky.");
+  const rest=q.replace(/\b(please|pls|po|ba|pwede|puwede|bang|pano|panu|nga|more|give|share|look|check|read|link|links|iaccess|makakakuha|makahanap|makuha|kumuha|tungkol|us|ko|mo|nya|niya|ni|ang|ng|mga|si|sa|yung|ano|anong|sino|paano|san|saan|nasan|nasaan|asan|patingin|makikita|makita|ilan|ilang|kailan|kelan|gaano|katagal|who|is|what|where|when|does|do|how|many|can|i|he|his|your|you|did|was|has|have|the|a|to|from|of|on|in|at|about|for|me|show|tell|find|get|open|view|see|edcar|aguirre|tenedero|edcarsky)\b/g," ").replace(/\s+/g," ").trim();
   if((!rest&&/\b(edcar|edcarsky|tenedero)\b/.test(q)&&!/\b(where|when|saan|kailan|how|many|what|did)\b/.test(q))||/^(profile|background|bio|full name|pangalan)$/.test(rest)||q==="who are you")
    return reply("professional","I’m Edcar’s portfolio assistant. Edcar Aguirre Tenedero works in executive support, operations and digital content creation.","Ako ang portfolio assistant ni Edcar Aguirre Tenedero. Kabilang sa trabaho niya ang executive support, operations at paggawa ng digital content.");
   const matches=roles.filter(([key])=>(" "+q+" ").includes(" "+key+" "));
@@ -425,6 +427,9 @@
    if(/^(?:(?:job|role|work|worked|trabaho|position|experience|dates?|start|end|years?|long|duties|responsibilities|ginawa|company|co|group|software|development|services|medical|claims|settlement|and|for|riyadh|philippines|inc|remote|naging|nagtrabaho)\s*)*$/.test(rest.replace(key,"").trim()))
     return reply("career/index.html",org+". "+role+", "+date.replace(" – "," to ")+". "+summary);
   }
+  if(/^(?:job search(?: center)?|jobs?|find jobs|vacancies|job openings|hanap trabaho)$/.test(rest))
+   return reply("job-search.html","Open Job Search to search worldwide vacancies. Live listings require internet access.","Buksan ang Job Search para maghanap ng trabaho. Kailangan ng internet para sa bagong listahan.");
+  if(/^(?:privacy|privacy notice|privacy policy)$/.test(rest))return reply("privacy.html","Open the Privacy Notice to review how the site handles visitor information.");
   if(/^(?:youtube|facebook|instagram|tiktok|x|social media)(?: channel| profile| account| links?)?$/.test(rest))return reply("social","Open Different platforms for YouTube, Facebook, TikTok, Instagram and X.");
   if(/^(?:team )?(?:milestones|channels (?:assisted|helped|supported|monetized)|monetized channels|natulungan channels|channels natulungan)$/.test(rest))
    return reply("community","Team edcarSky reports helping 3,000+ channels, including 200+ supported through monetization. See Team edcarSky Milestones.");
@@ -433,11 +438,11 @@
   if(/^(?:professional )?(?:skills|qualifications|expertise|competencies|kakayahan|technical skills|it support|hr|payroll|technical support)$/.test(rest))
    return reply("professional","Edcar’s experience covers executive support, project coordination, HR records, payroll assistance, claims support and desktop troubleshooting.");
   if(/\b(when|kailan|kelan|ilan|how many|ilang)\b/.test(q)&&!/\b(years|taon)\b/.test(q))return;
-  if(/^(?:(?:experience|work|working|worked|years?|long|career|history|professional|skills|qualifications|karanasan|taon|trabaho|nagtrabaho|riyadh|saudi|arabia|ksa|overseas|abroad|ofw|total|executive|assistant|operations|administration) ?)+$/.test(rest))
+  if(/^(?:(?:experience|work|working|worked|employment|background|years?|long|career|history|professional|skills|qualifications|karanasan|taon|trabaho|nagtrabaho|riyadh|saudi|arabia|ksa|overseas|abroad|ofw|total|executive|assistant|operations|administration) ?)+$/.test(rest))
    return reply("professional",guideCopy("professional_intro")+" His work includes executive support, administration and operations.");
   if(/^(current (job|role|work|position)|trabaho ngayon|ngayon trabaho|currently working)$/.test(rest))
    return reply("career/index.html",roles.slice(0,2).map(([,role,org,date])=>org+", "+role+", "+date.replace(" – "," to ")+".").join(" "));
-  if(/\b(cv|resume|cover letter|curriculum vitae|credentials|documents?)\b/.test(rest)&&/^(?:(?:cv|resume|cover|letter|curriculum|vitae|credentials|documents?|professional|access|download|makukuha|kukunin|kuha|ma|mag|and|link|copy|read) ?)+$/.test(rest))
+  if(/\b(cv|resume|cover letter|curriculum vitae|credentials|documents?)\b/.test(rest)&&/^(?:(?:cv|resume|cover|letter|curriculum|vitae|credentials|documents?|professional|access|download|makukuha|kukunin|kuha|ma|mag|and|copy|pdf|makita|idownload) ?)+$/.test(rest))
    return reply("documents","Choose View or Download under Professional Documents for the CV or cover letter. Complete the identity check if prompted.","Sa Professional Documents, piliin ang View o Download para sa CV o cover letter. Sundin ang identity check kung hihingin.");
   if(/^(?:(?:contact|reach|hire|inquiry|message|send|messenger|whatsapp|viber|telegram|makontak|makausap|kontakin|makakausap|makipag|ugnayan|connect|makipagcontact|him|direct|collaborate|details|info) ?)+$/.test(rest))
    return reply("contact","Use the contact section to reach Edcar. For a job inquiry, include the role and location.","Sa Contact, pumili ng paraan para makausap si Edcar. Para sa alok na trabaho, isama ang posisyon at lugar.");
@@ -451,7 +456,7 @@
    return reply("social","Find Edcar’s public social profiles and channel links under Different platforms.");
   if(/^(creator|videos?|selected work|projects?|content creator|digital creator|samples?)$/.test(rest))return reply("creator",guideCopy("creator_intro"));
   if(/^(testimonials?|reviews?|recommendations?|feedback)$/.test(rest))return reply("recommendations","Read published recommendations or submit feedback in Recommendations.");
-  if(/^(job search|job search center|jobs?|career center|business center|business|opportunities)$/.test(rest))return reply("career-business-centers","Open the Career and Business Centers for career information and business opportunities.");
+  if(/^(career center|business center|business|opportunities)$/.test(rest))return reply("career-business-centers","Open the Career and Business Centers for career information and business opportunities.");
   if(/^(ai|ai technologies|artificial intelligence|use ai)$/.test(rest))return reply("ai-technologies","Edcar uses AI for planning, research, editing and thumbnail concepts, with human review.");
   if(/^(personal journey|journey|story|life story)$/.test(rest))return reply("journey",guideCopy("journey_intro"));
   // Match exact phrases only in editorial paragraphs, never forms or visitor content.
@@ -499,12 +504,12 @@
   try{
    const ph=/\b(ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta)\b/i.test(message);
    const local=localGuide(message,ph);
-   if(local?.answer&&(!local.id.startsWith("career/")?document.getElementById(local.id):true)){
+   if(local?.answer&&(local.id.endsWith(".html")||document.getElementById(local.id))){
      const answer=local.answer;
      aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
      addAiChatMessage("bot",answer);
      const link=document.createElement("a");
-     link.href=local.id.startsWith("career/")?local.id:"#"+local.id;
+     link.href=local.id.endsWith(".html")?local.id:"#"+local.id;
      link.textContent=ph?"Tingnan ang detalye":"View details";
      link.style.cssText="display:block;margin-top:6px;color:#153552!important;-webkit-text-fill-color:#153552!important;background:white;padding:6px;text-decoration:underline;font-weight:700";
      link.onclick=()=>{aiPanel.hidden=true};
