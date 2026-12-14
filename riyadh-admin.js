@@ -20,7 +20,7 @@ window.startRiyadhImporter = async db=>{
  <p>06 / Those Times · When in Riyadh, KSA</p>
  <p>Select photos in Google Photos and choose Done. The portfolio server retrieves your selection for private viewing in this tab. Previews disappear on reload. Only Save as Draft or Publish Selected stores a portfolio copy. Your Google originals stay unchanged.</p>
  <fieldset><div class="row-actions"><button id="ri-connect" class="primary" disabled>Connect Google Photos</button><button id="ri-pick" disabled>Select Photos</button><button id="ri-stop" disabled>Disconnect</button></div>
- <p id="ri-state">Google Photos disconnected</p>
+ <p id="ri-state" role="status">Google Photos disconnected</p>
  <p id="ri-picker"></p>
  <div class="row-actions"><button id="ri-import" disabled>Retry Preview</button><button id="ri-all">Select All</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
  <p>Review each photo at full size. Publish solo photos only. Check for visible IDs, documents and personal information. Enter verified details only. Separate categories with commas.</p>
@@ -47,15 +47,23 @@ window.startRiyadhImporter = async db=>{
  const cards=new Map(), hashes=new Set()
  let token='',expires=0,session='',pending=[],timer,expiry,client,run=0
  const say=t=>el('state').textContent=t
- const api=async(path,method='GET')=>{
+ const api=async(action,id='',pageToken='')=>{
    if(!token||Date.now()>=expires)throw Error('Reconnect Google Photos.')
-   const r=await fetch('https://photospicker.googleapis.com/v1/'+path,{method,headers:{Authorization:'Bearer '+token,...(method==='POST'?{'Content-Type':'application/json'}:{})},body:method==='POST'?'{}':undefined})
-   if(!r.ok)throw Error('Google Photos '+r.status+'. Check consent, test user and Picker API, then reconnect.')
-   return r.json()
+   const {data,error}=await db.functions.invoke('riyadh-photo',{body:{action,id,pageToken,token}})
+   if(error){
+     const status=error.context?.status
+     throw Error(status===401||status===403?'Owner session unavailable. Sign in to Portfolio Admin again.':'The photo service could not be reached. Try again.')
+   }
+   if(data?.pickerError){
+     const reasons={401:'Google authorization expired. Reconnect Google Photos.',403:'Google denied Photos access. Check the permitted Google account and Picker API.',404:'This selection expired. Select photos again.',429:'Google is busy. Please retry in a moment.'}
+     if(data.reason==='SERVICE_DISABLED')throw Error('Enable the Google Photos Picker API in the OAuth project.')
+     throw Error(reasons[data.pickerError]||'Google Photos request failed ('+data.pickerError+').')
+   }
+   return data
  }
  const endSession=()=>{
    clearTimeout(timer);run++
-   if(session)api('sessions/'+encodeURIComponent(session),'DELETE').catch(()=>{})
+   if(session)api('close',session).catch(()=>{})
    session='';pending=[];el('picker').replaceChildren();el('import').disabled=true
  }
  function disconnect(revoke){
@@ -74,7 +82,7 @@ window.startRiyadhImporter = async db=>{
     scope:'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',include_granted_scopes:false,
     error_callback:()=>say('Sign-in interrupted. Allow popups and retry.'),
     callback:r=>{
-      if(!r.access_token){say('Authorization declined. Reconnect to retry.');return}
+      if(!r.access_token){say(r.error==='access_denied'?'Google permission was declined. Reconnect using an allowed test account.':'Google sign-in failed. Reconnect to retry.');return}
       token=r.access_token;expires=Date.now()+Number(r.expires_in)*1000
       expiry=setTimeout(()=>disconnect(false),Number(r.expires_in)*1000)
       el('pick').disabled=el('stop').disabled=false
@@ -85,18 +93,25 @@ window.startRiyadhImporter = async db=>{
  }
  document.head.append(script)
  el('connect').onclick=()=>{disconnect(false);client.requestAccessToken()}
- const ms=(v,d)=>parseFloat(v)*1000||d
+ const ms=(v,d)=>Number.isFinite(parseFloat(v))?parseFloat(v)*1000:d
  async function poll(n,until,wait){
    if(n!==run)return
    try{
-     if(Date.now()>until)throw Error('Selection expired. Choose Select Photos again.')
-     const s=await api('sessions/'+encodeURIComponent(session))
+     if(Date.now()>=until)throw Error('Selection expired. Choose Select Photos again.')
+     const s=await api('status',session)
      if(n!==run)return
-     if(!s.mediaItemsSet){timer=setTimeout(()=>poll(n,until,wait),ms(s.pollingConfig?.pollInterval,wait));return}
+     if(!s.mediaItemsSet){
+       const remaining=ms(s.pollingConfig?.timeoutIn,until-Date.now())
+       const deadline=Math.min(until,Date.now()+remaining)
+       if(remaining<=0)throw Error('Selection expired.')
+       const interval=Math.max(1000,ms(s.pollingConfig?.pollInterval,wait))
+       timer=setTimeout(()=>poll(n,deadline,interval),interval)
+       return
+     }
      const items=[]
      let page=''
      do{
-       const data=await api('mediaItems?'+new URLSearchParams({sessionId:session,...(page?{pageToken:page}:{})}))
+       const data=await api('list',session,page)
        items.push(...(data.mediaItems||[]).filter(x=>x.type==='PHOTO'))
        page=data.nextPageToken
      }while(page&&n===run)
@@ -110,17 +125,21 @@ window.startRiyadhImporter = async db=>{
  el('pick').onclick=async()=>{
    endSession()
    const n=run
+   say('Opening Google Photos…')
    const win=window.open('about:blank','_blank')
    if(win)win.opener=null
    try{
-     const s=await api('sessions','POST')
+     const s=await api('create')
      if(n!==run){win?.close();return}
      session=s.id
      const link=document.createElement('a')
-     link.href=s.pickerUri;link.target='_blank';link.rel='noopener';link.textContent='Open Google Photos Picker'
+     const picker=new URL(s.pickerUri)
+     if(picker.protocol!=='https:'||picker.hostname!=='photos.google.com')throw Error('Invalid Google Photos Picker address.')
+     picker.pathname=picker.pathname.replace(/\/$/,'')+'/autoclose'
+     link.href=picker.href;link.target='_blank';link.rel='noopener';link.textContent='Open Google Photos Picker'
      el('picker').replaceChildren(link)
-     if(win)win.location.href=s.pickerUri
-     say('Select photos in Google Photos, choose Done, then return here.')
+     if(win)win.location.href=picker.href
+     say(win?'Choose photos and press Done. Your private preview will appear here.':'Open the Google Photos Picker link below, choose photos and press Done.')
      const wait=ms(s.pollingConfig?.pollInterval,5000)
      const until=Date.now()+ms(s.pollingConfig?.timeoutIn,600000)
      timer=setTimeout(()=>poll(n,until,wait),wait)
@@ -186,6 +205,7 @@ window.startRiyadhImporter = async db=>{
  }
  const previewSelection=()=>busy(async()=>{
    const retry=[]
+   let reason=''
    let added=0,skipped=0,i=0
    for(const item of pending){
      msg('Preparing photo '+(++i)+' of '+pending.length)
@@ -196,11 +216,15 @@ window.startRiyadhImporter = async db=>{
        const photo=await resize(file,2048),thumb=await resize(photo,520)
        add({id:crypto.randomUUID(),tags:[]},{fingerprint,filename:item.mediaFile.filename,google_time:item.createTime},photo,thumb)
        added++
-     }catch{retry.push(item)}
+     }catch(e){
+       const status=e.context?.status
+       reason=status===401?'Reconnect Google Photos and sign in again if prompted.':status===403?'Sign in to Portfolio Admin again.':status===422?'Google could not deliver this photo. Select it again.':'Choose Retry Preview or reconnect and select again.'
+       retry.push(item)
+     }
    }
    pending=retry
    if(!retry.length){endSession();say('Private preview complete. No new photos saved or published.')}else say('Some previews failed. Choose Retry Preview.')
-   msg(added+' previews, '+skipped+' duplicates, '+retry.length+' failed.'+(retry.length?' Choose Retry Preview or reconnect and select again.':' Click a preview to enlarge it.'))
+   msg(added+' previews, '+skipped+' duplicates, '+retry.length+' failed.'+(retry.length?' '+reason:' Click a preview to enlarge it.'))
  })
  el('import').onclick=previewSelection
  const paths=id=>[id+'/photo.webp',id+'/thumb.webp']
