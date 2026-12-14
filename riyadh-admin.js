@@ -20,6 +20,8 @@ window.startRiyadhImporter = async db=>{
  <p>06 / Those Times · When in Riyadh, KSA</p>
  <p>Select photos in Google Photos and choose Done. The portfolio server retrieves your selection for private viewing in this tab. Previews disappear on reload. Only Save as Draft or Publish Selected stores a portfolio copy. Your Google originals stay unchanged.</p>
  <fieldset><div class="row-actions"><button id="ri-connect" class="primary" disabled>Connect Google Photos</button><button id="ri-pick" disabled>Select Photos</button><button id="ri-stop" disabled>Disconnect</button></div>
+ <button id="ri-view-all" type="button">All · View with Google Photos</button>
+ <p>For private viewing, choose Google Photos, review each solo photo and tick its review box. Add a year and categories in Edit Details to include them in filters. No saving required.</p>
  <p id="ri-state" role="status">Google Photos disconnected</p>
  <p id="ri-picker"></p>
  <div class="row-actions"><button id="ri-import" disabled>Retry Preview</button><button id="ri-all">Select All</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
@@ -198,6 +200,52 @@ window.startRiyadhImporter = async db=>{
  el('clear').onclick=()=>cards.forEach(c=>c.check.checked=false)
  el('remove').onclick=()=>selected().filter(c=>c.photo).forEach(remove)
  el('check').onclick=()=>msg(hashes.size+' distinct photo fingerprints. Exact repeats are skipped during preview.')
+ const gallery=document.getElementById('ri-gallery')
+ const panel=document.getElementById('tt-private')
+ if(gallery&&panel){
+   root.after(gallery)
+   panel.getReviewed=()=>[...cards.values()].filter(c=>c.photo&&c.solo.checked&&!c.row.published).map(c=>({
+     id:c.row.id,privateBlob:c.photo,caption:c.fields.caption.value,taken:c.fields.taken.value,
+     tags:c.fields.tags.value.split(',').map(t=>t.trim().replace(/^#+/,'')).filter(Boolean)
+   }))
+   el('view-all').onclick=async()=>{
+     if(!panel.getReviewed().length){
+       if([...cards.values()].some(c=>c.photo)){msg('Review a solo photo and tick its review box first.');return}
+       if(token)el('pick').click()
+       else if(client)el('connect').click()
+       else say('Waiting for Google sign-in. If unavailable, reload this page.')
+       return
+     }
+     gallery.hidden=false
+     if(panel.reloadGallery)await panel.reloadGallery()
+     else if(!gallery.dataset.loading){
+       gallery.dataset.loading='1'
+       const js=document.createElement('script')
+       js.src='those-times.js?v=9'
+       js.onerror=()=>{delete gallery.dataset.loading;panel.textContent='Unable to load gallery. Try again.'}
+       document.head.append(js)
+     }
+     gallery.scrollIntoView({block:'start'})
+   }
+   const invalidate=()=>{
+     if(gallery.hidden)return
+     gallery.hidden=true
+     document.getElementById('tt-dialog')?.close()
+     panel.reloadGallery?.()
+   }
+   root.addEventListener('change',invalidate)
+   el('cards').addEventListener('change',e=>{
+     if(e.target.type==='checkbox')el('view-all').textContent='All · View with Google Photos ('+panel.getReviewed().length+')'
+   })
+   const showAll=document.createElement('button')
+   showAll.type='button'
+   showAll.textContent='View in All'
+   showAll.onclick=()=>el('view-all').click()
+   el('cards').before(showAll)
+   if(location.hash==='#riyadh-import')root.scrollIntoView()
+   root.addEventListener('click',e=>{if(['ri-remove','ri-stop','ri-publish','ri-delete','ri-hide','ri-save'].includes(e.target.id))invalidate()})
+   db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()})
+ }else el('view-all').hidden=true
  const busy=async work=>{
    const fs=root.querySelector('fieldset')
    fs.disabled=true
