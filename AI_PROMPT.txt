@@ -505,3 +505,7 @@ Test source, deployment, browser layout and real model replies separately. A Gem
 2026-12-12 OWNER LOCK: Working AI chat confirmed by owner. Do not modify Gemini backend, model, prompts, language rules, response formatting, or chat request logic without explicit owner authorization. UI viewport and separate authenticated attachment workflow only.
 
 2026-12-12 18:51 PHT OWNER FREEZE: Preserve application baseline f6988f95cd860d6e86a3ddba33ad15ee219e31e3 and AI Edge Function v17. No further application modifications without explicit owner approval. Verify build, deployment and actual functionality; do not claim working based on commit alone. Pending attachment, speed optimization, security dashboard and mobile messaging verification remain open.
+
+
+2026-12-14 10:49 PHT OWNER FREEZE
+Preserve the existing application at commit a2da12ddcdbf8d82f9dc3832449667b42847f0d5 and deployed AI Edge Function v18. Do not modify existing application files, design, navigation, privacy gate, chat, backend or database without explicit owner approval. Proposed expansion is planning only: separate case studies, creator results, technology showcase, hire-me and professional services pages, preferably in an isolated branch. No main-page integration until owner approves and testing passes. Pending live verification, OAuth, session email, attachments and speed optimization are not certified complete. This freeze is an owner instruction, not technical branch protection.
