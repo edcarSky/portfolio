@@ -16,13 +16,13 @@ window.startRiyadhImporter = async db=>{
  #ri-preview{max-width:92vw;background:white;border:none;border-radius:10px}
  #ri-preview img{display:block;max-width:84vw;max-height:75vh;object-fit:contain}
  </style>
- <h2>Google Photos Import Center</h2>
+ <h2>Google Photos · Private preview</h2>
  <p>06 / Those Times · When in Riyadh, KSA</p>
- <p>Only photos you choose pass through the portfolio server for preview. Save a private copy in Supabase or publish it on the public portfolio. Delete removes the portfolio copy. Your Google originals stay unchanged.</p>
+ <p>Select photos in Google Photos and choose Done. The portfolio server retrieves your selection for private viewing in this tab. Previews disappear on reload. Only Save as Draft or Publish Selected stores a portfolio copy. Your Google originals stay unchanged.</p>
  <fieldset><div class="row-actions"><button id="ri-connect" class="primary" disabled>Connect Google Photos</button><button id="ri-pick" disabled>Select Photos</button><button id="ri-stop" disabled>Disconnect</button></div>
  <p id="ri-state">Google Photos disconnected</p>
  <p id="ri-picker"></p>
- <div class="row-actions"><button id="ri-import" disabled>Import Selected</button><button id="ri-all">Select All</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
+ <div class="row-actions"><button id="ri-import" disabled>Retry Preview</button><button id="ri-all">Select All</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
  <p>Review each photo at full size. Publish solo photos only. Check for visible IDs, documents and personal information. Enter verified details only. Separate categories with commas.</p>
  <div class="row-actions"><button id="ri-save">Save as Draft</button><button id="ri-publish" class="primary">Publish Selected</button><button id="ri-hide">Unpublish</button><button id="ri-remove">Remove Selected Previews</button><button id="ri-delete">Delete Saved Copies</button></div>
  <p role="status" id="ri-msg"></p>
@@ -102,8 +102,9 @@ window.startRiyadhImporter = async db=>{
      }while(page&&n===run)
      if(n!==run)return
      pending=items;el('picker').replaceChildren()
-     say(items.length+' photos selected. Choose Import Selected for private previews.')
+     say(items.length?'Preparing your private preview.':'No photos selected.')
      el('import').disabled=!items.length
+     if(items.length)await previewSelection()
    }catch(e){if(n===run)say(e.message+' Retry with Select Photos.')}
  }
  el('pick').onclick=async()=>{
@@ -177,13 +178,13 @@ window.startRiyadhImporter = async db=>{
  el('all').onclick=()=>cards.forEach(c=>c.check.checked=true)
  el('clear').onclick=()=>cards.forEach(c=>c.check.checked=false)
  el('remove').onclick=()=>selected().filter(c=>c.photo).forEach(remove)
- el('check').onclick=()=>msg(hashes.size+' distinct photo fingerprints. Exact repeats are skipped during import.')
+ el('check').onclick=()=>msg(hashes.size+' distinct photo fingerprints. Exact repeats are skipped during preview.')
  const busy=async work=>{
    const fs=root.querySelector('fieldset')
    fs.disabled=true
    try{await work()}catch(e){msg('Operation failed. '+(e.message||'Retry.'))}finally{fs.disabled=false}
  }
- el('import').onclick=()=>busy(async()=>{
+ const previewSelection=()=>busy(async()=>{
    const retry=[]
    let added=0,skipped=0,i=0
    for(const item of pending){
@@ -198,9 +199,10 @@ window.startRiyadhImporter = async db=>{
      }catch{retry.push(item)}
    }
    pending=retry
-   if(!retry.length)endSession()
-   msg(added+' previews, '+skipped+' duplicates, '+retry.length+' failed.'+(retry.length?' Retry Import Selected or reconnect and select again.':' Select previews to save or publish.'))
+   if(!retry.length){endSession();say('Private preview complete. No new photos saved or published.')}else say('Some previews failed. Choose Retry Preview.')
+   msg(added+' previews, '+skipped+' duplicates, '+retry.length+' failed.'+(retry.length?' Choose Retry Preview or reconnect and select again.':' Click a preview to enlarge it.'))
  })
+ el('import').onclick=previewSelection
  const paths=id=>[id+'/photo.webp',id+'/thumb.webp']
  async function save(c,published){
    const id=c.row.id

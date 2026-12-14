@@ -57,7 +57,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  function show(i){
    index=(i+list.length)%list.length
    const row=list[index]
-   el('caption').textContent=label(row)
+   el('caption').textContent=(fallback?'Other Riyadh memories · ':'')+label(row)
    el('count').textContent=(index+1)+' / '+list.length
    clear(preview)
    const img=new Image()
@@ -128,12 +128,16 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
    if(Array.isArray(saved))prior=saved.slice(0,12)
  }catch{}
+ let fallback=false,filtered=false
  function setBatches(){
    const rows=all.filter(r=>!tag||(years.includes(tag)?yearOf(r)===tag:r.tags.includes(tag)))
    const recent=new Set(tag?list.map(r=>r.id):prior)
    const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
+   fallback=!!tag&&!rows.length&&all.length>0
    let ordered
-   if(!tag){
+   if(fallback){
+     ordered=rotated(all.slice()).slice(0,12)
+   }else if(!tag&&!filtered){
      // Pick a fresh mix from the controlling uploads before later imports.
      const pool=rotated(rows.filter(r=>r.archive_copy))
      const fresh=pool.filter(r=>!recent.has(r.id))
@@ -144,9 +148,8 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      const seen=new Set(first.map(r=>r.id))
      ordered=first.concat(pool.filter(r=>!seen.has(r.id)),mix(rows.filter(r=>!r.archive_copy)))
    }else{
-     ordered=rotated(rows)
-     const imported=ordered.findIndex(r=>!r.archive_copy)
-     if(imported>=12)[ordered[11],ordered[imported]]=[ordered[imported],ordered[11]]
+     // Give approved Picker records first priority for any explicit filter.
+     ordered=rotated(rows.filter(r=>!r.archive_copy)).concat(rotated(rows.filter(r=>r.archive_copy)))
    }
    batches=[]
    for(let i=0;i<ordered.length;i+=12)batches.push(ordered.slice(i,i+12))
@@ -168,6 +171,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      b.textContent=years.includes(name)?name:name?'#'+name:'All'
      b.setAttribute('aria-pressed',String(name===tag))
      b.onclick=()=>{
+       filtered=true
        tag=name
        root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
        return refresh(true)
@@ -200,6 +204,10 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    }))
    if(run!==painting){
      tiles.forEach(t=>{if(t)URL.revokeObjectURL(t.img.src)})
+     return
+   }
+   if(rows.length&&!tiles.some(Boolean)&&list.length&&list.every(r=>all.some(a=>a.id===r.id))){
+     el('info').textContent='Photos could not load. Showing the previous selection. Try Refresh memories.'
      return
    }
    if(dialog.open)dialog.close()
@@ -235,12 +243,13 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    grid.dataset.count=String(list.length)
    grid.style.setProperty('--groups',String(groups.length||1))
    grid.append(fragment)
-   if(!tag&&batch===0&&list.length){
+   if(!tag&&!filtered&&batch===0&&list.length){
      prior=list.map(row=>row.id)
      try{localStorage.setItem(storageKey,JSON.stringify(prior))}catch{}
    }
    const total=batches.reduce((n,items)=>n+items.length,0)
-   if(rows.length)el('info').textContent=(total>12?(batch*12+1)+'–'+(batch*12+list.length)+' of '+total:list.length)+' '+(total===1?'photograph':'photographs')+(rows.length===list.length?'':' · Some photos failed to load. Refresh memories to retry.')
+   const note=fallback?'No published match for '+tag+'. Showing other Riyadh memories. ':''
+   if(rows.length)el('info').textContent=note+(total>12?(batch*12+1)+'–'+(batch*12+list.length)+' of '+total:list.length)+' '+(total===1?'photograph':'photographs')+(rows.length===list.length?'':' · Some photos failed to load. Refresh memories to retry.')
    el('shuffle-only').disabled=list.length<2
    for(const row of all)if(!rows.includes(row))delete row.thumbnail
  }
@@ -262,17 +271,19 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    el('pages').hidden=true
    grid.setAttribute('aria-busy','true')
    try{
-     const [originals,imports]=await Promise.all([fetchRows(true),fetchRows(false)])
+     const [uploads,picker]=await Promise.allSettled([fetchRows(true),fetchRows(false)])
+     if(uploads.status==='rejected'&&picker.status==='rejected')throw Error('Gallery unavailable')
+     const originals=uploads.value||[],imports=picker.value||[]
      if(run!==generation)return
      all=originals.concat(imports)
      setBatches()
      filters()
      if(focus===true)el('filters').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
      await render()
+     if(run===generation&&(uploads.status==='rejected'||picker.status==='rejected'))el('info').textContent+=' Some sources are unavailable. Try Refresh memories.'
    }catch{
      if(run!==generation)return
-     clear(grid);list=[];batches=[]
-     el('info').textContent='Gallery unavailable. Select Refresh memories to retry.'
+     el('info').textContent=list.length?'Unable to refresh. Showing the previous selection. Try Refresh memories.':'Gallery unavailable. Select Refresh memories to retry.'
    }finally{
      if(run===generation)grid.setAttribute('aria-busy','false')
    }
@@ -281,7 +292,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();render()}}
  el('shuffle').onclick=refresh
  el('shuffle-only').onclick=()=>{
-   if(batch===0&&batches.length>1)setBatches()
+   if(fallback||(batch===0&&batches.length>1))setBatches()
    return render()
  }
  el('close').onclick=()=>dialog.close()
