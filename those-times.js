@@ -131,10 +131,10 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    if(Array.isArray(saved))prior=saved.slice(0,12)
  }catch{}
  const requested=new URLSearchParams(location.search).get('memory')||''
- if(years.includes(requested)||requested==='Alhokair')tag=requested
+ if(years.includes(requested)||['Alhokair','Dar Al Arkan'].includes(requested))tag=requested
  let fallback=false,filtered=!!ownerView||!!tag
  function setBatches(){
-   const rows=all.filter(r=>!tag||(years.includes(tag)?yearOf(r)===tag:r.tags.includes(tag)))
+   const rows=all.filter(r=>!tag||(years.includes(tag)?(yearOf(r)===tag||r.taken==='2009–2010'&&tag==='2010'):r.tags.includes(tag)))
    const recent=new Set(tag?list.map(r=>r.id):prior)
    const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
    fallback=!!tag&&!rows.length&&all.length>0
@@ -254,7 +254,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      try{localStorage.setItem(storageKey,JSON.stringify(prior))}catch{}
    }
    const total=batches.reduce((n,items)=>n+items.length,0)
-   const note=fallback?'No published match for '+tag+'. Showing other Riyadh memories. ':''
+   const note=fallback?'No published match for '+tag+'. Showing other Riyadh memories. ':years.includes(tag)&&rows.some(r=>r.taken==='2009–2010')?'Includes photos dated 2009–2010. ':''
    if(rows.length)el('info').textContent=note+(total>12?(batch*12+1)+'–'+(batch*12+list.length)+' of '+total:list.length)+' '+(total===1?'photograph':'photographs')+(rows.length===list.length?'':' · Some photos failed to load. Refresh memories to retry.')
    el('shuffle-only').disabled=list.length<2
    for(const row of all)if(!rows.includes(row))delete row.thumbnail
