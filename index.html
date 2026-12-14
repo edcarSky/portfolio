@@ -878,7 +878,7 @@ html body #those-times #tt-shuffle-only{font-size:14px;padding:7px 12px}
 
 <section id="those-times" aria-labelledby="tt-heading">
 <style>
-#those-times{scroll-margin-top:112px;background:#eef2f6;color:#172b42;padding:40px max(24px,calc((100% - 1180px)/2));}#those-times h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:8px 0;color:#142d49}#those-times p{color:#34465b;margin:8px 0 18px}#those-times .tt-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#those-times button{cursor:pointer;font:inherit}#those-times .tt-refresh{border:1px solid #294762;background:white;color:#183650;border-radius:6px;padding:9px 15px}#those-times .tt-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:86px;grid-auto-flow:dense;gap:9px}#those-times .tt-tile{position:relative;grid-row:span 2;border:1px solid #b6c4d2;border-radius:7px;background:linear-gradient(145deg,#dbe3eb,#f8fafc);color:#42566d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s;min-width:0}#those-times .tt-tile.wide{grid-column:span 2}#those-times .tt-tile.tall{grid-row:span 3}#those-times .tt-tile:hover,#those-times .tt-tile:focus-visible{transform:scale(1.045);z-index:2;box-shadow:0 8px 22px #142d4933}#those-times .tt-tile svg{width:30px;height:30px}#those-times .tt-tile small{font-size:11px}#tt-dialog{border:0;border-radius:12px;padding:20px;width:min(680px,90vw);max-height:85dvh;background:#fff;color:#172b42}#tt-dialog::backdrop{background:#0a1729d9}#tt-dialog .tt-preview{height:min(48vh,400px);display:grid;place-items:center;background:#e7edf3;border:1px solid #b6c4d2;border-radius:8px;color:#42566d}#tt-dialog button{padding:8px 12px;border:1px solid #9aabba;background:#fff;color:#172b42;border-radius:5px}#tt-dialog .tt-controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px}@media(max-width:767px){#those-times{padding:24px 16px;scroll-margin-top:100px}#those-times .tt-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:58px;gap:6px}#those-times .tt-tile small{font-size:10px}}@media(prefers-reduced-motion:reduce){#those-times .tt-tile{transition:none}}
+#those-times{scroll-margin-top:112px;background:#eef2f6;color:#172b42;padding:40px max(24px,calc((100% - 1180px)/2));}#those-times h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:8px 0;color:#142d49}#those-times p{color:#34465b;margin:8px 0 18px}#those-times .tt-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#those-times button{cursor:pointer;font:inherit}#those-times .tt-refresh{border:1px solid #294762;background:white;color:#183650;border-radius:6px;padding:9px 15px}#those-times .tt-grid{display:flex;flex-direction:column;gap:4px}#those-times .tt-tile{position:relative;border:0;border-radius:0;background:linear-gradient(145deg,#dbe3eb,#f8fafc);color:#42566d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s;min-width:0}#those-times .tt-tile:hover,#those-times .tt-tile:focus-visible{transform:scale(1.045);z-index:2;box-shadow:0 8px 22px #142d4933}#those-times .tt-tile svg{width:30px;height:30px}#those-times .tt-tile small{font-size:11px}#tt-dialog{border:0;border-radius:12px;padding:20px;width:min(680px,90vw);max-height:85dvh;background:#fff;color:#172b42}#tt-dialog::backdrop{background:#0a1729d9}#tt-dialog .tt-preview{height:min(48vh,400px);display:grid;place-items:center;background:#e7edf3;border:1px solid #b6c4d2;border-radius:8px;color:#42566d}#tt-dialog button{padding:8px 12px;border:1px solid #9aabba;background:#fff;color:#172b42;border-radius:5px}#tt-dialog .tt-controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px}@media(max-width:767px){#those-times{padding:24px 16px;scroll-margin-top:100px}#those-times .tt-grid{gap:3px}#those-times .tt-tile small{font-size:10px}}@media(prefers-reduced-motion:reduce){#those-times .tt-tile{transition:none}}
 </style>
 <div class="section-kicker">06 / THOSE TIMES · WHEN IN RIYADH, KSA</div>
 <div class="tt-top"><h2 id="tt-heading">Those times.<br><em>The years that shaped my professional journey, 2005–2020.</em></h2><button type="button" class="tt-refresh" id="tt-shuffle">↻ Refresh memories</button></div>
@@ -887,7 +887,15 @@ html body #those-times #tt-shuffle-only{font-size:14px;padding:7px 12px}
 #tt-filters{display:flex;gap:6px;flex-wrap:wrap}
 html body #those-times #tt-filters button{font-size:13px;padding:7px 11px;border-radius:18px}
 html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!important;color:white!important;-webkit-text-fill-color:white!important}
-#those-times .tt-tile{overflow:hidden;padding:0}
+#those-times #tt-grid{max-width:100%;border-radius:9px;overflow:hidden}
+#those-times #tt-grid[data-count="1"]{max-width:420px;margin-inline:auto}
+#those-times #tt-grid[data-count="2"]{max-width:840px;margin-inline:auto}
+#those-times .tt-line{display:flex;gap:4px;min-width:0;width:100%;flex:none}
+#those-times #tt-grid .tt-tile{display:block;position:relative;min-height:0;flex:1 1 0;overflow:hidden;padding:0;border:0!important;border-radius:0!important}
+#those-times #tt-grid .tt-tile img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+#those-times #tt-grid .tt-tile:focus-visible{outline:3px solid white;outline-offset:-5px}
+@media(max-width:767px){#those-times .tt-line{gap:3px}}
+@media(hover:none){#those-times #tt-grid .tt-tile:hover{transform:none}}
 #those-times .tt-tile img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 #tt-dialog .tt-preview{overflow:auto;display:block;text-align:center}
 #tt-dialog img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
@@ -899,7 +907,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 <p id="tt-info" role="status">Loading photographs…</p>
 <div class="tt-grid" id="tt-grid" aria-label="Historical photo gallery"></div>
 <dialog id="tt-dialog" aria-labelledby="tt-caption"><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">Close ×</button></div><div class="tt-preview"></div><div class="tt-controls"><button type="button" id="tt-prev">← Previous</button><button id="tt-zoom">Zoom</button><span id="tt-count"></span><button type="button" id="tt-next">Next →</button></div></dialog>
-<script defer src="those-times.js?v=3"></script>
+<script defer src="those-times.js?v=4"></script>
 </section>
 
 <section id="social" class="section-wrap social-section">
@@ -1350,7 +1358,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 <script src="https://edcarsky.github.io/portfolio/config.js"></script>
 
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261214-borderless"></script>
-<script src="https://edcarsky.github.io/portfolio/app.js?v=20261214-visitor3"></script>
+<script src="https://edcarsky.github.io/portfolio/app.js?v=20261214-nav4"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261214-calendar-years" defer></script>
 <script id="responsive-view-switch-20261212">
 (function(){

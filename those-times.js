@@ -49,6 +49,31 @@
    const alias={'ksa':'Saudi Arabia','saudiarabia':'Saudi Arabia','saudi arabia':'Saudi Arabia','riyadh':'Riyadh','office':'Office','travel':'Travel','corporate life':'Corporate Life','professional portraits':'Professional Portraits','personal memories':'Personal Memories','pandemic2020':'Pandemic 2020','pandemic 2020':'Pandemic 2020'}
    return alias[key.toLowerCase()]||key
  }
+ // Divide every selection into complete rows. Keep the same DOM order for
+ // keyboard access, swipes and Previous / Next in the viewer.
+ const mobile=matchMedia('(max-width:599px)')
+ const tablet=matchMedia('(max-width:959px)')
+ function arrange(){
+   const tiles=Array.from(grid.querySelectorAll('.tt-tile'))
+   const total=tiles.length
+   if(!total)return
+   const perRow=mobile.matches?2:tablet.matches?3:4
+   const rows=Math.max(1,Math.round(total/perRow))
+   const fragment=document.createDocumentFragment()
+   const active=grid.contains(document.activeElement)?document.activeElement:null
+   for(let n=0;n<rows;n++){
+     const start=Math.round(n*total/rows),end=Math.round((n+1)*total/rows)
+     const line=document.createElement('div')
+     line.className='tt-line'
+     line.style.aspectRatio=String((end-start)*(0.96+Math.random()*.14))
+     line.append(...tiles.slice(start,end))
+     fragment.append(line)
+   }
+   grid.dataset.count=String(total)
+   grid.replaceChildren(fragment)
+   active?.focus({preventScroll:true})
+ }
+ for(const query of [mobile,tablet])query.addEventListener('change',arrange)
  function render(){
    queue.disconnect()
    clear(grid)
@@ -73,7 +98,15 @@
    el('shuffle-only').disabled=list.length<2
    list.forEach((row,i)=>{
      const b=document.createElement('button'),img=new Image()
-     b.className='tt-tile '+['wide','tall','','wide','','tall','','wide'][i%8]
+     b.className='tt-tile'
+     const weight=0.91+Math.random()*.18
+     b.style.flexGrow=String(weight)
+     img.onload=()=>{
+       const ratio=img.naturalWidth/img.naturalHeight
+       b.style.flexGrow=String(weight*Math.min(1.32,Math.max(.78,ratio)))
+     }
+     const x=row.caption==='Outside Dar Al Arkan'?76:row.caption==='Portrait in pink'?60:50
+     img.style.objectPosition=(x+Math.random()*6-3)+'% '+(20+Math.random()*10)+'%'
      b.setAttribute('aria-label','Open '+label(row))
      img.memory=row
    img.dataset.id=row.id
@@ -84,6 +117,7 @@
      grid.append(b)
      queue.observe(img)
    })
+   arrange()
  }
  async function refresh(){
    const run=++generation
