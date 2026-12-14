@@ -19,6 +19,11 @@
 #those-times #tt-grid[data-count="2"] .tt-block{aspect-ratio:1.5}
 #those-times #tt-pages:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 #those-times #tt-pages button:disabled{opacity:.55;cursor:default}
+#those-times #tt-years{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;flex:0 0 100%;min-width:0;margin:4px 0 0}
+html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!important;border-radius:6px!important;min-height:34px;font-variant-numeric:tabular-nums!important}
+#those-times #tt-grid[aria-busy=true]{pointer-events:none;opacity:.55}
+@media(max-width:960px){#those-times #tt-years{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:460px){#those-times #tt-years{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #those-times #tt-info{margin:4px 0 10px;font-size:14px}
 @media(max-width:820px){#those-times #tt-grid{grid-template-columns:1fr;gap:3px}#those-times .tt-block{gap:3px;aspect-ratio:2.12}}
 @media(min-width:600px) and (max-width:820px){#those-times #tt-grid{max-width:560px}}
@@ -60,9 +65,22 @@
    img.memory=row
    img.dataset.id=row.id
    if(row.caption==='Outside Dar Al Arkan')img.dataset.scene='entrance'
-   img.onclick=()=>img.classList.toggle('zoom')
+   img.onclick=e=>{
+     // The contain box includes empty margins beside portrait photographs.
+     if(e.detail&&!img.classList.contains('zoom')&&img.naturalWidth){
+       const box=img.getBoundingClientRect()
+       const scale=Math.min(box.width/img.naturalWidth,box.height/img.naturalHeight)
+       if(Math.abs(e.clientX-box.left-box.width/2)>img.naturalWidth*scale/2||
+          Math.abs(e.clientY-box.top-box.height/2)>img.naturalHeight*scale/2){
+         dialog.close()
+         return
+       }
+     }
+     img.classList.toggle('zoom')
+   }
    preview.append(img)
-   load(img,'photo')
+   if(row.archive_copy&&row.thumbnail?.data)img.src=URL.createObjectURL(row.thumbnail.data)
+   else load(img,'photo')
  }
  function category(raw){
    const key=String(raw).trim().replace(/^#+/,'').replace(/\s+/g,' ').trim()
@@ -102,33 +120,68 @@
    el('back').disabled=batch===0
    el('more').disabled=batch+1>=batches.length
  }
+ const years=Array.from({length:16},(_,i)=>String(2005+i))
+ const yearOf=r=>String(r.taken||'').match(/\b(?:200[5-9]|201\d|2020)\b/)?.[0]||''
+ const storageKey='tt-opening-ids-v1'
+ let prior=[]
+ try{
+   const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
+   if(Array.isArray(saved))prior=saved.slice(0,12)
+ }catch{}
  function setBatches(){
-   batches=[]
-   for(const archive of [true,false]){
-     const rows=all.filter(r=>r.archive_copy===archive&&(!tag||r.tags.includes(tag)))
-     for(let i=0;i<rows.length;i+=12)batches.push(rows.slice(i,i+12))
+   const rows=all.filter(r=>!tag||(years.includes(tag)?yearOf(r)===tag:r.tags.includes(tag)))
+   const recent=new Set(tag?list.map(r=>r.id):prior)
+   const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
+   let ordered
+   if(!tag){
+     // Pick a fresh mix from the controlling uploads before later imports.
+     const pool=rotated(rows.filter(r=>r.archive_copy))
+     const fresh=pool.filter(r=>!recent.has(r.id))
+     const dated=fresh.filter(r=>yearOf(r))
+     const undated=fresh.filter(r=>!yearOf(r))
+     const earlierCount=4+Math.floor(Math.random()*3)
+     const first=mix([...dated.slice(0,12-earlierCount),...undated.slice(0,earlierCount)])
+     const seen=new Set(first.map(r=>r.id))
+     ordered=first.concat(pool.filter(r=>!seen.has(r.id)),mix(rows.filter(r=>!r.archive_copy)))
+   }else{
+     ordered=rotated(rows)
+     const imported=ordered.findIndex(r=>!r.archive_copy)
+     if(imported>=12)[ordered[11],ordered[imported]]=[ordered[imported],ordered[11]]
    }
+   batches=[]
+   for(let i=0;i<ordered.length;i+=12)batches.push(ordered.slice(i,i+12))
    batch=0
    updateControls()
  }
  function filters(){
-   el('filters').replaceChildren()
-   const tags=new Set(['','Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags)])
-   for(const name of tags){
+   const root=el('filters')
+   root.replaceChildren()
+   const tags=new Set(['','Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
+   const dates=document.createElement('div')
+   dates.id='tt-years'
+   dates.setAttribute('role','group')
+   dates.setAttribute('aria-label','Filter by year')
+   for(const name of [...tags,...years]){
      const b=document.createElement('button')
+     b.type='button'
      b.className='tt-refresh'
-     b.textContent=name?'#'+name:'All'
+     b.textContent=years.includes(name)?name:name?'#'+name:'All'
      b.setAttribute('aria-pressed',String(name===tag))
-     b.onclick=()=>{tag=name;setBatches();filters();render();el('filters').querySelector('[aria-pressed=true]').focus()}
-     el('filters').append(b)
+     b.onclick=()=>{
+       tag=name
+       root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+       return refresh(true)
+     }
+     ;(years.includes(name)?dates:root).append(b)
    }
+   root.append(dates)
  }
  async function render(){
    const run=++painting
    const rows=batches[batch]||[]
-   const previous=list[0]?.id
+   const previous=list[0]?.id||prior[0]
    el('shuffle-only').disabled=rows.length<2
-   el('info').textContent=rows.length?'Loading photographs…':all.length?'No photographs in this category yet.':'No photos published yet.'
+   el('info').textContent=rows.length?'Loading photographs…':years.includes(tag)?'No published photos with a confirmed date in '+tag+'.':all.length?'No photographs in this category yet.':'No photos published yet.'
    const tiles=await Promise.all(rows.map(async row=>{
      const img=new Image()
      img.alt=label(row)
@@ -149,6 +202,7 @@
      tiles.forEach(t=>{if(t)URL.revokeObjectURL(t.img.src)})
      return
    }
+   if(dialog.open)dialog.close()
    const groups=plan(tiles.filter(Boolean),previous)
    const fragment=document.createDocumentFragment()
    list=[]
@@ -168,7 +222,7 @@
        b.style.gridColumn=String(x+1)
        b.style.gridRow=col.length===2?String(y+1):'1 / 3'
        const focus=row.caption==='Outside Dar Al Arkan'?76:row.caption==='Portrait in pink'?60:50
-       const top=row.caption==='Portrait with a yellow tie'?random(7,14):random(18,31)
+       const top=row.caption==='Portrait with a yellow tie'?random(7,14):row.taken==='2009'?random(29,41):random(18,31)
        img.style.objectPosition=(focus+random(-4,4))+'% '+top+'%'
        b.setAttribute('aria-label','Open '+label(row))
        b.append(img)
@@ -181,7 +235,12 @@
    grid.dataset.count=String(list.length)
    grid.style.setProperty('--groups',String(groups.length||1))
    grid.append(fragment)
-   if(rows.length)el('info').textContent=list.length+' '+(list.length===1?'photograph':'photographs')+(rows.length===list.length?'':' · Some photos failed to load. Refresh memories to retry.')
+   if(!tag&&batch===0&&list.length){
+     prior=list.map(row=>row.id)
+     try{localStorage.setItem(storageKey,JSON.stringify(prior))}catch{}
+   }
+   const total=batches.reduce((n,items)=>n+items.length,0)
+   if(rows.length)el('info').textContent=(total>12?(batch*12+1)+'–'+(batch*12+list.length)+' of '+total:list.length)+' '+(total===1?'photograph':'photographs')+(rows.length===list.length?'':' · Some photos failed to load. Refresh memories to retry.')
    el('shuffle-only').disabled=list.length<2
    for(const row of all)if(!rows.includes(row))delete row.thumbnail
  }
@@ -195,32 +254,41 @@
    }
    return rows.map(r=>({...r,tags:r.tags.map(category).filter(Boolean)}))
  }
- async function refresh(){
+ async function refresh(focus=false){
    const run=++generation
-   const initial=!all.length
+   ++painting
+   el('info').textContent='Loading photographs…'
+   el('shuffle-only').disabled=true
+   el('pages').hidden=true
+   grid.setAttribute('aria-busy','true')
    try{
-     const originals=await fetchRows(true)
-     if(run!==generation)return
-     if(initial&&originals.length){
-       all=originals
-       setBatches();filters();await render()
-     }
-     const imports=await fetchRows(false)
+     const [originals,imports]=await Promise.all([fetchRows(true),fetchRows(false)])
      if(run!==generation)return
      all=originals.concat(imports)
-     if(!all.some(r=>r.tags.includes(tag)))tag=''
-     setBatches();filters()
-     if(!initial||!originals.length||!list.length)await render()
+     setBatches()
+     filters()
+     if(focus===true)el('filters').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+     await render()
    }catch{
-     if(run===generation)el('info').textContent=list.length?'Showing available photos. Refresh memories to retry.':'Gallery unavailable. Select Refresh memories to retry.'
+     if(run!==generation)return
+     clear(grid);list=[];batches=[]
+     el('info').textContent='Gallery unavailable. Select Refresh memories to retry.'
+   }finally{
+     if(run===generation)grid.setAttribute('aria-busy','false')
    }
  }
  el('back').onclick=()=>{if(batch>0){batch--;updateControls();render()}}
  el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();render()}}
  el('shuffle').onclick=refresh
- el('shuffle-only').onclick=render
+ el('shuffle-only').onclick=()=>{
+   if(batch===0&&batches.length>1)setBatches()
+   return render()
+ }
  el('close').onclick=()=>dialog.close()
  dialog.onclose=()=>clear(preview)
+ dialog.addEventListener('click',e=>{
+   if(e.target===dialog||e.target===preview)dialog.close()
+ })
  el('prev').onclick=()=>show(index-1)
  el('next').onclick=()=>show(index+1)
  dialog.onkeydown=e=>{
