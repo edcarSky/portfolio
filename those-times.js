@@ -131,7 +131,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    if(Array.isArray(saved))prior=saved.slice(0,12)
  }catch{}
  const requested=new URLSearchParams(location.search).get('memory')||''
- if(years.includes(requested)||['Alhokair','Dar Al Arkan'].includes(requested))tag=requested
+ if(years.includes(requested)||['Alhokair','Dar Al Arkan','MediVisa','Thursday Style'].includes(requested))tag=requested
  let fallback=false,filtered=!!ownerView||!!tag
  function setBatches(){
    const rows=all.filter(r=>!tag||(years.includes(tag)?(yearOf(r)===tag||r.taken==='2009–2010'&&tag==='2010'):r.tags.includes(tag)))
