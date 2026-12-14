@@ -14,7 +14,26 @@
   const {data:photo}=await sb.from("site_settings").select("value").eq("key","profile_photo").maybeSingle();
   if(photo?.value) $("#profilePreview").innerHTML='<img src="'+esc(photo.value)+'" alt="Current profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%">';
  }
- $("#login").addEventListener("click",async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#email").value,password:$("#password").value});$("#loginMessage").textContent=error?error.message:"Signed in.";if(!error)show();});
+ $("#login").addEventListener("click",async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});$("#loginMessage").textContent=error?error.message:"Signed in.";if(!error)show();});
+ const ownerLink=$("#ownerLink");
+ if(ownerLink&&sb)ownerLink.onclick=async()=>{
+   const input=$("#email"),status=$("#loginMessage");
+   input.required=true;
+   if(!input.reportValidity())return;
+   ownerLink.disabled=true;
+   status.textContent="Requesting your sign-in link…";
+   try{
+     const {error}=await sb.auth.signInWithOtp({email:input.value.trim(),options:{
+       shouldCreateUser:false,emailRedirectTo:new URL("admin.html",location.href).href
+     }});
+     if(error)throw error;
+     status.textContent="Check your email for the sign-in link. Open it in this browser. If it opens the portfolio, return to Admin.";
+     setTimeout(()=>ownerLink.disabled=false,60000);
+   }catch(e){
+     status.textContent=e.status===429?"Please wait before requesting another link.":"Link unavailable. Check the existing owner email or use your password.";
+     ownerLink.disabled=false;
+   }
+ };
  async function show(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$("#loginPanel").classList.remove("hidden");$("#dashboard").classList.add("hidden");$("#logout").classList.add("hidden");return;}
