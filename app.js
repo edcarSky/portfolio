@@ -387,7 +387,7 @@
    addAiChatMessage("bot",answer);
    aiChatInput.value="";
    aiConfigured=true;
-   if(aiChatStatus)aiChatStatus.textContent="Connected · "+(data.model||"Gemini")+". Public portfolio guide.";
+   if(aiChatStatus)aiChatStatus.textContent=({anonymous:"Guest · Brief answers",named:"Named visitor · Standard answers",authenticated:"Connected account · Detailed answers"}[data.accessLevel]||"Public portfolio guide")+" · "+(data.model||"Gemini");
   }catch(error){
    const detail=String(error?.message||"");
    const lower=detail.toLowerCase();
