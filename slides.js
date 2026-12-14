@@ -28,7 +28,7 @@
  controls.setAttribute("role","group");
  controls.setAttribute("aria-label","Introduction slide controls");
  controls.innerHTML='<button type="button" class="deck-arrow" data-direction="-1" aria-label="Previous slide">‹</button>'+Array.from({length:slides.length+1},(_,i)=>i+1).map(n=>'<button type="button" class="deck-dot" data-index="'+(n-1)+'" aria-label="Go to slide '+n+'">'+String(n).padStart(2,"0")+'</button>').join("")+'<span class="deck-status" aria-live="polite">01 / 15</span><button type="button" class="deck-arrow" data-direction="1" aria-label="Next slide">›</button>';
- controls.style.flexWrap="wrap"; controls.style.maxWidth="100%"; deck.append(controls);
+ controls.style.flexWrap="nowrap"; controls.style.maxWidth="100%"; deck.append(controls);
  const sideNav=document.createElement("div");
  sideNav.className="deck-side-navigation";
  sideNav.innerHTML='<button type="button" class="deck-side-arrow previous" aria-label="Previous slide">‹</button><button type="button" class="deck-side-arrow next" aria-label="Next slide">›</button>';
@@ -38,10 +38,18 @@
  const all=[...deck.querySelectorAll(".deck-slide")];
  const dots=[...controls.querySelectorAll(".deck-dot")];
  const status=controls.querySelector(".deck-status");
+ const picker=document.createElement("select");
+ picker.className="deck-picker";
+ picker.setAttribute("aria-label","Choose introduction slide");
+ all.forEach((slide,i)=>picker.add(new Option(String(i+1).padStart(2,"0")+" / "+String(all.length).padStart(2,"0")+" ▾",String(i))));
+ status.after(picker);
+ picker.addEventListener("change",()=>show(Number(picker.value)));
+ picker.addEventListener("keydown",e=>e.stopPropagation());
  function show(index){
   active=(index+all.length)%all.length;
   all.forEach((node,i)=>{node.classList.toggle("is-active",i===active);node.setAttribute("aria-hidden",i===active?"false":"true");});
   dots.forEach((dot,i)=>dot.setAttribute("aria-current",i===active?"true":"false"));
+  picker.selectedIndex=active;
   status.textContent=String(active+1).padStart(2,"0")+" / "+String(all.length).padStart(2,"0");
  }
  controls.addEventListener("click",e=>{
