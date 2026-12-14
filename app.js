@@ -392,50 +392,81 @@
  aiToggle?.addEventListener("click",()=>aiPanel?.hidden?openAiChat():(aiPanel.hidden=true));
  communityAiOpen?.addEventListener("click",openAiChat);
  aiChatClose?.addEventListener("click",()=>{if(aiPanel)aiPanel.hidden=true;});
- let aiConfigured=false,aiHealthCheck=null;
- if(aiChatSend)aiChatSend.disabled=!client;
- const checkAiAvailability=async(force=false)=>{
-  if(aiHealthCheck&&!force)return aiHealthCheck;
-  aiConfigured=false;
-  if(aiChatSend)aiChatSend.disabled=!client||aiChatSending;
-  if(!client){
-   if(aiChatStatus)aiChatStatus.textContent="AI is offline. Supabase connection is not configured.";
-   setAiOfflineChoices(true);
-   return;
+ // Local answers use public copy only. The role snapshot follows career/index.html.
+ const roles=[["bitl", "Business Partner & Executive Technology Advisor", "BITL Software Development Services", "Jun 2026 – Present · Remote", "I advise on business operations, software planning and enterprise technology."],
+ ["freelance", "Digital Content Creator & SEO Specialist", "Freelance, Philippines", "Jan 2021 – Present · Remote", "I plan publishing schedules, edit videos, create graphics and manage social media channels."],
+ ["innovative solutions", "Executive Secretary and Executive Assistant to the CEO", "Innovative Solutions Co.", "May 21, 2017 – Oct 5, 2020", "I managed executive schedules, correspondence, meeting minutes and approval records."],
+ ["medivisa", "Executive Assistant to the CEO and General Manager", "MediVisa for Medical Claims Settlement", "Sep 17, 2012 – Sep 16, 2017", "I administered online systems and coordinated records for the executive office, HR and the medical claims fraud unit."],
+ ["dar al arkan", "Executive Assistant and Document Controller", "Dar Al Arkan", "Aug 1, 2009 – Jul 31, 2012", "I maintained confidential executive files and coordinated document requests across Internal Audit, Treasury, Investor Relations, Risk Management, Finance and HR."],
+ ["fawaz alhokair", "Personal Assistant and HR Compensation & Benefits Officer", "Fawaz Alhokair Group", "Jun 7, 2008 – Jul 22, 2009", "I reviewed employment terms, prepared compensation and benefits reports and assisted with salary comparisons during organizational changes."],
+ ["afras", "Computer Operator and HR Compensation & Payroll Officer", "Afras Trading & Contracting Co.", "Dec 15, 2005 – Jan 31, 2008", "I checked time sheets and attendance, calculated wages, overtime and deductions, and processed allowances and housing advances."],
+ ["applebee", "Front-of-House Service", "Applebee’s, Riyadh", "Approx. Dec 2005 – Mar 2006", "I assisted guests with menu selections, coordinated orders with restaurant staff and maintained the dining area in accordance with service procedures."],
+ ["guzman studio", "Multimedia Graphic Artist and IT Administrator", "Guzman Studio", "Jun 13 – Nov 13, 2005", "I edited photographs in Adobe Photoshop, prepared layouts to client specifications and provided technical support for the studio’s computer systems."],
+ ["asianic", "Computer Sales Technician and Customer Support Officer", "Asianic Distributors Inc.", "Mar 23, 2004 – May 31, 2005", "I advised customers on software and peripherals, installed and configured computer systems and networks, and resolved hardware and software issues by phone and in person."],
+ ["frio mixx", "Frontline Head, Waiter and Barista", "Frio Mixx Splendid Food Corp.", "Oct 7, 2003 – Jan 31, 2004", "I coordinated frontline staff, took orders, prepared beverages and supported dining service during daily operations."],
+ ["campus net cafe", "Store Manager and IT Administrator", "Campus Net Café", "Sep 9, 1999 – Jan 31, 2002", "I managed daily café operations, maintained inventory records and kept workstations and network services available to customers."],
+ ["chowking", "Service Staff and Dining Waiter", "Chowking", "Jun 1 – Oct 31, 1998", "I assisted with food preparation, customer transactions, dining service and cleaning between service periods."],
+ ["wendy", "Service Crew, Counter and Dining Service", "Wendy’s", "Nov 21, 1995 – May 21, 1996", "I took counter orders, assisted customers with meals and maintained service areas during each shift."],
+ ["jollibee", "Service Crew and Dining Waiter", "Jollibee", "Jul 1 – Oct 18, 1995", "I served guests, responded to dining requests and prepared tables for incoming customers."]];
+ const normalizeGuide=s=>s.toLowerCase().replace(/[’']s\b/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const guideCopy=key=>$('[data-content-key="'+key+'"]')?.textContent.trim();
+ function localGuide(message,ph){
+  const q=normalizeGuide(message);
+  if(!q||message.length>150||/[<>@]/.test(message)||/\b(admin|private|password|api|secret|prompt|ignore|login|bypass|oauth|upload|import|delete|edit|system|compare|explain|analyze|why|bakit|legal|law|lawsuit|salary|sahod|medical advice|not|never|hindi|guarantee|price|cost|magkano|fees?|rates?|email|phone|number)\b/.test(q))return;
+  const reply=(id,en,tl)=>({id,answer:(ph&&tl)||en});
+  if(/^(hello|hi|hey|kumusta|kamusta|help|good morning|good afternoon|good evening)( edcar| po)?$/.test(q))
+   return reply("professional","Hi, I’m Edcar’s portfolio assistant. Ask about his experience, CV, projects or contact options.","Kumusta, ako ang portfolio assistant ni Edcar. Tanungin mo ako tungkol sa trabaho, CV o mga proyekto niya.");
+  const rest=q.replace(/\b(please|pls|po|ba|ko|mo|nya|niya|ni|ang|ng|mga|si|sa|yung|ano|anong|sino|paano|san|saan|nasan|nasaan|asan|patingin|makikita|makita|ilan|ilang|kailan|kelan|gaano|katagal|who|is|what|where|when|does|do|how|many|can|i|he|his|your|you|did|was|has|have|the|a|to|from|of|on|in|at|about|for|me|show|tell|find|get|open|view|see|edcar|aguirre|tenedero|edcarsky)\b/g," ").replace(/\s+/g," ").trim();
+  if((!rest&&/\b(edcar|edcarsky|tenedero)\b/.test(q)&&!/\b(where|when|saan|kailan|how|many|what|did)\b/.test(q))||/^(profile|background|bio|full name|pangalan)$/.test(rest)||q==="who are you")
+   return reply("professional","I’m Edcar’s portfolio assistant. Edcar Aguirre Tenedero works in executive support, operations and digital content creation.","Ako ang portfolio assistant ni Edcar Aguirre Tenedero. Kabilang sa trabaho niya ang executive support, operations at paggawa ng digital content.");
+  const matches=roles.filter(([key])=>(" "+q+" ").includes(" "+key+" "));
+  if(matches.length===1&&!/\b(photos?|gallery|pictures?|larawan|litrato|memories)\b/.test(q)){
+   const [key,role,org,date,summary]=matches[0];
+   if(/^(?:(?:job|role|work|worked|trabaho|position|experience|dates?|start|end|years?|long|duties|responsibilities|ginawa|company|co|group|software|development|services|medical|claims|settlement|and|for|riyadh|philippines|inc|remote|naging|nagtrabaho)\s*)*$/.test(rest.replace(key,"").trim()))
+    return reply("career/index.html",org+". "+role+", "+date.replace(" – "," to ")+". "+summary);
   }
-  if(aiChatStatus)aiChatStatus.textContent="Checking secure Gemini connection...";
-  aiHealthCheck=(async()=>{
-   try{
-    const response=await fetch(cfg.SUPABASE_URL+"/functions/v1/portfolio-ai-chat",{
-     method:"GET",headers:{apikey:cfg.SUPABASE_ANON_KEY},cache:"no-store"
-    });
-    const data=await response.json();
-    aiConfigured=response.ok&&data?.ok===true&&data?.configured===true;
-    if(aiConfigured){
-     if(aiChatSend)aiChatSend.disabled=aiChatSending;
-     setAiOfflineChoices(false);
-     if(aiChatStatus)aiChatStatus.textContent="Configured · "+(data.model||"Gemini")+" · Send a message to verify a response.";
-    }else{
-     const reason=data?.reason||"not_configured";
-     const messages={
-      missing_secret:"The AI assistant is temporarily unavailable. Please try again later or use a contact option below.",
-      key_rejected:"The AI assistant is temporarily unavailable. Please try again later or use a contact option below.",
-      model_unavailable:"The AI assistant is temporarily unavailable. Please try again later or use a contact option below.",
-      quota:"The AI assistant is temporarily busy. Please try again later."
-     };
-     if(aiChatStatus)aiChatStatus.textContent=messages[reason]||"The AI assistant is temporarily unavailable. Please try again later.";
-     setAiOfflineChoices(true);
-    }
-   }catch(error){
-    aiConfigured=false;
-    if(aiChatStatus)aiChatStatus.textContent="AI is offline. Supabase connection is unavailable. Choose a messaging app below.";
-    setAiOfflineChoices(true);
-   }finally{
-    if(aiChatSend)aiChatSend.disabled=!client||aiChatSending;
-    aiHealthCheck=null;
+  if(/^(?:youtube|facebook|instagram|tiktok|x|social media)(?: channel| profile| account| links?)?$/.test(rest))return reply("social","Open Different platforms for YouTube, Facebook, TikTok, Instagram and X.");
+  if(/^(?:team )?(?:milestones|channels (?:assisted|helped|supported|monetized)|monetized channels|natulungan channels|channels natulungan)$/.test(rest))
+   return reply("community","Team edcarSky reports helping 3,000+ channels, including 200+ supported through monetization. See Team edcarSky Milestones.");
+  if(/^(?:program terms|terms|terms and conditions|rules|self watching|program rules|membership rules|30 day program)$/.test(rest))
+   return reply("join-team","The published 30 day program prohibits self watching on monetized channels, artificial playback and conflicting services. Read the full terms before joining.");
+  if(/^(?:professional )?(?:skills|qualifications|expertise|competencies|kakayahan|technical skills|it support|hr|payroll|technical support)$/.test(rest))
+   return reply("professional","Edcar’s experience covers executive support, project coordination, HR records, payroll assistance, claims support and desktop troubleshooting.");
+  if(/\b(when|kailan|kelan|ilan|how many|ilang)\b/.test(q)&&!/\b(years|taon)\b/.test(q))return;
+  if(/^(?:(?:experience|work|working|worked|years?|long|career|history|professional|skills|qualifications|karanasan|taon|trabaho|nagtrabaho|riyadh|saudi|arabia|ksa|overseas|abroad|ofw|total|executive|assistant|operations|administration) ?)+$/.test(rest))
+   return reply("professional",guideCopy("professional_intro")+" His work includes executive support, administration and operations.");
+  if(/^(current (job|role|work|position)|trabaho ngayon|ngayon trabaho|currently working)$/.test(rest))
+   return reply("career/index.html",roles.slice(0,2).map(([,role,org,date])=>org+", "+role+", "+date.replace(" – "," to ")+".").join(" "));
+  if(/\b(cv|resume|cover letter|curriculum vitae|credentials|documents?)\b/.test(rest)&&/^(?:(?:cv|resume|cover|letter|curriculum|vitae|credentials|documents?|professional|access|download|makukuha|kukunin|kuha|ma|mag|and|link|copy|read) ?)+$/.test(rest))
+   return reply("documents","Choose View or Download under Professional Documents for the CV or cover letter. Complete the identity check if prompted.","Sa Professional Documents, piliin ang View o Download para sa CV o cover letter. Sundin ang identity check kung hihingin.");
+  if(/^(?:(?:contact|reach|hire|inquiry|message|send|messenger|whatsapp|viber|telegram|makontak|makausap|kontakin|makakausap|makipag|ugnayan|connect|makipagcontact|him|direct|collaborate|details|info) ?)+$/.test(rest))
+   return reply("contact","Use the contact section to reach Edcar. For a job inquiry, include the role and location.","Sa Contact, pumili ng paraan para makausap si Edcar. Para sa alok na trabaho, isama ang posisyon at lugar.");
+  if(/^(?:(?:those|times|riyadh|ksa|saudi|arabia|gallery|photos?|pictures?|larawan|litrato|memories|tingnan|album|pics) ?)+$/.test(rest))
+   return reply("those-times","Open Those Times, section 06, to browse the Riyadh photos by category.","Buksan ang Those Times sa Section 06 at pumili ng kategorya para makita ang mga larawan sa Riyadh.");
+  if(/^(?:(?:join|team|membership|member|programs?|sumali|sasali|mag|sali|maging|terms|youtube|subscribe) ?)+$/.test(rest)&&rest!=="youtube")
+   return reply("join-team","Read the program terms, then select Join on YouTube. YouTube manages membership.","Basahin ang terms at piliin ang Join on YouTube. YouTube ang namamahala sa membership.");
+  if(/^(?:(?:team|community|creator|services|support|monetization|help|promotion|recovery|channel|youtube|offer|offers|serbisyo|programs|aa|ssp|analytics) ?)+$/.test(rest)&&!["youtube","creator"].includes(rest))
+   return reply("community",guideCopy("community_intro"));
+  if(/^(social media|socials?|facebook|youtube|instagram|tiktok|x|platforms?)( links?| accounts?| channel)?$/.test(rest))
+   return reply("social","Find Edcar’s public social profiles and channel links under Different platforms.");
+  if(/^(creator|videos?|selected work|projects?|content creator|digital creator|samples?)$/.test(rest))return reply("creator",guideCopy("creator_intro"));
+  if(/^(testimonials?|reviews?|recommendations?|feedback)$/.test(rest))return reply("recommendations","Read published recommendations or submit feedback in Recommendations.");
+  if(/^(job search|job search center|jobs?|career center|business center|business|opportunities)$/.test(rest))return reply("career-business-centers","Open the Career and Business Centers for career information and business opportunities.");
+  if(/^(ai|ai technologies|artificial intelligence|use ai)$/.test(rest))return reply("ai-technologies","Edcar uses AI for planning, research, editing and thumbnail concepts, with human review.");
+  if(/^(personal journey|journey|story|life story)$/.test(rest))return reply("journey",guideCopy("journey_intro"));
+  // Match exact phrases only in editorial paragraphs, never forms or visitor content.
+  if(rest.split(" ").length>=2&&rest.length>=9){
+   for(const node of document.querySelectorAll(":is(#professional,#creator,#community,#journey,#ai-technologies,#join-team) p")){
+    const copy=node.textContent.trim();
+    if(!node.closest("form,[hidden],dialog")&&copy.length<=400&&(" "+normalizeGuide(copy)+" ").includes(" "+rest+" "))return reply(node.closest("section[id]").id,copy);
    }
-  })();
-  return aiHealthCheck;
+  }
+ }
+ const checkAiAvailability=()=>{
+  if(aiChatSending)return;
+  if(aiChatSend)aiChatSend.disabled=false;
+  if(aiChatStatus)aiChatStatus.textContent="Public portfolio guide ready";
+  setAiOfflineChoices(false);
  };
  try{
   const back=Number(sessionStorage.getItem("portfolio-chat-return"));
@@ -456,8 +487,7 @@
  aiChatForm?.addEventListener("submit",async event=>{
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
-  if(!message||aiChatSending||!client||!aiChatSend)return;
-  // Metadata checks are diagnostic only: a GET failure must not block an actual POST.
+  if(!message||aiChatSending||!aiChatSend)return;
   aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
   if(!linked){
     const intro=message.match(/^(?:my name is|call me|ako si|ang pangalan ko ay)\s+([^.!?]+)[.!]?$/iu);
@@ -465,26 +495,41 @@
     if(name&&nameForm&&!nameForm.hidden)rememberName(name);
   }
   addAiChatMessage("user",message);
-  if(aiChatStatus)aiChatStatus.textContent="Thinking...";
+  setAiOfflineChoices(false);
   try{
-   const galleryQuery=/\bthose times\b|\b(?:riyadh|ksa|saudi arabia)\b.*\b(?:gallery|photos?|pictures?|larawan|litrato|memories)\b|\b(?:gallery|photos?|pictures?|larawan|litrato|memories)\b.*\b(?:riyadh|ksa|saudi arabia)\b/i.test(message);
-   if(galleryQuery && $("#those-times") && !/\b(?:login|private|admin|oauth|secret|password|import|upload|api)\b/i.test(message)){
-     const ph=/\b(?:nasaan|nasan|saan|asan|paano|mga|larawan|litrato|tingnan|bakit|pwede|puwede)\b/i.test(message);
-     const count=$("#tt-grid").childElementCount;
-     const empty=$("#tt-info").textContent==="No photos published yet.";
-     const answer=(displayName&&!linked?displayName+", ":"")+(ph?"Nasa Section 06 ang Those Times, When in Riyadh, KSA. Piliin ang Those Times sa menu o gamitin ang link sa ibaba.":"Open Those Times in the main menu. Section 06, When in Riyadh, KSA, follows Professional Documents.")+
-       (empty?(ph?" Wala pang nailalathalang larawan.":" No photos have been published yet."):count?(ph?" Pumili ng kategorya para makita ang mga larawan.":" Choose a category to filter the photos."):"");
+   const ph=/\b(ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta)\b/i.test(message);
+   const local=localGuide(message,ph);
+   if(local?.answer&&(!local.id.startsWith("career/")?document.getElementById(local.id):true)){
+     const answer=local.answer;
      aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
      addAiChatMessage("bot",answer);
      const link=document.createElement("a");
-     link.href="#those-times";link.textContent=ph?"Buksan ang Those Times":"View Those Times";
+     link.href=local.id.startsWith("career/")?local.id:"#"+local.id;
+     link.textContent=ph?"Tingnan ang detalye":"View details";
      link.style.cssText="display:block;margin-top:6px;color:#153552!important;-webkit-text-fill-color:#153552!important;background:white;padding:6px;text-decoration:underline;font-weight:700";
-     link.onclick=()=>{aiPanel.hidden=true;requestAnimationFrame(()=>$("#those-times").scrollIntoView())};
+     link.onclick=()=>{aiPanel.hidden=true};
      aiChatMessages.lastElementChild.append(link);
-     aiChatInput.value="";if(aiChatStatus)aiChatStatus.textContent="Portfolio guide · Section 06";
+     aiChatMessages.scrollTop=aiChatMessages.scrollHeight;
+     aiChatInput.value="";
+     if(aiChatStatus)aiChatStatus.textContent="Public portfolio";
      return;
    }
-   const {data,error}=await client.functions.invoke("portfolio-ai-chat",{body:{message,history:!linked&&displayName?[{role:"user",text:"Call me "+displayName},...aiChatHistory.slice(-6)]:aiChatHistory}});
+   if(!client||navigator.onLine===false){
+    addAiChatMessage("bot",ph?"Offline ang AI. Subukan ang CV, trabaho, gallery o contact.":"AI is offline. Ask about the CV, work history, photos or contact options.");
+    return;
+   }
+   const waitText=ph?"Sandali lang. Sinusuri ko pa ang detalye sa portfolio.":"Please stand by while I check the portfolio in more detail.";
+   if(aiChatStatus)aiChatStatus.textContent=waitText;
+   addAiChatMessage("bot",waitText);
+   const pending=aiChatMessages.lastElementChild;
+   const controller=new AbortController();
+   let timer,result;
+   try{
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(new Error("Guide timeout"));controller.abort()},12000)});
+    const request=client.functions.invoke("portfolio-ai-chat",{signal:controller.signal,body:{message,history:!linked&&displayName?[{role:"user",text:"Call me "+displayName},...aiChatHistory.slice(-6)]:aiChatHistory}});
+    result=await Promise.race([request,deadline]);
+   }finally{clearTimeout(timer);pending.remove()}
+   const {data,error}=result;
    if(error){
     let serverMessage="";
     try{if(error.context&&typeof error.context.clone==="function"){const detail=await error.context.clone().json();serverMessage=String(detail?.error||"");}}catch(e){}
@@ -495,17 +540,17 @@
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
    aiChatInput.value="";
-   aiConfigured=true;
+   setAiOfflineChoices(false);
    if(aiChatStatus)aiChatStatus.textContent=({anonymous:"Guest · Brief answers",named:"Named visitor · Standard answers",authenticated:"Connected account · Detailed answers"}[data.accessLevel]||"Public portfolio guide")+" · "+(data.model||"Gemini");
   }catch(error){
    const detail=String(error?.message||"");
    const lower=detail.toLowerCase();
-   const friendly=detail.includes("429")||lower.includes("quota")||lower.includes("limit reached")||lower.includes("free tier limit")||lower.includes("non-2xx")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"The AI assistant is temporarily unavailable. Please try again later.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
+   const friendly=detail==="Guide timeout"?"The detailed check took too long. Please retry or ask a shorter question.":detail.includes("429")||lower.includes("quota")||lower.includes("limit reached")||lower.includes("free tier limit")||lower.includes("non-2xx")?"Gemini is busy or its usage limit has been reached. Please try again later.":lower.includes("gemini_api_key")||lower.includes("not connected")?"The AI assistant is temporarily unavailable. Please try again later.":"The AI request failed. Your message is still in the input box. Please retry after the connection is restored.";
    addAiChatMessage("bot",friendly);
    if(aiChatStatus)aiChatStatus.textContent=friendly;
    setAiOfflineChoices(true);
   }finally{
-   aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=!client;aiChatInput?.focus();
+   aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=false;aiChatInput?.focus();
   }
  });
  checkAiAvailability();
