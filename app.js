@@ -131,7 +131,7 @@
  const openDocumentAccess=(type,action)=>{
   pendingDocumentAction={type,action};
   try{sessionStorage.setItem("edcarsky-pending-document",JSON.stringify(pendingDocumentAction));}catch(e){}
-  if(documentAuthMessage)documentAuthMessage.textContent="Connect one social account to continue. Your account details are not displayed publicly.";
+  if(documentAuthMessage&&(!availability||Object.keys(providerNamesAvailable()).length))documentAuthMessage.textContent="Connect one social account to continue. Your account details are not displayed publicly.";
   if(documentAccessModal){documentAccessModal.hidden=false;document.body.classList.add("document-access-open");documentAccessModal.querySelector(".document-access-close")?.focus();}
  };
  documentAccessModal?.querySelectorAll("[data-close-document-auth]").forEach(button=>button.addEventListener("click",closeDocumentAccess));
@@ -141,9 +141,18 @@
    const s=String(value||"").trim().replace(/\s+/g," ");
    return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,59}$/u.test(s)?s:"";
  };
+ const identity=$("#chatIdentity");
  let displayName="",linked=false,availability=null;
+ identity?.addEventListener("click",()=>{
+  nameForm.hidden=!nameForm.hidden;
+  if(!nameForm.hidden){nameField.value=displayName;nameField.focus()}
+ });
  try{displayName=visitorName(sessionStorage.getItem("chat-preferred-name"))}catch{}
  function providerNamesAvailable(){return Object.fromEntries(Object.entries(availability||{}).filter(([key,on])=>on===true&&["google","facebook","linkedin_oidc","twitter"].includes(key)))}
+ function updateGuideStatus(){
+  const el=$("#aiChatStatus");
+  if(el)el.textContent=linked?"Connected account":displayName?"Guest · Name saved for this tab":"Guest · Public access";
+ }
  function showVisitor(user){
    if(!greeting)return;
    const meta=user?.user_metadata||{};
@@ -151,7 +160,9 @@
    const name=visitorName(meta.full_name||meta.name||meta.preferred_username)||displayName;
    greeting.textContent=name?"Welcome, "+name+". What would you like to know?":linked?"Welcome. Your account is connected.":"Welcome. Ask about Edcar’s work, CV or projects.";
    optional.hidden=linked||!Object.keys(providerNamesAvailable()).length;
-   nameForm.hidden=linked||!!name;
+   nameForm.hidden=true;
+   if(identity){identity.hidden=linked;identity.textContent=displayName?"Change name":"Set name (optional)"}
+   updateGuideStatus();
  }
  function rememberName(name){
    displayName=name;
@@ -171,21 +182,32 @@
 
  async function checkProviders(){
    if(!authStatus)return;
-   if(!client){authStatus.textContent="Social sign-in is unavailable.";return}
+   if(!client){applyProviderState({});return}
    try{
      const r=await fetch(cfg.SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:cfg.SUPABASE_ANON_KEY},cache:"no-store"});
-     if(!r.ok)return;
+     if(!r.ok){applyProviderState({});return}
      availability=(await r.json()).external;
-     if(!availability)return;
-     const enabled=providerNamesAvailable();
-     optional.hidden=linked||!Object.keys(enabled).length;
-     optional.firstChild.textContent="Optional sign-in";
-     authStatus.textContent="";
-     document.querySelectorAll("#chatProviders [data-oauth-provider]").forEach(button=>{
-       button.hidden=!enabled[button.dataset.oauthProvider];
-       button.disabled=button.hidden;
-     });
-   }catch{}
+     applyProviderState(availability||{});
+   }catch{applyProviderState({})}
+ }
+ function applyProviderState(settings){
+  availability=settings;
+  const enabled=providerNamesAvailable(),none=!Object.keys(enabled).length;
+  optional.hidden=linked||none;
+  optional.firstChild.textContent="Optional sign-in";
+  authStatus.textContent="";
+  document.querySelectorAll("[data-oauth-provider]").forEach(btn=>{
+   btn.disabled=btn.hidden=!enabled[btn.dataset.oauthProvider];
+  });
+  for(const el of document.querySelectorAll(".social-connect,.document-auth-options"))el.hidden=none||(linked&&el.matches(".social-connect"));
+  const title=$("#documentAuthTitle"),desc=$("#documentAuthDescription"),alt=$("#documentAuthContact");
+  if(none&&title&&desc&&alt){
+   title.textContent="Document access";
+   desc.textContent="Verified sign-in is temporarily unavailable. Please contact Edcar to request a copy.";
+   alt.hidden=false;
+   alt.onclick=()=>closeDocumentAccess();
+   if(documentAuthMessage)documentAuthMessage.textContent="";
+  }
  }
  checkProviders();
  const updateDocumentAccess=(user)=>{
@@ -193,6 +215,8 @@
   const linkedProviders=[appMeta.provider,...(Array.isArray(appMeta.providers)?appMeta.providers:[])].filter(Boolean);
   documentAuthUser=user&&linkedProviders.some(provider=>allowedDocumentProviders.has(provider))?user:null;
   showVisitor(documentAuthUser);
+  const socialBox=$(".social-connect");
+  if(socialBox)socialBox.hidden=!!documentAuthUser||!!availability&&!Object.keys(providerNamesAvailable()).length;
   if(documentAuthUser)closeDocumentAccess();
  };
  const deliverDocument=async(type,action,button)=>{
@@ -380,11 +404,12 @@
  function guideLinks(ph,id,bubble=aiChatMessages.lastElementChild){
   const links=document.createElement("div");
   links.className="guide-links";
-  const items=id?[[id,ph?"Tingnan ang detalye":"View details"]]:[
+  const titles={"cv-card":"CV","letter-card":"Cover letter",professional:"Professional profile",documents:"Documents",social:"Social profiles",creator:"Selected work","those-times":"Those Times",contact:"Contact Edcar",journey:"My journey","join-team":"Membership and terms",community:"Creator support",recommendations:"Recommendations","ai-technologies":"AI technologies","career-business-centers":"Career and Business Centers","career/index.html":"Career Center","business/index.html":"Business Center","job-search.html":"Job Search","privacy.html":"Privacy Notice"};
+  const items=id?(Array.isArray(id)?id:[[id,titles[id]||"View details"]]):[
     ["professional",ph?"Trabaho":"Experience"],["documents","CV"],
     ["those-times",ph?"Mga larawan":"Photos"],["contact","Contact"]];
   for(const [target,label] of items){
-   const page=target.endsWith(".html");
+   const page=target.includes(".html")||target.startsWith("https://");
    if(!page&&!document.getElementById(target))continue;
    const link=document.createElement("a");
    link.href=page?target:"#"+target;
@@ -490,7 +515,7 @@
  const checkAiAvailability=()=>{
   if(aiChatSending)return;
   if(aiChatSend)aiChatSend.disabled=false;
-  if(aiChatStatus)aiChatStatus.textContent="Portfolio guide";
+  updateGuideStatus();
   setAiOfflineChoices(false);
  };
  try{
@@ -518,9 +543,10 @@
   aiChatInput.dispatchEvent(new Event("input",{bubbles:true}));
   aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
   const ph=/\b(ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta|ako|agad|wala|tanong|lang)\b/i.test(message);
+  let suggested=null;
   addAiChatMessage("user",message);
   setAiOfflineChoices(false);
-  if(aiChatStatus)aiChatStatus.textContent="Portfolio guide";
+  updateGuideStatus();
   try{
    const intro=message.match(/^(?:my name is|call me|ako si|ang pangalan ko ay)\s+([^.!?]+)[.!]?$/iu);
    const typedName=!linked&&!nameForm?.hidden?visitorName(nameField?.value):"";
@@ -534,6 +560,40 @@
     return;
    }
    const local=localGuide(message,ph);
+   const q=normalizeGuide(message);
+   const topics=[];
+   if(!/\b(private|secret|admin|password|bypass|api|oauth)\b/.test(q)){
+    for(const [key,,org] of roles)if((" "+q+" ").includes(" "+key+" "))topics.push(["career/index.html#role-"+key.replaceAll(" ","-"),org.split(",")[0]]);
+    for(const [pattern,target,label] of [
+     [/\b(cv|resume|curriculum vitae)\b/,"cv-card","CV"],
+     [/\bcover letter\b/,"letter-card","Cover letter"],
+     [/\b(job search|vacancies|job openings)\b/,"job-search.html","Job Search"],
+     [/\bbusiness center\b/,"business/index.html","Business Center"],
+     [/\bcareer center\b/,"career/index.html","Career Center"],
+     [/\b(photos?|pictures?|gallery|larawan|those times)\b/,"those-times","Those Times"],
+     [/\b(membership|join team|program terms|sumali)\b/,"join-team","Membership and terms"],
+     [/\b(contact|kontakin|makontak)\b/,"contact","Contact Edcar"],
+     [/\b(recommendations?|testimonials?)\b/,"recommendations","Recommendations"],
+     [/\b(experience|skills|karanasan)\b/,"professional","Professional profile"],
+     [/\b(analytics|monetization|promotion|channel recovery)\b/,"community","Creator support"]
+    ])if(pattern.test(q)&&!(target==="professional"&&topics.length))topics.push([target,label]);
+    if(!/\b(sign in|login|log in|connect|access|account verification)\b/.test(q)){
+     for(const a of document.querySelectorAll('#social a[data-social-preview]')){
+      const key=a.dataset.socialPreview;
+      if((" "+q+" ").includes(" "+key+" ")&&a.protocol==="https:")topics.push([a.href,key==="x"?"X":key==="youtube"?"YouTube":key[0].toUpperCase()+key.slice(1)]);
+     }
+    }
+   }
+   suggested=topics.length?topics.slice(0,4):null;
+   if(/\b(sign in|log in|login|social connect|connect (?:my |with |a |an )?(?:google|facebook|linkedin|x|account|social)|visitor access|clearance)\b/.test(q)){
+    addAiChatMessage("bot",linked?"Your social account is connected. Document access is checked when you open a file.":Object.keys(providerNamesAvailable()).length?"Choose an available account under Professional Documents. You may browse public pages as a guest.":"Guest access is active. Social sign-in is unavailable. Contact Edcar for protected documents.");
+    guideLinks(ph,linked||Object.keys(providerNamesAvailable()).length?"documents":"contact");
+    return;
+   }
+   if(!local&&suggested&&(/\b(where|link|open|view|show|nasaan|saan|asan|patingin|tingnan)\b/.test(q)||q=== "business center")){
+    addAiChatMessage("bot",ph?"Narito ang kaugnay na link.":"Here are the matching portfolio links.");
+    guideLinks(ph,suggested);return;
+   }
    const repeatedName=displayName&&message.toLowerCase()===displayName.toLowerCase();
    const handle=!linked&&!displayName&&!local&&/^akosi\p{L}{2,30}$/iu.test(message);
    if((intro&&visitorName(intro[1]))||repeatedName||handle){
@@ -553,14 +613,14 @@
      const answer=local.answer;
      aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
      addAiChatMessage("bot",answer);
-     guideLinks(ph,local.id);
-     if(aiChatStatus)aiChatStatus.textContent="Portfolio guide";
+     guideLinks(ph,suggested||local.id);
+     updateGuideStatus();
      return;
    }
    if(Date.now()<guideRetryAt)throw new Error("Guide cooling down");
    if(!client||navigator.onLine===false){
     addAiChatMessage("bot",ph?"Offline ang AI. Subukan ang CV, trabaho, gallery o contact.":"AI is offline. Ask about the CV, work history, photos or contact options.");
-    guideLinks(ph);
+    guideLinks(ph,suggested);
     return;
    }
    const waitText=ph?"Sandali lang. Sinusuri ko pa ang detalye sa portfolio.":"Please stand by while I check the portfolio in more detail.";
@@ -580,18 +640,19 @@
     if(status===429)guideRetryAt=Date.now()+30000;
     throw new Error("Detailed reply unavailable");
    }
-   const answer=cleanAiReply(data?.answer||"");
+   const answer=cleanAiReply(data?.answer||"").replace(/[^.!?\n]*(?:what (?:is your name|should I call you)|how (?:can|should|may) I address you|preferred name|ano (?:ang )?(?:iyong |inyong |mo bang )?pangalan|anong pangalan|tatawagin kita|ko kayo tatawagin)[^.!?\n]*[?!.]?/gi,"").trim();
    if(!answer.trim())throw new Error("Empty reply");
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
+   if(suggested)guideLinks(ph,suggested);
    setAiOfflineChoices(false);
-   if(aiChatStatus)aiChatStatus.textContent="Portfolio guide";
+   updateGuideStatus();
   }catch(error){
    const slow=error?.message==="Guide timeout";
    const reason=ph?(slow?"Hindi umabot sa oras ang sagot.":"Hindi ko masagot iyan sa ngayon."):(slow?"The detailed reply took too long.":"Detailed replies are temporarily unavailable.");
    addAiChatMessage("bot",reason+(ph?" Piliin ang paksa sa ibaba.":" Choose a portfolio topic below."));
-   guideLinks(ph);
-   if(aiChatStatus)aiChatStatus.textContent="Portfolio guide";
+   guideLinks(ph,suggested);
+   updateGuideStatus();
   }finally{
    aiChatSending=false;aiChatSend.classList.remove("is-loading");aiChatSend.removeAttribute("aria-busy");aiChatSend.setAttribute("aria-label","Send message");aiChatSend.disabled=false;
   }
