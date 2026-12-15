@@ -166,7 +166,7 @@ async function cropPhoto(file,onImage,ratio){
  status.textContent='';
  });
 }
-function picker(k,user,onImage,ratio=4/5){
+function picker(k,user,onImage,ratio=4/5,batchSeed=null){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
  const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
  const {main,d,status,run}=modal(gallery?'Those Times':image?'Replace image':'Private attachments');
@@ -217,6 +217,8 @@ function picker(k,user,onImage,ratio=4/5){
   main.append(element('p','Choose or paste a photo to open the crop editor automatically.'));
  }else{
   const caption=field(main,'Caption'),taken=field(main,'Month and Year (e.g. January 2017 or 2017)'),tags=field(main,'Hashtags / categories, comma separated (e.g. Office, Riyadh)'),place=field(main,'Place'),company=field(main,'Company');
+  const batchId=batchSeed?.upload_batch_id||uid();
+  if(batchSeed){caption.value=batchSeed.caption||'';taken.value=batchSeed.taken||'';tags.value=(batchSeed.tags||[]).join(', ');place.value=batchSeed.place||'';company.value=batchSeed.company||'';for(const f of [caption,taken,tags,place,company])f.readOnly=true;}
   main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
   const shelf=element('div',null,'pt-drafts'),heading=element('h3','Private drafts'),cards=element('div',null,'pt-grid');
   const note=element('p'),pager=element('div'),selected=new Set(),cache=new Map();
@@ -296,7 +298,7 @@ function picker(k,user,onImage,ratio=4/5){
    else $('#tt-shuffle')?.click();
   }
   const history=element('details'),historyList=element('div',null,'pt-grid'),historyStatus=element('p');
-  history.append(element('summary','Manual upload history / saved photo entries'));
+  history.append(element('summary','Upload history / photo batches'));
   const search=field(history,'Search caption, company or year');
   let historyOffset=0,historyVersion=0,historyUrls=[];
   const releaseHistory=()=>{historyUrls.forEach(u=>URL.revokeObjectURL(u));historyUrls=[]};
@@ -305,32 +307,45 @@ function picker(k,user,onImage,ratio=4/5){
   history.append(button('Search / refresh',()=>loadHistory(0)),historyStatus,historyList,back,more);shelf.after(history);
   history.ontoggle=()=>{if(history.open)loadHistory(0)};
   async function loadHistory(start){
-   const rev=++historyVersion;releaseHistory();historyList.replaceChildren();historyStatus.textContent='Loading entries…';back.disabled=more.disabled=true;
+   const rev=++historyVersion;releaseHistory();historyList.replaceChildren();historyStatus.textContent='Loading batches…';back.disabled=more.disabled=true;
    try{
-    let q=table().select('id,caption,taken,company,place,tags,position,published,archive_copy,created_at').order('created_at',{ascending:false}).order('id');
-    const term=search.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,'');
-    if(term)q=q.or('caption.ilike.%'+term+'%,company.ilike.%'+term+'%,taken.ilike.%'+term+'%');
-    const entries=await result(q.range(start,start+20));if(rev!==historyVersion)return;
-    historyOffset=start;back.disabled=!start;more.disabled=entries.length<=20;
-    historyStatus.textContent=entries.length?'Saved entries '+(start+1)+'–'+(start+Math.min(20,entries.length)):'No matching entries.';
-    for(const row of entries.slice(0,20)){
-     const card=element('div'),img=element('img');img.alt=row.caption||'Saved photo';
-     card.append(img,element('p',[row.caption||'Untitled photo',row.taken,row.company,row.published?'Published':'Private draft'].filter(Boolean).join(' · ')),button('Edit details',()=>editHistory(row)));historyList.append(card);
-     if(!row.archive_copy)bucket.download(row.id+'/thumb.webp').then(({data})=>{if(data&&rev===historyVersion&&d.open){img.src=URL.createObjectURL(data);historyUrls.push(img.src)}}).catch(()=>{});
+    const groups=new Map();let cursor=0;
+    while(true){
+     const entries=await result(table().select('id,upload_batch_id,caption,taken,company,place,tags,position,published,archive_copy,created_at').eq('archive_copy',false).order('created_at',{ascending:false}).order('id').range(cursor,cursor+499));
+     if(rev!==historyVersion)return;
+     for(const row of entries){const key=row.upload_batch_id||'legacy:'+JSON.stringify([row.caption,row.taken,row.company,row.place,row.position,[...(row.tags||[])].sort()]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
+     if(entries.length<500)break;cursor+=500;
     }
-   }catch{if(rev===historyVersion)historyStatus.textContent='Unable to load saved entries. Retry.'}
+    const term=search.value.trim().toLowerCase(),all=[...groups.values()].filter(g=>!term||[g[0].caption,g[0].company,g[0].taken,...(g[0].tags||[])].join(' ').toLowerCase().includes(term));
+    historyOffset=start;back.disabled=!start;more.disabled=all.length<=start+20;
+    historyStatus.textContent=all.length+' matching batches';
+    for(const group of all.slice(start,start+20)){
+     const row=group[0],card=element('div'),img=element('img');img.alt=row.caption||'Saved batch';
+     card.append(img,element('p',[row.caption||'Untitled batch',row.taken,row.company,group.length+' photos',group.filter(r=>r.published).length+' published'].filter(Boolean).join(' · ')),button('Edit batch',()=>editHistory(group)),button('Add photos',()=>addToBatch(group)));historyList.append(card);
+     bucket.download(row.id+'/thumb.webp').then(({data})=>{if(data&&rev===historyVersion&&d.open){img.src=URL.createObjectURL(data);historyUrls.push(img.src)}}).catch(()=>{});
+    }
+   }catch{if(rev===historyVersion)historyStatus.textContent='Unable to load batches. Retry.'}
   }
-  function editHistory(row){
-   const m=modal('Edit saved photo details'),inputs={};
+  async function addToBatch(group){
+   await run(async()=>{
+    if(!owner||!await identity())fail('Owner sign-in required.');
+    const row=group[0],id=row.upload_batch_id||uid();
+    if(!row.upload_batch_id){if(!confirm('Group '+group.length+' matching older photos into one batch?'))return;await result(table().update({upload_batch_id:id}).in('id',group.map(r=>r.id)));}
+    picker('gallery',null,null,4/5,{...row,upload_batch_id:id});
+   });
+  }
+  function editHistory(group){
+   const row=group[0],m=modal('Edit batch · '+group.length+' photos'),inputs={};
    for(const [key,label] of Object.entries({caption:'Caption',taken:'Month and Year',company:'Company',place:'Location',position:'Position',tags:'Hashtags, comma separated'}))inputs[key]=field(m.main,label,key==='tags'?(row.tags||[]).join(', '):row[key]||'');
-   m.main.append(button('Save details',()=>m.run(async()=>{
+   m.main.append(button('Save entire batch',()=>m.run(async()=>{
     if(!owner||!await identity())fail('Owner sign-in required.');
     const patch=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
     if(patch.taken!==row.taken&&patch.taken&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(patch.taken))fail('Enter month and year or year only, 2005–2020.');
-    patch.tags=validTags(patch.tags);
-    if(patch.tags.some(t=>t.toLowerCase()==='medivisafarewell')&&!(row.tags||[]).includes('MediVisaFarewell'))fail('Curated category is protected.');
-    const updated=await result(table().update(patch).eq('id',row.id).select('id'));if(!updated.length)fail('No entry updated.');
-    m.d.close();await loadHistory(historyOffset);await loadDrafts(offset);status.textContent='Details saved. Reload the gallery to see changes.';
+    patch.tags=validTags(patch.tags);if(patch.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('Curated category is protected.');
+    if(!confirm('Apply these details to all '+group.length+' photos?'))return;
+    patch.upload_batch_id=row.upload_batch_id||uid();
+    const updated=await result(table().update(patch).in('id',group.map(r=>r.id)).select('id'));if(updated.length!==group.length)fail('Some entries were not updated. Refresh history.');
+    m.d.close();await loadHistory(historyOffset);await loadDrafts(offset);status.textContent='Batch details saved. Reload gallery to see changes.';
    })));
   }
   loadDrafts();
@@ -343,7 +358,7 @@ function picker(k,user,onImage,ratio=4/5){
    if(publish&&files.some(f=>!reviews.has(f)))fail('Remove unselected uploads before publishing.');
    if(publish&&!confirm('Publish '+files.length+' manually selected photos publicly? Confirm these are suitable for public display.'))return;
    if(taken.value&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(taken.value.trim()))fail('Enter a month and year, or a year from 2005 to 2020.');
-   const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:validTags(tags.value),company:company.value.trim(),place:place.value.trim()};
+   const meta={upload_batch_id:batchId,position:batchSeed?.position||'',caption:caption.value.trim(),taken:taken.value.trim(),tags:validTags(tags.value),company:company.value.trim(),place:place.value.trim()};
    if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
    const saved=[],checked=new Set();
    try{
@@ -606,6 +621,16 @@ async function sync(session){
  if(v===version)controls(ok);
 }
 if(!db)return;
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('#tt-add-photo');if(!b)return;
+ if(owner&&await identity()){picker('gallery');return;}
+ const m=modal('Owner sign in'),email=field(m.main,'Email','','email'),password=field(m.main,'Password','','password');
+ m.main.append(button('Sign in',()=>m.run(async()=>{
+  await result(db.auth.signInWithPassword({email:email.value.trim(),password:password.value}));
+  const ok=await result(db.rpc('is_portfolio_owner'));if(!ok)fail('Owner access required.');
+  m.d.close();setTimeout(()=>picker('gallery'),500);
+ })));
+});
 if(!$('#dashboard')){
  const rows=db.from('portfolio_edits').select('target,value').eq('page',page);
  Promise.all([rows,window.portfolioReady]).then(([{data}])=>{
