@@ -12,3 +12,32 @@ html body :is(.button,.tt-refresh,.pt-btn,.actions>a,button):focus-visible{outli
 html body :is(button,.button)[disabled]{opacity:.65;cursor:not-allowed}
 @media(max-width:767px){html body :is(.button,.primary-button,.quiet-button,.more-jobs-button,.tt-refresh,.pt-btn,.actions>a,.filter-actions>button,.ats-actions>button){font-size:11px!important;padding:5px 6px!important;min-height:44px}html body :is(.tt-actions,.contact-buttons,.social-connect-buttons){gap:4px!important;overflow-x:auto;scrollbar-width:thin}html body .tt-actions>button{flex:0 0 auto;white-space:nowrap}html body :is(.current-work-card,.video-card,.document-card,.client-success-card,.ai-tech-card,.oc-card,.card){min-width:0;overflow-wrap:break-word}}
 @media(prefers-reduced-motion:reduce){html body :is(.button,.tt-refresh,.pt-btn){transition:none!important}}
+
+/* Contrast repair: pair surfaces and text, including nested cards. */
+html body #join-team{background:#f4f6f8!important;color:#20374b!important}
+html body #creator{background:#e6ebef!important;color:#20374b!important}
+html body :is(#join-team,#creator) :is(.section-heading,.join-intro-description,.join-team-copy,.section-foot) :is(h1,h2,h3,p,small,em,strong,span):not(.button *){color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body :is(#join-team,#creator) :is(.section-kicker,.join-team-kicker,.story-text-link,.join-learning-note,.join-team-note){color:#79384b!important;-webkit-text-fill-color:currentColor!important}
+html body #join-team :is(.join-team-side-compact,.aa2027-board){background:#263746!important;color:#f7f9fb!important}
+html body #join-team :is(.join-team-side-compact,.aa2027-board) :is(h1,h2,h3,h4,p,small,em,strong,span,a):not(.button):not(.button *){color:#f7f9fb!important;-webkit-text-fill-color:currentColor!important}
+html body :is(#professional,#documents,#community,#social,#recommendations) :is(.section-heading,.section-kicker){color:#f7f9fb!important;-webkit-text-fill-color:currentColor!important}
+html body :is(#professional,#documents,#community,#social,#recommendations) .section-heading :is(h1,h2,h3,p,em,small,strong):not(.button *){color:#f7f9fb!important;-webkit-text-fill-color:currentColor!important}
+html body :is(#professional,#documents,#community,#social,#recommendations,#creator,#journey) :is(.document-card,.video-info,.testimonial-card,.client-success-card,.journey-highlight,.expertise-grid>article,.current-work-card){background:#f4f6f8!important;color:#20374b!important}
+html body :is(#professional,#documents,#community,#social,#recommendations,#creator,#journey) :is(.document-card,.video-info,.testimonial-card,.client-success-card,.journey-highlight,.expertise-grid>article,.current-work-card) :is(h1,h2,h3,h4,p,small,em,strong,span,blockquote,li):not(.button *){color:#20374b!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+html body :is(#professional,#documents,#community,#social,#recommendations,#creator,#journey) :is(.document-card,.video-info,.testimonial-card,.client-success-card,.journey-highlight,.expertise-grid>article,.current-work-card) :is(a,button):not(.button){color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body :is(#professional,#documents,#community,#social,#recommendations,#creator,#journey) :is(.document-card,.video-info,.testimonial-card,.client-success-card,.journey-highlight,.expertise-grid>article,.current-work-card) :is(.doc-link,.client-result-tag){background:#edf1f4!important;color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body .document-access-dialog{background:#f8fafc!important;color:#20374b!important}
+html body .document-access-dialog :is(h1,h2,h3,p,small,label,.document-auth-message){color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body .document-access-dialog .social-auth-button{background:#edf1f4!important;color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body .document-access-dialog .social-auth-button span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html body #contact .inquiry-form :is(input,textarea,select){background:#fff!important;color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body #contact .inquiry-form :is(input,textarea)::placeholder{color:#526573!important;opacity:1}
+html body #contact .inquiry-form :is(label,p,small,.form-message){color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body #contact .inquiry-form .social-auth-button{background:#edf1f4!important;color:#20374b!important;-webkit-text-fill-color:currentColor!important}
+html body #contact .inquiry-form .social-auth-button span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html body .detail-dialog{background:#263746!important;color:#f7f9fb!important}
+html body .detail-dialog :is(.detail-modal-body,.detail-content-block){background:#263746!important;color:#f7f9fb!important}
+html body .detail-dialog :is(h2,h3,p,li,strong,span){color:#f7f9fb!important;-webkit-text-fill-color:currentColor!important}
+html body .detail-dialog a{color:#d5e9ff!important;-webkit-text-fill-color:currentColor!important}
+html body :is(.button-dark,.primary-button,.submit-button,#tt-add-photo) :is(span,strong,em){color:#fff!important;-webkit-text-fill-color:currentColor!important}
+html body :is(.button-light,.button-outline,.button-outline-dark,.quiet-button) :is(span,strong,em){color:#20374b!important;-webkit-text-fill-color:currentColor!important}
