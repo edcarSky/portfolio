@@ -295,6 +295,44 @@ function picker(k,user,onImage,ratio=4/5){
    if(window.showPublishedMemories)window.showPublishedMemories(saved.map(r=>r.id),year);
    else $('#tt-shuffle')?.click();
   }
+  const history=element('details'),historyList=element('div',null,'pt-grid'),historyStatus=element('p');
+  history.append(element('summary','Manual upload history / saved photo entries'));
+  const search=field(history,'Search caption, company or year');
+  let historyOffset=0,historyVersion=0,historyUrls=[];
+  const releaseHistory=()=>{historyUrls.forEach(u=>URL.revokeObjectURL(u));historyUrls=[]};
+  d.addEventListener('close',()=>{historyVersion++;releaseHistory()});
+  const back=button('Previous',()=>loadHistory(Math.max(0,historyOffset-20))),more=button('Next',()=>loadHistory(historyOffset+20));
+  history.append(button('Search / refresh',()=>loadHistory(0)),historyStatus,historyList,back,more);shelf.after(history);
+  history.ontoggle=()=>{if(history.open)loadHistory(0)};
+  async function loadHistory(start){
+   const rev=++historyVersion;releaseHistory();historyList.replaceChildren();historyStatus.textContent='Loading entries…';back.disabled=more.disabled=true;
+   try{
+    let q=table().select('id,caption,taken,company,place,tags,position,published,archive_copy,created_at').order('created_at',{ascending:false}).order('id');
+    const term=search.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,'');
+    if(term)q=q.or('caption.ilike.%'+term+'%,company.ilike.%'+term+'%,taken.ilike.%'+term+'%');
+    const entries=await result(q.range(start,start+20));if(rev!==historyVersion)return;
+    historyOffset=start;back.disabled=!start;more.disabled=entries.length<=20;
+    historyStatus.textContent=entries.length?'Saved entries '+(start+1)+'–'+(start+Math.min(20,entries.length)):'No matching entries.';
+    for(const row of entries.slice(0,20)){
+     const card=element('div'),img=element('img');img.alt=row.caption||'Saved photo';
+     card.append(img,element('p',[row.caption||'Untitled photo',row.taken,row.company,row.published?'Published':'Private draft'].filter(Boolean).join(' · ')),button('Edit details',()=>editHistory(row)));historyList.append(card);
+     if(!row.archive_copy)bucket.download(row.id+'/thumb.webp').then(({data})=>{if(data&&rev===historyVersion&&d.open){img.src=URL.createObjectURL(data);historyUrls.push(img.src)}}).catch(()=>{});
+    }
+   }catch{if(rev===historyVersion)historyStatus.textContent='Unable to load saved entries. Retry.'}
+  }
+  function editHistory(row){
+   const m=modal('Edit saved photo details'),inputs={};
+   for(const [key,label] of Object.entries({caption:'Caption',taken:'Month and Year',company:'Company',place:'Location',position:'Position',tags:'Hashtags, comma separated'}))inputs[key]=field(m.main,label,key==='tags'?(row.tags||[]).join(', '):row[key]||'');
+   m.main.append(button('Save details',()=>m.run(async()=>{
+    if(!owner||!await identity())fail('Owner sign-in required.');
+    const patch=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
+    if(patch.taken!==row.taken&&patch.taken&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(patch.taken))fail('Enter month and year or year only, 2005–2020.');
+    patch.tags=validTags(patch.tags);
+    if(patch.tags.some(t=>t.toLowerCase()==='medivisafarewell')&&!(row.tags||[]).includes('MediVisaFarewell'))fail('Curated category is protected.');
+    const updated=await result(table().update(patch).eq('id',row.id).select('id'));if(!updated.length)fail('No entry updated.');
+    m.d.close();await loadHistory(historyOffset);await loadDrafts(offset);status.textContent='Details saved. Reload the gallery to see changes.';
+   })));
+  }
   loadDrafts();
   
   function save(publish){return run(async()=>{
