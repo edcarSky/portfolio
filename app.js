@@ -185,10 +185,10 @@
    if(!client){applyProviderState({});return}
    try{
      const r=await fetch(cfg.SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:cfg.SUPABASE_ANON_KEY},cache:"no-store"});
-     if(!r.ok){applyProviderState({});return}
+     if(!r.ok){applyProviderState(null);return}
      availability=(await r.json()).external;
      applyProviderState(availability||{});
-   }catch{applyProviderState({})}
+   }catch{applyProviderState(null)}
  }
  function applyProviderState(settings){
   availability=settings;
@@ -197,13 +197,13 @@
   optional.firstChild.textContent="Optional sign-in";
   authStatus.textContent="";
   document.querySelectorAll("[data-oauth-provider]").forEach(btn=>{
-   btn.disabled=btn.hidden=!enabled[btn.dataset.oauthProvider];
+   btn.disabled=btn.hidden=settings===null?btn.dataset.oauthReturn!=="documents":!enabled[btn.dataset.oauthProvider];
   });
-  for(const el of document.querySelectorAll(".social-connect,.document-auth-options"))el.hidden=none||(linked&&el.matches(".social-connect"));
+  for(const el of document.querySelectorAll(".social-connect,.document-auth-options"))el.hidden=(none&&!(settings===null&&el.matches(".document-auth-options")))||(linked&&el.matches(".social-connect"));
   const title=$("#documentAuthTitle"),desc=$("#documentAuthDescription"),alt=$("#documentAuthContact");
   if(none&&title&&desc&&alt){
    title.textContent="Document access";
-   desc.textContent="Verified sign-in is temporarily unavailable. Please contact Edcar to request a copy.";
+   desc.textContent=settings===null?"Choose a social account to retry secure sign-in.":"Social sign-in is not configured. Please contact Edcar to request a copy.";
    alt.hidden=false;
    alt.onclick=()=>closeDocumentAccess();
    if(documentAuthMessage)documentAuthMessage.textContent="";
