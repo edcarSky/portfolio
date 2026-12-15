@@ -148,12 +148,30 @@ async function saveMemory(file,meta){
  }catch(e){await bucket.remove(paths);await table().delete().eq('id',id);throw e}
  return id;
 }
-function picker(k,user,onImage){
+async function cropPhoto(file,onImage,ratio){
+ const {d,main,status,run}=modal('Crop and adjust photo');
+ const url=URL.createObjectURL(file),img=new Image();d.addEventListener('close',()=>URL.revokeObjectURL(url));
+ img.src=url;
+ await run(async()=>{
+ await img.decode();
+ const canvas=element('canvas');canvas.width=900;canvas.height=Math.round(900/ratio);canvas.style.cssText='width:100%;max-height:48vh;object-fit:contain;background:#eef2f5;border-radius:10px';
+ main.append(canvas);
+ const controls=[];
+ for(const [label,min,max,value] of [['Zoom',1,3,1],['Horizontal position',0,100,50],['Vertical position',0,100,50]]){
+ const l=element('label',label),i=element('input');i.type='range';i.min=min;i.max=max;i.step=label==='Zoom'?.01:1;i.value=value;i.style.width='100%';l.append(i);main.append(l);controls.push(i);i.oninput=draw;
+ }
+ function draw(){const [z,x,y]=controls.map(i=>Number(i.value));const scale=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)*z,w=canvas.width/scale,h=canvas.height/scale;canvas.getContext('2d').drawImage(img,(img.naturalWidth-w)*x/100,(img.naturalHeight-h)*y/100,w,h,0,0,canvas.width,canvas.height)}
+ draw();
+ main.append(button('Apply crop',()=>run(async()=>{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.94));if(!blob)fail('Crop failed. Retry.');onImage(blob);d.close();})),button('Use original',()=>{onImage(file);d.close()}));
+ status.textContent='';
+ });
+}
+function picker(k,user,onImage,ratio=4/5){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
  const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
  const {main,d,status,run}=modal(gallery?'Those Times':image?'Replace image':'Private attachments');
  const zone=element('div',null,'pt-zone'),grid=element('div',null,'pt-grid'),input=element('input'),count=element('strong');
- zone.tabIndex=0;input.type='file';input.multiple=max>1;input.accept='image/png,image/webp,image/jpeg'+(privateMode?',application/pdf':'');input.hidden=true;
+ zone.tabIndex=0;input.type='file';input.multiple=max>1;input.accept='image/png,image/webp,image/jpeg'+(privateMode?',application/pdf':'');input.hidden=true;input.style.display='none';
  zone.append(count,element('p','Drop files here or paste a copied image.'),button('Choose files',()=>input.click()),input);
  main.append(element('p',privateMode?'Send a message and files to Edcar’s private inbox. The AI will not receive them. PDF, JPEG, PNG or WebP, 5 MB total.':'JPEG, PNG or WebP, up to 16 MB each. Select a preview to inspect it.'),zone,grid);
  let urls=[],reviews=new Set();
@@ -180,9 +198,9 @@ function picker(k,user,onImage){
   if(items.length+files.length>max)fail('Choose up to '+max+' files in total. Your selection is unchanged.');
   if([...files,...items].some(f=>!input.accept.split(',').includes(f.type)||!f.type||!f.size||f.size>16*MB))fail('Check file types and sizes. No files added.');
   if(privateMode&&[...files,...items].reduce((s,f)=>s+f.size,0)>5*MB)fail('Choose files under 5 MB combined.');
-  files.push(...items);if(gallery)items.forEach(f=>reviews.add(f));draw();status.textContent='';
+  files.push(...items);if(image){const chosen=files[0];d.close();await cropPhoto(chosen,onImage,ratio);return;}if(gallery)items.forEach(f=>reviews.add(f));draw();status.textContent='';
  })}
- input.onchange=()=>{const items=[...input.files];input.value='';add(()=>items)};
+ input.onchange=()=>{const items=Array.from(input.files||[]);if(!items.length)return;add(()=>items)};
  d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();add(()=>transfer(e.dataTransfer))};
  d.onpaste=e=>{
   if(!e.clipboardData.files.length&&e.target.matches('input,textarea'))return;
@@ -196,7 +214,7 @@ function picker(k,user,onImage){
   }),button('Clear attachments',()=>{setFiles(k,[]);d.close()}));
   if(!owner)main.append(button('Sign out',async()=>{await db.auth.signOut({scope:'local'});d.close()}));
  }else if(image){
-  main.append(button('Use image',()=>{if(files.length){onImage(files[0]);d.close()}else status.textContent='Choose an image first.'}));
+  main.append(element('p','Choose or paste a photo to open the crop editor automatically.'));
  }else{
   const caption=field(main,'Caption'),taken=field(main,'Year'),tags=field(main,'Categories, separated by commas'),place=field(main,'Place'),company=field(main,'Company');
   main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
@@ -386,8 +404,8 @@ function edit(el,items){
    const preview=element('img');if(value!=='none')preview.src=value;main.append(preview);
    main.append(button('Replace image',()=>picker('image',null,file=>{
     record.file=file;preview.src=URL.createObjectURL(file);previews.push(preview.src);input.disabled=true;
-   })));
-   main.append(button('View all submitted photos',()=>submittedPhotos(file=>{record.file=file;preview.src=URL.createObjectURL(file);previews.push(preview.src);input.disabled=true;})));
+   },item.attr==='background'?16/9:4/5)));
+   main.append(button('View all submitted photos',()=>submittedPhotos(file=>cropPhoto(file,cropped=>{record.file=cropped;preview.src=URL.createObjectURL(cropped);previews.push(preview.src);input.disabled=true;},item.attr==='background'?16/9:4/5))));
   }
  }
  main.append(button('Save changes',()=>run(async()=>{
