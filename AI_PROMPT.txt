@@ -592,3 +592,5 @@ Preserve the approved story, navigation, navy typography, collage and other lock
 2026-12-16 PHT: HIRE ME banner uses two equal-height compact actions in one row: View CV & Documents first, Go to Career Center second. Reuse shared button classes and approved dark blue #2c485e, white text, thin #8199ad border. Preserve document authentication. Browser verification pending.
 
 2026-12-16 PHT: Frontline employment card targets four compact desktop text rows (eyebrow, heading, short description, experience link), reduced padding and spacing. Preserve full experience popup and career link. Mobile text wraps naturally; browser verification pending.
+
+2026-12-16 PHT: Professional Opportunities & Services default background uses subtle contract, briefcase, job offer and proposal line-art watermark on existing light gradient. Scope to career-business-centers only; owner background override takes precedence. Preserve compact cards and contrast. Browser verification pending.
