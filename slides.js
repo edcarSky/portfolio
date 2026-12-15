@@ -67,7 +67,7 @@
  const deckInterval=6000;
  let autoSlide=null;
  const stopAuto=()=>{if(autoSlide){clearInterval(autoSlide);autoSlide=null;}};
- const startAuto=()=>{if(reduceMotion||autoSlide||deck.matches(":hover")&&window.matchMedia("(hover: hover)").matches||deck.contains(document.activeElement))return;autoSlide=setInterval(()=>show(active+1),deckInterval);};
+ const startAuto=()=>{if(reduceMotion||autoSlide||deck.matches(":hover")&&window.matchMedia("(hover: hover)").matches||deck.contains(document.activeElement))return;autoSlide=setInterval(()=>{if(!document.body.hasAttribute("data-owner-edit"))show(active+1)},deckInterval);};
  const restartAuto=()=>{stopAuto();startAuto();};
  controls.addEventListener("click",e=>{if(e.target.closest("[data-index],[data-direction]"))restartAuto();});
  deck.addEventListener("mouseenter",stopAuto);

@@ -1,0 +1,345 @@
+(()=>{
+'use strict';
+const $=q=>document.querySelector(q), cfg=window.PORTFOLIO_CONFIG;
+const db=window.portfolioSupabaseClient || (cfg && window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY));
+const MB=1048576, uid=()=>crypto.randomUUID();
+function element(tag,text,cls){
+ const e=document.createElement(tag); if(text)e.textContent=text;
+ if(cls)e.className=cls;return e;
+}
+function button(text,fn){
+ const b=element('button',text,'pt-btn');b.type='button';b.onclick=fn;return b;
+}
+async function result(request){
+ const {data,error}=await request;if(error)throw error;return data;
+}
+let current='',owner=false,editing=false,version=0;
+function modal(title){
+ const d=element('dialog',null,'pt-card'),bar=element('div',null,'pt-row'),close=button('Close',()=>d.close());
+ bar.append(element('h2',title),close);
+ const main=element('div',null,'pt-main'),status=element('div',null,'pt-status');
+ status.setAttribute('role','status');
+ d.append(bar,main,status);document.body.append(d);
+ d.oncancel=e=>{if(d.inert)e.preventDefault()};d.onclose=()=>d.remove();d.showModal();
+ const run=async fn=>{
+  if(d.inert)return;d.inert=true;status.textContent='Working…';
+  try{await fn()}catch(e){status.textContent=e instanceof Error&&e.name==='OwnerNotice'?e.message:'Unable to finish. Check your connection and try again.'}
+  finally{d.inert=false}
+ };
+ return {d,main,status,run};
+}
+function fail(message){const e=new Error(message);e.name='OwnerNotice';throw e}
+function field(parent,label,value='',type='text'){
+ const l=element('label',label),i=element(type==='textarea'?'textarea':'input');
+ if(type!=='textarea')i.type=type;
+ i.value=value;l.append(i);parent.append(l);return i;
+}
+function check(parent,text){
+ const l=element('label'),i=element('input');i.type='checkbox';l.append(i,' '+text);parent.append(l);return i;
+}
+async function identity(){
+ if(!db)return null;
+ const {data}=await db.auth.getUser();return data?.user?.email_confirmed_at?data.user:null;
+}
+async function verify(){
+ const {main,status,run}=modal('Verify your email');
+ main.append(element('p','Sign in to send private files to Edcar. Text chat stays open to guests. Open the email link in this browser, then select your files.'));
+ if(!db){status.textContent='Sign-in is unavailable. Please reload the page.';return}
+ const email=field(main,'Email address',$('#inquiryForm [name=email]')?.value||'','email');email.required=true;
+ const link=button('Send sign-in link',()=>{if(email.reportValidity())run(async()=>{
+  await result(db.auth.signInWithOtp({email:email.value.trim(),options:{emailRedirectTo:new URL('index.html',location.href).href}}));
+  link.disabled=true;status.textContent='Check your inbox for the sign-in link.';
+ })});main.append(link);
+}
+const queues={chat:[],inquiry:[]},buttons={},busy={},attempts={};
+function setFiles(k,files){
+ queues[k]=files;delete attempts[k];
+ const b=buttons[k];if(!b)return;
+ b.dataset.count=files.length||'';b.title=files.length?files.length+' private attachments. Review or remove.':'Attach files';
+ b.setAttribute('aria-label',b.title);
+}
+function clip(k){
+ const b=buttons[k]=button('',async()=>{
+  if(busy[k])return;
+  const user=await identity().catch(()=>null);
+  if(!user)return verify();
+  if(k==='inquiry')$('#inquiryForm [name=email]').value=user.email;
+  picker(k,user);
+ });
+ b.id=k+'Clip';
+ b.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 11 12 20a6 6 0 0 1-8.5-8.5L13 2a4 4 0 1 1 5.7 5.7L9 17.4a2 2 0 0 1-2.8-2.8l9-9"/></svg>';
+ setFiles(k,[]);return b;
+}
+$('#aiChatSend')?.before(clip('chat'));$('#privateNote')?.append(clip('inquiry'));
+const encode=file=>new Promise((resolve,reject)=>{
+ const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(file);
+});
+window.portfolioFiles={has:k=>!!queues[k].length,async send(k,details){
+ if(busy[k])fail('Still sending your files.');
+ busy[k]=true;
+ try{
+  const batch=queues[k],user=await identity();
+  if(!user||user.id!==batch.owner)fail('Sign in again and reselect your files.');
+  if(details.email&&details.email.toLowerCase()!==user.email.toLowerCase())fail('Use the verified email for this attachment.');
+  const files=await Promise.all(batch.map(async f=>({data:await encode(f),name:f.name,type:f.type})));
+  const key=JSON.stringify(details);
+  if(attempts[k]?.key!==key)attempts[k]={key,id:uid()};
+  const id=attempts[k].id;
+  const saved=await result(db.rpc('send_portfolio_files',{details,files,origin:k,request_id:id}));
+  if(saved!==id)fail('Delivery is unconfirmed. Retry with the same message.');
+  setFiles(k,[]);
+ }catch(e){
+  if(e.name==='OwnerNotice')throw e;
+  fail(e.message?.includes('Daily file')?'Daily attachment limit reached.':'Delivery is unconfirmed. Check the file type and connection before retrying.');
+ }finally{busy[k]=false}
+}};
+window.portfolioDownloads=async()=>{
+ const root=$('#inbox');if(!root)return;
+ const {data,error}=await db.from('portfolio_files').select('id,inquiry,filename,mime,channel,submitted').order('submitted',{ascending:false});
+ root.querySelectorAll('.pt-download').forEach(e=>e.remove());
+ if(error){root.prepend(element('p','Unable to load attachments.','pt-download'));return}
+ for(const f of data){
+  const row=root.querySelector('[data-status="'+f.inquiry+'"]')?.closest('tr');
+  const b=button('Download '+f.filename,async()=>{
+   b.disabled=true;
+   try{
+    const data=await result(db.rpc('read_portfolio_file',{file_id:f.id}));if(!data)throw Error();
+    const a=element('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'application/octet-stream'}));
+    a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   }catch{b.textContent='Retry download '+f.filename}finally{b.disabled=false}
+  });b.classList.add('pt-download');(row?.cells[2]||root).append(b);
+ }
+};
+async function transfer(t){
+ if(t.files.length)return [...t.files];
+ const raw=t.getData('text/html'),urls=Array.from(raw.matchAll(/<img\b[^>]*?\bsrc=["']([^"']+)["']/gi),m=>m[1].replaceAll('&amp;','&'));
+ if(!urls.length)urls.push(...t.getData('text/uri-list').split(/\r?\n/).filter(x=>x.startsWith('https://')));
+ if(!urls.length)fail('Choose Copy image in the source tab, then paste here.');
+ if(urls.length>20)fail('Choose up to 20 images.');
+ const files=[];
+ for(const url of new Set(urls)){
+  if(!/^https:\/\/|^data:image\/(png|jpeg|webp);base64,/i.test(url))fail('Use Copy image instead of a link.');
+  try{
+   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+   if(!response.ok||Number(response.headers.get('content-length'))>16*MB)throw Error();
+   const blob=await response.blob();files.push(new File([blob],'image-'+(files.length+1)+'.'+blob.type.split('/')[1],{type:blob.type}));
+  }catch{fail('The source blocked import. Right-click the original, choose Copy image and paste here.')}
+ }
+ return files;
+}
+async function webp(file,size){
+ const img=await createImageBitmap(file);
+ try{
+  const scale=Math.min(1,size/Math.max(img.width,img.height)),canvas=element('canvas');
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/webp',.88));
+  if(blob?.type!=='image/webp')fail('Use a browser with WebP support.');
+  return blob;
+ }finally{img.close()}
+}
+async function saveMemory(file,meta,publish){
+ const table=()=>db.from('riyadh_memories'),bucket=db.storage.from('riyadh-memories'),id=uid();
+ const paths=[id+'/photo.webp',id+'/thumb.webp'],photo=await webp(file,2048),thumb=await webp(file,520);
+ await result(table().insert({id,...meta}));
+ try{
+  await result(bucket.upload(paths[0],photo));await result(bucket.upload(paths[1],thumb));
+ }catch(e){await bucket.remove(paths);await table().delete().eq('id',id);throw e}
+ if(publish)await result(table().update({published:true,solo_reviewed:true}).eq('id',id).select('id').single());
+}
+function picker(k,user,onImage){
+ const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
+ const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
+ const {main,d,status,run}=modal(gallery?'Those Times':image?'Replace image':'Private attachments');
+ const zone=element('div',null,'pt-zone'),grid=element('div',null,'pt-grid'),input=element('input'),count=element('strong');
+ zone.tabIndex=0;input.type='file';input.multiple=max>1;input.accept='image/png,image/webp,image/jpeg'+(privateMode?',application/pdf':'');input.hidden=true;
+ zone.append(count,element('p','Drop files here or paste a copied image.'),button('Choose files',()=>input.click()),input);
+ main.append(element('p',privateMode?'Send a message and files to Edcar’s private inbox. The AI will not receive them. PDF, JPEG, PNG or WebP, 5 MB total.':'JPEG, PNG or WebP, up to 16 MB each. Select a preview to inspect it.'),zone,grid);
+ let urls=[],reviews=new Set();
+ const clean=()=>urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+ d.addEventListener('close',clean);
+ function draw(){
+  clean();grid.replaceChildren();count.textContent=files.length+' of '+max+' selected';
+  for(const f of files){
+   const card=element('div');
+   if(f.type.startsWith('image/')){
+    const img=element('img');img.src=URL.createObjectURL(f);urls.push(img.src);img.alt=f.name;
+    const zoom=button('',()=>{const view=modal('Review photo');view.main.append(img.cloneNode())});zoom.append(img);card.append(zoom);
+   }
+   card.append(element('small',f.name),button('Remove',()=>{files.splice(files.indexOf(f),1);reviews.delete(f);draw()}));
+   if(gallery){
+    const review=check(card,'Solo reviewed');review.checked=reviews.has(f);review.onchange=()=>review.checked?reviews.add(f):reviews.delete(f);
+   }
+   grid.append(card);
+  }
+ }
+ draw();
+ function add(source){return run(async()=>{
+  const items=await source();
+  if(items.length+files.length>max)fail('Choose up to '+max+' files in total. Your selection is unchanged.');
+  if([...files,...items].some(f=>!input.accept.split(',').includes(f.type)||!f.type||!f.size||f.size>16*MB))fail('Check file types and sizes. No files added.');
+  if(privateMode&&[...files,...items].reduce((s,f)=>s+f.size,0)>5*MB)fail('Choose files under 5 MB combined.');
+  files.push(...items);draw();status.textContent='';
+ })}
+ input.onchange=()=>{const items=[...input.files];input.value='';add(()=>items)};
+ d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();add(()=>transfer(e.dataTransfer))};
+ d.onpaste=e=>{
+  if(!e.clipboardData.files.length&&e.target.matches('input,textarea'))return;
+  e.preventDefault();add(()=>transfer(e.clipboardData));
+ };
+ if(privateMode){
+  const consent=check(main,'I agree to send these files privately with my next message as '+user.email+'.');
+  main.append(button('Apply selection',()=>{
+   if(files.length&&!consent.checked){status.textContent='Please confirm private delivery.';return}
+   files.owner=user.id;setFiles(k,files);d.close();
+  }),button('Clear attachments',()=>{setFiles(k,[]);d.close()}));
+  if(!owner)main.append(button('Sign out',async()=>{await db.auth.signOut({scope:'local'});d.close()}));
+ }else if(image){
+  main.append(button('Use image',()=>{if(files.length){onImage(files[0]);d.close()}else status.textContent='Choose an image first.'}));
+ }else{
+  const caption=field(main,'Caption'),taken=field(main,'Year'),tags=field(main,'Categories, separated by commas'),place=field(main,'Place'),company=field(main,'Company');
+  main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
+  function save(publish){return run(async()=>{
+   if(!files.length)fail('Choose photos first.');
+   if(publish&&files.some(f=>!reviews.has(f)))fail('Review each solo photo before publishing.');
+   if(taken.value&&!/^\d{4}$/.test(taken.value.trim()))fail('Enter a four-digit year.');
+   const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:[...new Set(tags.value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean))],company:company.value.trim(),place:place.value.trim()};
+   if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
+   const total=files.length;
+   while(files.length){
+    status.textContent='Saving '+(total-files.length+1)+' of '+total+'…';
+    await saveMemory(files[0],meta,publish);files.shift();draw();
+   }
+   status.textContent=total+(publish?' published.':' saved privately.');
+   if(publish){$('#tt-filters button')?.click();$('#tt-shuffle')?.click()}
+  })}
+  main.append(button('Save private drafts',()=>save(false)),button('Publish photos',()=>save(true)));
+ }
+ zone.focus();
+}
+const page=location.pathname.replace(/^\/portfolio\//,'').replace(/^\/+/,'').replace(/(^|\/)$/,'$1index.html');
+const fields=new Map(),targets=new WeakMap();
+function register(node,key,attr){
+ const get=()=>attr?node.getAttribute(attr):node.nodeValue;
+ const original=get();if(!original?.trim()||key.length>300)return;
+ const set=value=>{
+  if(attr){
+   const url=new URL(value,document.baseURI);
+   if(url.protocol!=='https:'||url.username||url.password)fail('Use an HTTPS address or local link.');
+   node.setAttribute(attr,value);
+  }else node.nodeValue=original.match(/^\s*/)[0]+value.trim()+original.match(/\s*$/)[0];
+ };
+ const item={key,get,set,original,attr};fields.set(key,item);
+ const el=attr?node:node.parentElement;
+ if(!targets.has(el))targets.set(el,[]);
+ targets.get(el).push(item);
+}
+function indexPage(){
+ const blocked='script,style,noscript,svg,iframe,dialog,form,input,textarea,select,#aiDemoPanel,#ownerKey,#tt-grid,#tt-filters,#tt-years,#tt-info,#visitorCount,#year,#testimonials,#dashboard,#ownerArea,#jobDetail,#jobResults,#professional-dialog,#recommendationList,[contenteditable],[role=dialog],[aria-live],.pt-btn,.pt-toolbar';
+ function walk(el,path){
+  if(el.matches(blocked))return;
+  if(el.id)path='#'+el.id;
+  if(el.matches('a[href]')&&!el.hasAttribute('onclick')&&!el.hasAttribute('download'))register(el,path+'@link','href');
+  if(el.matches('img[src]'))register(el,path+'@image','src');
+  let i=0,j=0;
+  for(const n of el.childNodes){
+   if(n.nodeType===3)register(n,path+'@text'+i++);
+   if(n.nodeType===1&&!n.matches('script,style,.pt-btn,.pt-toolbar'))walk(n,path+'/'+n.localName+(j++));
+  }
+ }
+ walk(document.body,'body');
+}
+function edit(el,items){
+ const {d,main,status,run}=modal('Edit page');
+ const inputs=[],previews=[];
+ d.addEventListener('close',()=>previews.forEach(url=>URL.revokeObjectURL(url)));
+ for(const item of items){
+  const image=item.attr==='src',value=item.get().trim();
+  const input=field(main,image?'Image address':item.attr?'Link destination':'Text',value,!item.attr&&value.length>65?'textarea':'text');
+  const record={input,item,value};inputs.push(record);
+  if(image){
+   const preview=element('img');preview.src=value;main.append(preview);
+   main.append(button('Replace image',()=>picker('image',null,file=>{
+    record.file=file;preview.src=URL.createObjectURL(file);previews.push(preview.src);input.disabled=true;
+   })));
+  }
+ }
+ main.append(button('Save changes',()=>run(async()=>{
+  const rows=[];
+  for(const {item,input,value,file} of inputs){
+   let next=input.value.trim();if(next===value&&!file)continue;
+   if(!next||next.length>12000)fail('Enter a value up to 12,000 characters.');
+   if(file){
+    const bucket=db.storage.from('portfolio-assets'),path='owner-pages/'+uid()+'.webp';
+    await result(bucket.upload(path,await webp(file,2048)));
+    next=bucket.getPublicUrl(path).data.publicUrl;
+   }
+   if(item.attr&&!/^https:$/.test(new URL(next,document.baseURI).protocol))fail('Use an HTTPS address or local link.');
+   if(item.attr&&(new URL(next,document.baseURI).username||new URL(next,document.baseURI).password))fail('Remove credentials from links.');
+   rows.push({page,target:item.key,value:next});
+  }
+  if(!rows.length)fail('No changes to save.');
+  await result(db.from('portfolio_edits').upsert(rows,{onConflict:'page,target'}));
+  rows.forEach(r=>fields.get(r.target).set(r.value));d.close();
+ })),button('Restore original',()=>run(async()=>{
+  if(!confirm('Restore the selected content to the original page version?')){status.textContent='';return}
+  await result(db.from('portfolio_edits').delete().eq('page',page).in('target',items.map(i=>i.key)));
+  items.forEach(i=>i.set(i.original));d.close();
+ })));
+}
+function find(el){
+ if(!el||el.closest('[data-index],[data-direction],#ownerArea,#jobResults,#jobDetail,.pt-toolbar,dialog,.pt-btn,form,#ownerKey,#aiDemoPanel'))return;
+ const link=el.closest('a'),items=[];
+ for(let n=el;n&&n!==document.body;n=n.parentElement){
+  if(targets.has(n)){
+   items.push(...targets.get(n));
+   if(link&&n!==link)items.push(...(targets.get(link)||[]));
+   return {n,items};
+  }
+ }
+}
+let highlighted;
+function clearMark(){highlighted?.classList.remove('pt-mark');highlighted=null}
+document.addEventListener('pointerover',e=>{
+ if(!editing)return;clearMark();highlighted=find(e.target)?.n;highlighted?.classList.add('pt-mark');
+},true);
+document.addEventListener('click',e=>{
+ if(!editing||!owner)return;
+ const match=find(e.target);if(!match)return;
+ e.preventDefault();e.stopImmediatePropagation();edit(match.n,match.items);
+},true);
+function controls(active){
+ if(active===owner)return;owner=active;editing=false;document.body.removeAttribute('data-owner-edit');clearMark();
+ document.querySelectorAll('.pt-toolbar,.pt-upload').forEach(e=>e.remove());
+ if(!active)return;
+ const slot=$('#riyadh-import')||$('#tt-heading')?.parentElement;
+ if(slot){
+  const upload=button('Upload photos',()=>picker('gallery'));upload.classList.add('pt-upload');slot.after(upload);
+ }
+ if($('#dashboard')){window.portfolioDownloads();return}
+ const bar=element('div',null,'pt-toolbar');
+ const toggle=button('Edit page',()=>{
+  editing=!editing;document.body.toggleAttribute('data-owner-edit',editing);toggle.textContent=editing?'Done editing':'Edit page';toggle.setAttribute('aria-pressed',editing);clearMark();
+ });
+ bar.append(toggle,button('Sign out',async()=>{await db.auth.signOut({scope:'local'});location.reload()}));document.body.append(bar);if(new URLSearchParams(location.search).get('edit')==='1')toggle.click();
+}
+async function sync(session){
+ const v=++version,id=session?.user?.id||'';
+ if(current!==id){
+  if(current&&queues.chat.length)$('#aiChatInput').value='';
+  current=id;controls(false);document.querySelectorAll('.pt-card').forEach(d=>d.close());
+  setFiles('inquiry',[]);setFiles('chat',[]);
+ }
+ if(!id)return;
+ const ok=await db.rpc('is_portfolio_owner').then(r=>r.data===true&&!r.error).catch(()=>false);
+ if(v===version)controls(ok);
+}
+if(!db)return;
+if(!$('#dashboard')){
+ const rows=db.from('portfolio_edits').select('target,value').eq('page',page);
+ Promise.all([rows,window.portfolioReady]).then(([{data}])=>{
+  indexPage();for(const r of data||[])try{fields.get(r.target)?.set(r.value)}catch{}
+ });
+}
+db.auth.onAuthStateChange((event,session)=>setTimeout(()=>sync(session),0));
+})();

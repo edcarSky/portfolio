@@ -388,7 +388,14 @@
    inquiryExtra?.scrollIntoView({behavior:"smooth",block:"center"});
    return;
   }
-  if(!client){msg.textContent="The private inquiry service is temporarily unavailable. Please use the official Messenger account or public social profile links.";return;}const fd=new FormData(form);const payload={full_name:fd.get("full_name").trim(),company:fd.get("company").trim()||null,affiliation:fd.get("affiliation").trim()||null,email:fd.get("email").trim(),phone:fd.get("phone").trim()||null,inquiry_type:fd.get("inquiry_type"),message:fd.get("message").trim(),consent:fd.get("consent")==="on"};const {error}=await client.from("inquiries").insert(payload);if(error){msg.textContent="Your inquiry was not sent. Please use the official Messenger account or public social profile links.";return;}form.reset();hideInquiryDetails();msg.textContent="Thank you. Your inquiry was submitted privately.";});
+  if(!client){msg.textContent="The private inquiry service is temporarily unavailable. Please use the official Messenger account or public social profile links.";return;}const fd=new FormData(form);const payload={full_name:fd.get("full_name").trim(),company:fd.get("company").trim()||null,affiliation:fd.get("affiliation").trim()||null,email:fd.get("email").trim(),phone:fd.get("phone").trim()||null,inquiry_type:fd.get("inquiry_type"),message:fd.get("message").trim(),consent:fd.get("consent")==="on"};if(window.portfolioFiles?.has("inquiry")){
+   if(form.dataset.sending)return;
+   form.dataset.sending="1";msg.textContent="Sending privately…";
+   try{await window.portfolioFiles.send("inquiry",payload);form.reset();hideInquiryDetails();msg.textContent="Your message and files reached Edcar’s private inbox."}
+   catch(e){msg.textContent=e.message}finally{delete form.dataset.sending}
+   return;
+  }
+  const {error}=await client.from("inquiries").insert(payload);if(error){msg.textContent="Your inquiry was not sent. Please use the official Messenger account or public social profile links.";return;}form.reset();hideInquiryDetails();msg.textContent="Thank you. Your inquiry was submitted privately.";});
  const portfolioUrl="https://edcarsky.github.io/portfolio/";
  const starterMessage="Hi Edcar, I am here at your Professional Online Portfolio. I have a question to ask.";
  const copyStarterMessage=async()=>{try{await navigator.clipboard.writeText(starterMessage);return true;}catch(e){return false;}};
@@ -538,6 +545,19 @@
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!aiChatSend)return;
+  if(window.portfolioFiles?.has("chat")){
+   aiChatSending=true;aiChatSend.disabled=true;aiChatInput.value="";
+   try{
+    await window.portfolioFiles.send("chat",{message,consent:true});
+    addAiChatMessage("user",message);
+    addAiChatMessage("bot","Your message and files reached Edcar’s private inbox.");
+   }catch(e){
+    if(!aiChatInput.value)aiChatInput.value=message;
+    else addAiChatMessage("user","Unsent draft. "+message);
+    addAiChatMessage("bot",e.message);
+   }finally{aiChatSending=false;aiChatSend.disabled=false;aiChatInput.dispatchEvent(new Event("input",{bubbles:true}))}
+   return;
+  }
   // Consume only the submitted draft. A later response must never erase new typing.
   aiChatInput.value="";
   aiChatInput.dispatchEvent(new Event("input",{bubbles:true}));
@@ -671,7 +691,7 @@
    }else if(sharePanel){sharePanel.hidden=!sharePanel.hidden;}
  });
  $("#copyPortfolioLink")?.addEventListener("click",async()=>{const button=$("#copyPortfolioLink");try{await navigator.clipboard.writeText(portfolioUrl);button.textContent="Link copied";}catch(e){button.textContent="Copy unavailable in this browser";}});
- document.addEventListener("click",event=>{if(!event.target.closest(".floating-contact")&&!event.target.closest("#communityAiOpen")){if(aiPanel)aiPanel.hidden=true;if(sharePanel)sharePanel.hidden=true;}});
+ document.addEventListener("click",event=>{if(!event.target.closest(".pt-card")&&!event.target.closest(".floating-contact")&&!event.target.closest("#communityAiOpen")){if(aiPanel)aiPanel.hidden=true;if(sharePanel)sharePanel.hidden=true;}});
  document.querySelectorAll(".video-thumb img").forEach(img=>{
   img.addEventListener("error",()=>{
    const match=img.src.match(/\/vi\/([^/]+)\/(?:hqdefault|mqdefault|default)\.jpg/i);
@@ -685,9 +705,8 @@
    img.closest(".video-thumb")?.classList.add("is-fallback");
   });
  });
- loadPublicContent();
+ window.portfolioReady=Promise.allSettled([loadPublicContent(),applyEditableContent()]);
  renderTestimonials();
- applyEditableContent();
 
  async function renderTestimonials(){
   const host=$("#testimonials");
