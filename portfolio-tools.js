@@ -216,7 +216,7 @@ function picker(k,user,onImage,ratio=4/5){
  }else if(image){
   main.append(element('p','Choose or paste a photo to open the crop editor automatically.'));
  }else{
-  const caption=field(main,'Caption'),taken=field(main,'Year'),tags=field(main,'Categories, separated by commas'),place=field(main,'Place'),company=field(main,'Company');
+  const caption=field(main,'Caption'),taken=field(main,'Year'),tags=field(main,'Hashtags / categories, comma separated (e.g. Office, Riyadh)'),place=field(main,'Place'),company=field(main,'Company');
   main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
   const shelf=element('div',null,'pt-drafts'),heading=element('h3','Private drafts'),cards=element('div',null,'pt-grid');
   const note=element('p'),pager=element('div'),selected=new Set(),cache=new Map();
@@ -305,7 +305,7 @@ function picker(k,user,onImage,ratio=4/5){
    if(publish&&files.some(f=>!reviews.has(f)))fail('Remove unselected uploads before publishing.');
    if(publish&&!confirm('Publish '+files.length+' manually selected photos publicly? Confirm these are suitable for public display.'))return;
    if(taken.value&&!/^\d{4}$/.test(taken.value.trim()))fail('Enter a four-digit year.');
-   const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:[...new Set(tags.value.split(',').map(x=>x.trim().replace(/^#/,'' )).filter(Boolean))],company:company.value.trim(),place:place.value.trim()};
+   const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:validTags(tags.value),company:company.value.trim(),place:place.value.trim()};
    if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
    const saved=[],checked=new Set();
    try{
@@ -350,10 +350,32 @@ function register(node,key,attr){
  if(!targets.has(el))targets.set(el,[]);
  targets.get(el).push(item);
 }
+function validTags(value){
+ const tags=[...new Set(value.split(',').map(x=>x.trim().replace(/^#+/,'')).filter(Boolean))];
+ if(tags.some(t=>t.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(t)))fail('Use short category names separated by commas. Put links and long titles in Caption.');
+ return tags;
+}
+async function editCategories(){
+ const {d,main,run}=modal('Edit Those Times categories');
+ const old=field(main,'Existing category'),next=field(main,'New category name (blank removes category)');
+ main.append(element('p','Enter the exact existing category, without the #. This updates saved photo categories, not the photo itself.'));
+ main.append(button('Save category changes',()=>run(async()=>{
+ if(!owner||!await identity())fail('Owner sign-in required.');
+ const from=old.value.trim().replace(/^#+/,'');if(!from)fail('Enter an existing category.');
+ const to=validTags(next.value);if(to.length>1)fail('Enter one replacement category.');
+ if(from.toLowerCase()==='medivisafarewell')fail('This curated category is protected.');
+ const rows=await result(db.from('riyadh_memories').select('id,tags').contains('tags',[from]));
+ if(!rows.length)fail('No saved photos match this exact category.');
+ if(!confirm('Update categories for '+rows.length+' photos?'))return;
+ for(const row of rows)await result(db.from('riyadh_memories').update({tags:[...new Set(row.tags.flatMap(t=>t===from?to:[t]))]}).eq('id',row.id));
+ d.close();location.reload();
+ })));
+}
 function indexPage(){
  const blocked='script,style,noscript,svg,iframe,dialog,form,input,textarea,select,#aiDemoPanel,#ownerKey,#tt-grid,#tt-filters,#tt-years,#tt-info,#visitorCount,#year,#testimonials,#dashboard,#ownerArea,#jobDetail,#jobResults,#professional-dialog,#recommendationList,[contenteditable],[role=dialog],[aria-live],.pt-btn,.pt-toolbar';
  function walk(el,path){
   if(el.matches(blocked))return;
+  if(el.matches('template')){let n=0;for(const child of el.content.children)walk(child,path+'/template'+n++);return;}
   if(el.id)path='#'+el.id;
   if(el.matches('a[href]')&&!el.hasAttribute('onclick')&&!el.hasAttribute('download'))register(el,path+'@link','href');
   if(el.matches('img[src]'))register(el,path+'@image','src');
@@ -519,7 +541,7 @@ function controls(active){
   editing=state==='edit';clearMark();document.body.toggleAttribute('data-owner-edit',editing);
   bar.hidden=state==='view';key.setAttribute('aria-expanded',String(!bar.hidden));
   bar.replaceChildren(...(editing?[done]:[start,admin,logout]));
-  if(editing)slot?.after(upload);else upload.remove();
+  if(editing){slot?.after(upload);if($('#tt-filters')){const b=button('Edit categories',editCategories);b.id='pt-edit-categories';$('#tt-filters').before(b);}}else{upload.remove();$('#pt-edit-categories')?.remove();}
   badges();
  }
  key.title='Owner menu';key.setAttribute('aria-label',key.title);key.setAttribute('aria-controls',bar.id);
