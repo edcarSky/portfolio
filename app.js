@@ -406,6 +406,22 @@
  $("#copyStarterMessage")?.addEventListener("click",async()=>{const ok=await copyStarterMessage();const b=$("#copyStarterMessage");if(b)b.textContent=ok?"Opening message copied":"Copy failed. Select the message manually.";});
  const aiChatForm=$("#aiChatForm"),aiChatInput=$("#aiChatInput"),aiChatMessages=$("#aiChatMessages"),aiChatStatus=$("#aiChatStatus"),aiChatSend=$("#aiChatSend"),aiChatClose=$("#aiChatClose");
  let aiChatHistory=[],aiChatSending=false,guideRetryAt=0;
+ let maintenance=false,maintenanceEpoch=0,normalNodes=[],normalDraft="";
+ const keyButton=$("#aiChatOwnerKey"),ownerEmail="edcarsky@gmail.com";
+ const ownerSession=async()=>{if(!client)return null;const {data,error}=await client.auth.getUser();return !error&&data.user?.email?.toLowerCase()===ownerEmail?data.user:null;};
+ function leaveMaintenance(){if(!maintenance)return;maintenance=false;++maintenanceEpoch;aiChatMessages.replaceChildren(...normalNodes);normalNodes=[];aiChatInput.value=normalDraft;aiChatInput.placeholder="Write your message...";keyButton?.setAttribute("aria-pressed","false");aiPanel.querySelector(".ai-chat-brand-copy small").textContent="Portfolio assistant";}
+ keyButton?.addEventListener("click",async()=>{
+  if(aiChatSending)return;
+  if(maintenance){leaveMaintenance();return;}
+  if(!await ownerSession()){addAiChatMessage("bot","Owner access required. Sign in through the portfolio Admin page, then return here.");return;}
+  maintenance=true;const epoch=++maintenanceEpoch;normalNodes=Array.from(aiChatMessages.childNodes);normalDraft=aiChatInput.value;aiChatInput.value="";aiChatMessages.replaceChildren();aiChatInput.placeholder="Describe a website error or requested edit...";keyButton.setAttribute("aria-pressed","true");aiPanel.querySelector(".ai-chat-brand-copy small").textContent="Owner maintenance";
+  addAiChatMessage("bot","Private maintenance requests. Describe the error or requested change. Requests are saved for developer review, not automatically deployed.");
+  const {data,error}=await client.from("owner_maintenance_requests").select("message,status,created_at").order("created_at",{ascending:false}).limit(20);
+  if(!maintenance||epoch!==maintenanceEpoch)return;
+  if(error){addAiChatMessage("bot","Unable to load request history.");return;}
+  for(const row of (data||[]).reverse()){addAiChatMessage("user",row.message);addAiChatMessage("bot","Status: "+row.status);}
+ });
+ client?.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")leaveMaintenance();});
  const cleanAiReply=value=>String(value).replace(/\r\n?/g,"\n").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/[—–]/g,", ").replace(/^\s*#{1,6}\s+/gm,"").replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/gm,"").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,"$1 ($2)").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/__([^_\n]+)__/g,"$1").replace(/\*([^*\n]+)\*/g,"$1").replace(/`([^`\n]+)`/g,"$1").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
  const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=role==="bot"?cleanAiReply(message):message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
  function guideLinks(ph,id,bubble=aiChatMessages.lastElementChild){
@@ -545,6 +561,19 @@
   event.preventDefault();
   const message=aiChatInput?.value.trim()||"";
   if(!message||aiChatSending||!aiChatSend)return;
+  if(maintenance){
+   aiChatSending=true;aiChatSend.disabled=true;
+   try{
+    if(!await ownerSession())throw Error("Owner session expired. Sign in again.");
+    if(window.portfolioFiles?.has("chat"))throw Error("Maintenance attachments are not supported yet. Remove the attachment and send the text request.");
+    const {error}=await client.from("owner_maintenance_requests").insert({message});
+    if(error)throw Error("Request not saved. Please retry.");
+    if(aiChatInput.value.trim()===message)aiChatInput.value="";
+    addAiChatMessage("user",message);addAiChatMessage("bot","Saved privately. Pending developer review.");
+   }catch(e){addAiChatMessage("bot",e.message);}
+   finally{aiChatSending=false;aiChatSend.disabled=false;aiChatInput.dispatchEvent(new Event("input",{bubbles:true}));}
+   return;
+  }
   if(window.portfolioFiles?.has("chat")){
    aiChatSending=true;aiChatSend.disabled=true;aiChatInput.value="";
    try{
