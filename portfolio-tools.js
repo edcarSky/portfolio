@@ -169,7 +169,7 @@ function picker(k,user,onImage){
    }
    card.append(element('small',f.name),button('Remove',()=>{files.splice(files.indexOf(f),1);reviews.delete(f);draw()}));
    if(gallery){
-    const review=check(card,'Solo reviewed');review.checked=reviews.has(f);review.onchange=()=>review.checked?reviews.add(f):reviews.delete(f);
+    const review=check(card,'Selected');review.checked=reviews.has(f);review.onchange=()=>review.checked?reviews.add(f):reviews.delete(f);
    }
    grid.append(card);
   }
@@ -180,7 +180,7 @@ function picker(k,user,onImage){
   if(items.length+files.length>max)fail('Choose up to '+max+' files in total. Your selection is unchanged.');
   if([...files,...items].some(f=>!input.accept.split(',').includes(f.type)||!f.type||!f.size||f.size>16*MB))fail('Check file types and sizes. No files added.');
   if(privateMode&&[...files,...items].reduce((s,f)=>s+f.size,0)>5*MB)fail('Choose files under 5 MB combined.');
-  files.push(...items);draw();status.textContent='';
+  files.push(...items);if(gallery)items.forEach(f=>reviews.add(f));draw();status.textContent='';
  })}
  input.onchange=()=>{const items=[...input.files];input.value='';add(()=>items)};
  d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();add(()=>transfer(e.dataTransfer))};
@@ -248,7 +248,7 @@ function picker(k,user,onImage){
       img.src=src;await img.decode();if(rev!==revision)return;
       zoom.replaceChildren(img);
       const review=check(card,'Solo reviewed');
-      review.checked=checked.has(row.id)||row.solo_reviewed===true;
+      review.checked=true;
       review.onchange=()=>{if(review.checked)selected.add(row.id);else selected.delete(row.id);selection()};
       review.onchange();
      }catch{card.append(element('small','Preview unavailable. Refresh drafts to retry.'))}
@@ -260,6 +260,7 @@ function picker(k,user,onImage){
    if(pending)fail('Wait for the saved photos to load.');
    if(!selected.size)fail('Select Solo reviewed on the drafts you want to publish.');
    const chosen=rows.filter(row=>selected.has(row.id));
+   if(!confirm('Confirm you reviewed the '+chosen.length+' selected saved photos and approve them for public display.'))return;
    status.textContent='Checking saved files…';
    for(const row of chosen){
     const src=await preview(row,'photo',revision);
@@ -283,7 +284,8 @@ function picker(k,user,onImage){
     if(publish)return publishSaved();
     fail('Choose new photos first. Previously saved photos are in Private drafts.');
    }
-   if(publish&&files.some(f=>!reviews.has(f)))fail('Review each new solo photo before publishing.');
+   if(publish&&files.some(f=>!reviews.has(f)))fail('Remove unselected uploads before publishing.');
+   if(publish&&!confirm('Publish '+files.length+' manually selected photos publicly? Confirm these are suitable for public display.'))return;
    if(taken.value&&!/^\d{4}$/.test(taken.value.trim()))fail('Enter a four-digit year.');
    const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:[...new Set(tags.value.split(',').map(x=>x.trim().replace(/^#/,'' )).filter(Boolean))],company:company.value.trim(),place:place.value.trim()};
    if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
@@ -304,7 +306,7 @@ function picker(k,user,onImage){
     await loadDrafts(0,checked);shelf.scrollIntoView({block:'start'});
    }
   })}
-  main.append(button('Save private drafts',()=>save(false)),button('Publish photos',()=>save(true)));
+  main.append(button('Save private drafts',()=>save(false)),button('Publish selected uploads',()=>save(true)));
 
  }
  if(!gallery)zone.focus();
@@ -312,10 +314,14 @@ function picker(k,user,onImage){
 const page=location.pathname.replace(/^\/portfolio\//,'').replace(/^\/+/,'').replace(/(^|\/)$/,'$1index.html');
 const fields=new Map(),targets=new WeakMap();
 function register(node,key,attr){
- const get=()=>attr?node.getAttribute(attr):node.nodeValue;
+ const get=()=>attr==='background'?node.dataset.ptBackground||'none':attr?node.getAttribute(attr):node.nodeValue;
  const original=get();if(!original?.trim()||key.length>300)return;
  const set=value=>{
-  if(attr){
+  if(attr==='background'){
+   if(value==='none'){node.style.removeProperty('background-image');delete node.dataset.ptBackground;return;}
+   const url=new URL(value,document.baseURI);if(url.protocol!=='https:'||url.username||url.password)fail('Use an HTTPS image.');
+   node.style.setProperty('background-image','url('+JSON.stringify(url.href)+')','important');node.style.setProperty('background-size','cover');node.style.setProperty('background-position','center');node.dataset.ptBackground=value;
+  }else if(attr){
    const url=new URL(value,document.baseURI);
    if(url.protocol!=='https:'||url.username||url.password)fail('Use an HTTPS address or local link.');
    node.setAttribute(attr,value);
@@ -333,6 +339,7 @@ function indexPage(){
   if(el.id)path='#'+el.id;
   if(el.matches('a[href]')&&!el.hasAttribute('onclick')&&!el.hasAttribute('download'))register(el,path+'@link','href');
   if(el.matches('img[src]'))register(el,path+'@image','src');
+  if(el.matches('section[id],main>section,.hero,.hero-panel'))register(el,path+'@background','background');
   let i=0,j=0;
   for(const n of el.childNodes){
    if(n.nodeType===3)register(n,path+'@text'+i++);
@@ -341,19 +348,46 @@ function indexPage(){
  }
  walk(document.body,'body');
 }
+async function submittedPhotos(onImage){
+ const {d,main,status,run}=modal('All submitted photos');
+ const grid=element('div',null,'pt-grid');main.append(element('p','Choose a saved photo to reuse. Saving it as a page image makes a public copy.'),grid);
+ let offset=0,urls=[];
+ d.addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)));
+ const more=button('Load more photos',()=>run(load));main.append(more);
+ async function load(){
+  if(!owner||!await identity())fail('Owner sign-in required.');
+  const rows=await result(db.from('riyadh_memories').select('id,caption,archive_copy,published').order('created_at',{ascending:false}).order('id').range(offset,offset+19));
+  const read=async(row,size)=>{
+   if(!row.archive_copy)return result(db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp'));
+   const a=await result(db.from('riyadh_archive').select('webp').eq('id',row.id).single());
+   return new Blob([Uint8Array.from(atob(a.webp),c=>c.charCodeAt(0))],{type:'image/webp'});
+  };
+  for(const row of rows){
+   const card=element('div'),img=element('img');img.alt=row.caption||'Submitted photo';
+   try{img.src=URL.createObjectURL(await read(row,'thumb'));urls.push(img.src)}catch{continue}
+   card.append(img,element('small',(row.caption||'Photo')+(row.published?'':' · Private draft')),button('Use photo',()=>run(async()=>{
+    if(!row.published&&!confirm('Use this private draft as a public page image?'))return;
+    onImage(await read(row,'photo'));d.close();
+   })));grid.append(card);
+  }
+  offset+=rows.length;more.disabled=rows.length<20;status.textContent=offset+' photos checked';
+ }
+ await run(load);
+}
 function edit(el,items){
  const {d,main,status,run}=modal('Edit page');
  const inputs=[],previews=[];
  d.addEventListener('close',()=>previews.forEach(url=>URL.revokeObjectURL(url)));
  for(const item of items){
-  const image=item.attr==='src',value=item.get().trim();
-  const input=field(main,image?'Image address':item.attr?'Link destination':'Text',value,!item.attr&&value.length>65?'textarea':'text');
+  const image=item.attr==='src'||item.attr==='background',value=item.get().trim();
+  const input=field(main,image?(item.attr==='background'?'Background image address':'Image address'):item.attr?'Link destination':'Text',value,!item.attr&&value.length>65?'textarea':'text');
   const record={input,item,value};inputs.push(record);
   if(image){
-   const preview=element('img');preview.src=value;main.append(preview);
+   const preview=element('img');if(value!=='none')preview.src=value;main.append(preview);
    main.append(button('Replace image',()=>picker('image',null,file=>{
     record.file=file;preview.src=URL.createObjectURL(file);previews.push(preview.src);input.disabled=true;
    })));
+   main.append(button('View all submitted photos',()=>submittedPhotos(file=>{record.file=file;preview.src=URL.createObjectURL(file);previews.push(preview.src);input.disabled=true;})));
   }
  }
  main.append(button('Save changes',()=>run(async()=>{
@@ -405,7 +439,7 @@ function badges(){
  stopBadges();
  if(!editing||!indexed)return;
  const groups=new Map();
- const boxes='.card,.current-role,.earlier-role,article,.video-card,.hero-panel,.hero-copy,.journey-highlight,.document-card,.oc-card,.social-grid>a,.community-milestone-grid>*,.tt-story,.section-heading,.section-kicker,.intro,details';
+ const boxes='section,.hero,.card,.current-role,.earlier-role,article,.video-card,.hero-panel,.hero-copy,.journey-highlight,.document-card,.oc-card,.social-grid>a,.community-milestone-grid>*,.tt-story,.section-heading,.section-kicker,.intro,details';
  for(const el of document.querySelectorAll('body *')){
   if(!targets.has(el)||el.closest('[data-index],[data-direction],.floating-contact,#tt-pages,#tt-filters,#tt-years,.pt-toolbar,.pt-btn,dialog,form,#ownerKey,nav,.footer-links,.mobile-footer-menu'))continue;
   const box=el.closest(boxes)||el.closest('h1,h2,h3,h4,p,li,blockquote,figure,main a,main img');
