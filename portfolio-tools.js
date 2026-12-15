@@ -161,6 +161,14 @@ async function cropPhoto(file,onImage,ratio){
  const l=element('label',label),i=element('input');i.type='range';i.min=min;i.max=max;i.step=label==='Zoom'?.01:1;i.value=value;i.style.width='100%';l.append(i);main.append(l);controls.push(i);i.oninput=draw;
  }
  function draw(){const [z,x,y]=controls.map(i=>Number(i.value));const scale=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)*z,w=canvas.width/scale,h=canvas.height/scale;canvas.getContext('2d').drawImage(img,(img.naturalWidth-w)*x/100,(img.naturalHeight-h)*y/100,w,h,0,0,canvas.width,canvas.height)}
+ canvas.style.touchAction='none';canvas.style.cursor='grab';canvas.setAttribute('aria-label','Drag photo to adjust crop');canvas.tabIndex=0;
+ main.insertBefore(element('p','Drag the photo in any direction to adjust its position.'),canvas);
+ let drag=null;
+ const clamp=v=>Math.max(0,Math.min(100,v));
+ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();const rect=canvas.getBoundingClientRect(),z=Number(controls[0].value),scale=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)*z;const displayScale=Math.min(rect.width/canvas.width,rect.height/canvas.height);drag={id:e.pointerId,x:e.clientX,y:e.clientY,h:Number(controls[1].value),v:Number(controls[2].value),dx:Math.max(0,(img.naturalWidth*scale-canvas.width)*displayScale),dy:Math.max(0,(img.naturalHeight*scale-canvas.height)*displayScale)};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
+ canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();if(drag.dx>0.01)controls[1].value=clamp(drag.h-(e.clientX-drag.x)*100/drag.dx);if(drag.dy>0.01)controls[2].value=clamp(drag.v-(e.clientY-drag.y)*100/drag.dy);draw();});
+ const stop=e=>{if(drag&&e.pointerId===drag.id){drag=null;canvas.style.cursor='grab';if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}};
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,stop);
  draw();
  main.append(button('Apply crop',()=>run(async()=>{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.94));if(!blob)fail('Crop failed. Retry.');onImage(blob);d.close();})),button('Use original',()=>{onImage(file);d.close()}));
  status.textContent='';
