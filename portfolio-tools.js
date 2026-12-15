@@ -439,12 +439,13 @@ async function editCategories(){
 function indexPage(){
  const blocked='script,style,noscript,svg,iframe,dialog,form,input,textarea,select,#aiDemoPanel,#ownerKey,#tt-grid,#tt-filters,#tt-years,#tt-info,#visitorCount,#year,#testimonials,#dashboard,#ownerArea,#jobDetail,#jobResults,#professional-dialog,#recommendationList,[contenteditable],[role=dialog],[aria-live],.pt-btn,.pt-toolbar';
  function walk(el,path){
-  if(el.matches(blocked))return;
+  if(el.matches(blocked)||el.closest('.deck-side-navigation,.deck-controls'))return;
   if(el.matches('template')){let n=0;for(const child of el.content.children)walk(child,path+'/template'+n++);return;}
   if(el.id)path='#'+el.id;
+  if(el.matches('.deck-slide'))path='#welcome/slide-'+([...el.parentElement.querySelectorAll('.deck-slide')].indexOf(el)+1);
   if(el.matches('a[href]')&&!el.hasAttribute('onclick')&&!el.hasAttribute('download'))register(el,path+'@link','href');
   if(el.matches('img[src]'))register(el,path+'@image','src');
-  if(el.matches('section[id],main>section,.hero,.hero-panel'))register(el,path+'@background','background');
+  if(el.matches('section[id]:not(#welcome),main>section:not(#welcome),.hero:not(.deck-slide),.hero-panel:not(.deck-slide),.deck-slide'))register(el,path+'@background','background');
   let i=0,j=0;
   for(const n of el.childNodes){
    if(n.nodeType===3)register(n,path+'@text'+i++);
