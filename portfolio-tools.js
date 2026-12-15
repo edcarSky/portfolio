@@ -139,14 +139,14 @@ async function webp(file,size){
   return blob;
  }finally{img.close()}
 }
-async function saveMemory(file,meta,publish){
+async function saveMemory(file,meta){
  const table=()=>db.from('riyadh_memories'),bucket=db.storage.from('riyadh-memories'),id=uid();
  const paths=[id+'/photo.webp',id+'/thumb.webp'],photo=await webp(file,2048),thumb=await webp(file,520);
  await result(table().insert({id,...meta}));
  try{
   await result(bucket.upload(paths[0],photo));await result(bucket.upload(paths[1],thumb));
  }catch(e){await bucket.remove(paths);await table().delete().eq('id',id);throw e}
- if(publish)await result(table().update({published:true,solo_reviewed:true}).eq('id',id).select('id').single());
+ return id;
 }
 function picker(k,user,onImage){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
@@ -200,23 +200,114 @@ function picker(k,user,onImage){
  }else{
   const caption=field(main,'Caption'),taken=field(main,'Year'),tags=field(main,'Categories, separated by commas'),place=field(main,'Place'),company=field(main,'Company');
   main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
-  function save(publish){return run(async()=>{
-   if(!files.length)fail('Choose photos first.');
-   if(publish&&files.some(f=>!reviews.has(f)))fail('Review each solo photo before publishing.');
-   if(taken.value&&!/^\d{4}$/.test(taken.value.trim()))fail('Enter a four-digit year.');
-   const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:[...new Set(tags.value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean))],company:company.value.trim(),place:place.value.trim()};
-   if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
-   const total=files.length;
-   while(files.length){
-    status.textContent='Saving '+(total-files.length+1)+' of '+total+'…';
-    await saveMemory(files[0],meta,publish);files.shift();draw();
+  const shelf=element('div',null,'pt-drafts'),heading=element('h3','Private drafts'),cards=element('div',null,'pt-grid');
+  const note=element('p'),pager=element('div'),selected=new Set(),cache=new Map();
+  const table=()=>db.from('riyadh_memories'),bucket=db.storage.from('riyadh-memories');
+  let offset=0,revision=0,rows=[],pending=false;
+  const publishDrafts=button('Publish reviewed drafts',()=>run(publishSaved));
+  const previous=button('Previous drafts',()=>loadDrafts(offset-20)),next=button('More drafts',()=>loadDrafts(offset+20));
+  const retry=button('Refresh drafts',()=>loadDrafts(offset));
+  pager.append(previous,next,retry);
+  shelf.append(heading,note,cards,publishDrafts,pager);zone.before(shelf);
+  function release(){for(const url of cache.values())URL.revokeObjectURL(url);cache.clear()}
+  d.addEventListener('close',()=>{revision++;release()});
+  async function preview(row,size,rev){
+   const path=row.id+'/'+size+'.webp';
+   if(cache.has(path))return cache.get(path);
+   const blob=await result(bucket.download(path));
+   if(rev!==revision||!d.open)return;
+   const url=URL.createObjectURL(blob);cache.set(path,url);return url;
+  }
+  function selection(){
+   publishDrafts.textContent='Publish reviewed drafts ('+selected.size+')';
+   publishDrafts.disabled=pending||!selected.size;
+  }
+  async function loadDrafts(start=0,checked=new Set()){
+   const rev=++revision;pending=true;release();cards.replaceChildren();selected.clear();selection();
+   previous.disabled=next.disabled=retry.disabled=true;
+   note.textContent='Loading saved photos…';
+   try{
+    const data=await result(table().select('id,caption,company,taken,place,solo_reviewed').eq('published',false).eq('archive_copy',false).order('created_at',{ascending:false}).order('id').range(start,start+20));
+    if(rev!==revision)return;
+    if(!data.length&&start)return loadDrafts(0);
+    offset=start;rows=data.slice(0,20);
+    note.textContent=rows.length?'Review each photo. Select only images of Edcar alone with no sensitive details. Unselected drafts stay private.':'No private uploads yet.';
+    previous.disabled=!offset;next.disabled=data.length<=20;
+    await Promise.all(rows.map(async row=>{
+     const card=element('div'),img=element('img'),label=[row.caption||row.company||'Photo',row.taken,row.place].filter(Boolean).join(' · ');
+     const zoom=button('View photo',async()=>{
+      const view=modal('Review photo');
+      view.run(async()=>{
+       const src=await preview(row,'photo',rev);if(!src)return;
+       const full=element('img');full.alt=label;full.src=src;view.main.append(full,element('p',label));view.status.textContent='';
+      });
+     });
+     img.alt=label;card.append(zoom,element('small',label));cards.append(card);
+     try{
+      const src=await preview(row,'thumb',rev);if(!src)return;
+      img.src=src;await img.decode();if(rev!==revision)return;
+      zoom.replaceChildren(img);
+      const review=check(card,'Solo reviewed');
+      review.checked=checked.has(row.id)||row.solo_reviewed===true;
+      review.onchange=()=>{if(review.checked)selected.add(row.id);else selected.delete(row.id);selection()};
+      review.onchange();
+     }catch{card.append(element('small','Preview unavailable. Refresh drafts to retry.'))}
+    }));
+   }catch{if(rev===revision)note.textContent='Unable to load drafts. Refresh drafts to retry.'}
+   finally{if(rev===revision){pending=false;retry.disabled=false;selection()}}
+  }
+  async function publishSaved(){
+   if(pending)fail('Wait for the saved photos to load.');
+   if(!selected.size)fail('Select Solo reviewed on the drafts you want to publish.');
+   const chosen=rows.filter(row=>selected.has(row.id));
+   status.textContent='Checking saved files…';
+   for(const row of chosen){
+    const src=await preview(row,'photo',revision);
+    if(!src)fail('Reopen the drafts and try again.');
+    const photo=new Image();photo.src=src;await photo.decode();
    }
-   status.textContent=total+(publish?' published.':' saved privately.');
-   if(publish){$('#tt-filters button')?.click();$('#tt-shuffle')?.click()}
+   const saved=await result(table().update({published:true,solo_reviewed:true}).eq('published',false).in('id',chosen.map(row=>row.id)).select('id'));
+   await loadDrafts(offset);
+   if(!saved.length)fail('No changes. Refresh the gallery to check earlier publications.');
+   showPublished(saved,chosen[0].taken);
+  }
+  function showPublished(saved,year){
+   status.textContent=saved.length+' published. Close this window to view the gallery.';
+   if(window.showPublishedMemories)window.showPublishedMemories(saved.map(r=>r.id),year);
+   else $('#tt-shuffle')?.click();
+  }
+  loadDrafts();
+  
+  function save(publish){return run(async()=>{
+   if(!files.length){
+    if(publish)return publishSaved();
+    fail('Choose new photos first. Previously saved photos are in Private drafts.');
+   }
+   if(publish&&files.some(f=>!reviews.has(f)))fail('Review each new solo photo before publishing.');
+   if(taken.value&&!/^\d{4}$/.test(taken.value.trim()))fail('Enter a four-digit year.');
+   const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:[...new Set(tags.value.split(',').map(x=>x.trim().replace(/^#/,'' )).filter(Boolean))],company:company.value.trim(),place:place.value.trim()};
+   if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
+   const saved=[],checked=new Set();
+   try{
+    for(const file of files){
+     status.textContent='Saving '+(saved.length+1)+' of '+files.length+'…';
+     const id=await saveMemory(file,meta);
+     saved.push(id);if(reviews.has(file))checked.add(id);
+    }
+    if(publish){
+     const published=await result(table().update({published:true,solo_reviewed:true}).in('id',saved).select('id'));
+     if(published.length!==saved.length)fail('Check Private drafts for unpublished photos.');
+     showPublished(published,meta.taken);
+    }else status.textContent=saved.length+' saved privately. Review them above, then publish.';
+   }finally{
+    files.splice(0,saved.length);draw();reviews.clear();
+    await loadDrafts(0,checked);shelf.scrollIntoView({block:'start'});
+   }
   })}
   main.append(button('Save private drafts',()=>save(false)),button('Publish photos',()=>save(true)));
+
  }
- zone.focus();
+ if(!gallery)zone.focus();
 }
 const page=location.pathname.replace(/^\/portfolio\//,'').replace(/^\/+/,'').replace(/(^|\/)$/,'$1index.html');
 const fields=new Map(),targets=new WeakMap();

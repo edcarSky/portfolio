@@ -138,8 +138,9 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    photo:"assets/medivisa-farewell/"+String(i+1).padStart(2,"0")+".webp"
  }))
  const requested=location.hash.toLowerCase()==="#medivisafarewell"?farewell:new URLSearchParams(location.search).get('memory')||''
- if(years.includes(requested)||[farewell,'Alhokair','Dar Al Arkan','MediVisa','Thursday Style'].includes(requested))tag=requested
+ if(years.includes(requested)||[farewell,'Alhokair','Dar Al Arkan','MediVisa','Innovative Solutions','Thursday Style'].includes(requested))tag=requested
  let fallback=false,filtered=!!ownerView||!!tag
+ let latestIds=new Set()
  function setBatches(){
    const rows=all.filter(r=>!tag||(years.includes(tag)?(yearOf(r)===tag||r.taken==='2009–2010'&&tag==='2010'):r.tags.includes(tag)))
    const recent=new Set(tag?list.map(r=>r.id):prior)
@@ -163,6 +164,10 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    }else{
      // Give approved Picker records first priority for any explicit filter.
      ordered=rotated(rows.filter(r=>r.privateBlob)).concat(rotated(rows.filter(r=>!r.archive_copy&&!r.privateBlob)),rotated(rows.filter(r=>r.archive_copy)))
+   }
+   if(latestIds.size){
+     ordered.sort((a,b)=>Number(latestIds.has(b.id))-Number(latestIds.has(a.id)))
+     latestIds.clear()
    }
    batches=[]
    for(let i=0;i<ordered.length;i+=12)batches.push(ordered.slice(i,i+12))
@@ -281,7 +286,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      rows.push(...data)
      if(data.length<500)break
    }
-   return rows.map(r=>({...r,tags:r.tags.map(category).filter(Boolean)}))
+   return rows.map(r=>({...r,tags:[...new Set([...r.tags,String(r.company).trim().toLowerCase()==="innovative solutions"?'Innovative Solutions':''].map(category).filter(Boolean))]}))
  }
  async function refresh(focus=false){
    const run=++generation
@@ -312,6 +317,13 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  }
  el('back').onclick=()=>{if(batch>0){batch--;updateControls();render()}}
  el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();render()}}
+ window.showPublishedMemories=(ids,year)=>{
+   latestIds=new Set(ids)
+   tag=years.includes(year)?year:''
+   filtered=true
+   if(location.hash.toLowerCase()==='#medivisafarewell')history.replaceState(null,'','#those-times')
+   return refresh()
+ }
  el('shuffle').onclick=refresh
  el('shuffle-only').onclick=()=>{
    if(fallback||(batch===0&&batches.length>1))setBatches()
