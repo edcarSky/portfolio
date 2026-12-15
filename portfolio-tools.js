@@ -358,7 +358,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null){
    if(publish&&files.some(f=>!reviews.has(f)))fail('Remove unselected uploads before publishing.');
    if(publish&&!confirm('Publish '+files.length+' manually selected photos publicly? Confirm these are suitable for public display.'))return;
    if(taken.value&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(taken.value.trim()))fail('Enter a month and year, or a year from 2005 to 2020.');
-   const meta={upload_batch_id:batchId,position:batchSeed?.position||'',caption:caption.value.trim(),taken:taken.value.trim(),tags:validTags(tags.value),company:company.value.trim(),place:place.value.trim()};
+   const meta={upload_batch_id:batchId,position:batchSeed?.position||'',caption:caption.value.trim(),taken:taken.value.trim(),tags:batchSeed?(batchSeed.tags||[]):validTags(tags.value),company:company.value.trim(),place:place.value.trim()};
    if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
    const saved=[],checked=new Set();
    try{
