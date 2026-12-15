@@ -147,7 +147,7 @@
   nameForm.hidden=!nameForm.hidden;
   if(!nameForm.hidden){nameField.value=displayName;nameField.focus()}
  });
- try{displayName=visitorName(sessionStorage.getItem("chat-preferred-name"))}catch{}
+ try{displayName=visitorName(localStorage.getItem("chat-preferred-name")||sessionStorage.getItem("chat-preferred-name"))}catch{}
  function providerNamesAvailable(){return Object.fromEntries(Object.entries(availability||{}).filter(([key,on])=>on===true&&["google","facebook","linkedin_oidc","twitter"].includes(key)))}
  function updateGuideStatus(){
   const el=$("#aiChatStatus");
@@ -159,14 +159,14 @@
    linked=!!user;
    accountName=visitorName(meta.full_name||meta.name||meta.preferred_username); const name=accountName||displayName;
    greeting.textContent=name?"Welcome, "+name+". What would you like to know?":linked?"Welcome. Your account is connected.":"Welcome. Ask about Edcar’s work, CV or projects.";
-   optional.hidden=linked||!Object.keys(providerNamesAvailable()).length;
+   optional.hidden=linked;
    nameForm.hidden=true;
-   if(identity){identity.hidden=linked;identity.textContent=displayName?"Change name":"Set name (optional)"}
+   if(identity){identity.hidden=linked;identity.textContent=displayName?"Edit name":"Set name"}
    updateGuideStatus();
  }
  function rememberName(name){
    displayName=name;
-   try{sessionStorage.setItem("chat-preferred-name",name)}catch{}
+   try{localStorage.setItem("chat-preferred-name",name);sessionStorage.setItem("chat-preferred-name",name)}catch{}
    showVisitor(null);
  }
  nameField?.addEventListener('input',()=>nameField.setCustomValidity(''));
@@ -193,11 +193,11 @@
  function applyProviderState(settings){
   availability=settings;
   const enabled=providerNamesAvailable(),none=!Object.keys(enabled).length;
-  optional.hidden=linked||none;
+  optional.hidden=linked;
   optional.firstChild.textContent="Optional sign-in";
   authStatus.textContent="";
   document.querySelectorAll("[data-oauth-provider]").forEach(btn=>{
-   btn.disabled=btn.hidden=settings===null?btn.dataset.oauthReturn!=="documents":!enabled[btn.dataset.oauthProvider];
+   const chat=btn.dataset.oauthReturn==="chat";btn.disabled=settings===null?btn.dataset.oauthReturn!=="documents":!enabled[btn.dataset.oauthProvider];btn.hidden=chat?false:btn.disabled;if(chat){btn.title=btn.getAttribute("aria-label")+(btn.disabled?" (not configured)":"");}
   });
   for(const el of document.querySelectorAll(".social-connect,.document-auth-options"))el.hidden=(none&&!(settings===null&&el.matches(".document-auth-options")))||(linked&&el.matches(".social-connect"));
   const title=$("#documentAuthTitle"),desc=$("#documentAuthDescription"),alt=$("#documentAuthContact");
