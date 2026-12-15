@@ -967,8 +967,25 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 <div id="tt-farewell" hidden style="scroll-margin-top:132px;margin:18px 0;border-left:3px solid #6586a4;padding-left:14px"><strong>Farewell at MediVisa · Riyadh, January 2017</strong><p>Going from desk to desk to say goodbye to my Saudi colleagues, I stopped for handshakes and one more photo. That day at MediVisa is one of my favorite memories of Riyadh.</p></div>
 <p id="tt-info" role="status">Loading photographs…</p>
 <div class="tt-grid" id="tt-grid" aria-label="Historical photo gallery"></div>
-<dialog id="tt-dialog" aria-labelledby="tt-caption"><div id="MedivisaFarewell" style="scroll-margin-top:128px"></div><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">Close ×</button></div><div class="tt-preview"></div><div class="tt-controls"><button type="button" id="tt-prev">← Previous</button><button id="tt-zoom">Zoom</button><span id="tt-count"></span><button type="button" id="tt-next">Next →</button></div></dialog>
+<dialog id="tt-dialog" aria-labelledby="tt-caption"><div id="MedivisaFarewell" style="scroll-margin-top:128px"></div><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">×</button></div><div class="tt-preview"></div><div class="tt-controls"><button type="button" id="tt-prev" aria-label="Previous photograph">‹</button><button id="tt-zoom" type="button" aria-label="Toggle photo zoom">⤢</button><span id="tt-count"></span><button type="button" id="tt-next" aria-label="Next photograph">›</button></div></dialog>
 
+<style id="tt-editorial-lightbox-20261215">
+html body #tt-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(96vw,1440px)!important;height:min(94dvh,1000px)!important;max-width:none!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important;color:#fff!important}
+html body #tt-dialog::backdrop{background:rgba(115,122,130,.83)!important;backdrop-filter:blur(18px)}
+html body #tt-dialog .tt-preview{position:absolute!important;inset:0!important;height:auto!important;width:auto!important;border:0!important;border-radius:0!important;background:transparent!important;display:block!important;overflow:auto!important}
+html body #tt-dialog .tt-preview img:not(.zoom){display:block;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+html body #tt-dialog .tt-top{position:absolute!important;inset:auto 0 0!important;z-index:2;display:block!important;padding:55px 64px 48px!important;background:linear-gradient(transparent,rgba(24,29,35,.82))!important;pointer-events:none;text-align:center}
+html body #tt-dialog #tt-caption{display:block!important;color:white!important;-webkit-text-fill-color:white!important;font-size:clamp(14px,1.8vw,20px)!important;line-height:1.4!important;text-shadow:0 1px 4px #222!important;overflow-wrap:anywhere}
+html body #tt-dialog .tt-controls{position:absolute!important;inset:0!important;margin:0!important;pointer-events:none;z-index:3}
+html body #tt-dialog button{position:absolute!important;pointer-events:auto!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(38,43,49,.42)!important;color:white!important;-webkit-text-fill-color:white!important;font-size:25px!important;box-shadow:none!important}
+html body #tt-dialog button:hover,html body #tt-dialog button:focus-visible{background:rgba(38,43,49,.8)!important}
+html body #tt-dialog #tt-close{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;right:16px!important}
+html body #tt-dialog #tt-prev{left:12px!important;top:50%!important;transform:translateY(-50%)}
+html body #tt-dialog #tt-next{right:12px!important;top:50%!important;transform:translateY(-50%)}
+html body #tt-dialog #tt-zoom{right:12px!important;bottom:8px!important}
+html body #tt-dialog #tt-count{position:absolute!important;bottom:18px!important;left:50%!important;transform:translateX(-50%);color:white!important;-webkit-text-fill-color:white!important;font-size:13px!important;text-shadow:0 1px 4px #222}
+@media(max-width:767px){html body #tt-dialog{width:100vw!important;height:100dvh!important}html body #tt-dialog .tt-top{padding:40px 48px 52px!important}html body #tt-dialog #tt-prev{left:5px!important}html body #tt-dialog #tt-next{right:5px!important}}
+</style>
 <script defer src="those-times.js?v=12-farewell"></script>
 </section>
 
