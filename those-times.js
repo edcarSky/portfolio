@@ -6,7 +6,7 @@
  const grid=el('grid'), dialog=el('dialog'), preview=dialog.querySelector('.tt-preview')
  // Mount the controls with their script so cached portfolio pages also work.
  if(!grid||!dialog)return
- if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button">Previous batch</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button">Next batch</button></div>`)
+ if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button">Previous batch</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button">Next batch</button><button id="tt-add-photo" class="tt-refresh" type="button" aria-label="Add photos (owner)" title="Add photos (owner)" style="padding:6px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="15" height="16" rx="3"/><path d="m3 16 5-5 5 5m6-9v8m-4-4h8"/></svg>Photo +</button></div>`)
  const style=document.createElement('style')
  style.textContent=`#those-times #tt-grid{max-width:100%;border-radius:9px;overflow:hidden}
 #those-times #tt-grid[data-count="1"]{max-width:420px;margin-inline:auto}
@@ -119,7 +119,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  let batches=[],batch=0,painting=0
  const random=(a,b)=>a+Math.random()*(b-a)
  function updateControls(){
-   el('pages').hidden=batches.length<2
+   el('pages').hidden=false
    el('page').textContent='Batch '+(batch+1)+' of '+batches.length
    el('back').disabled=batch===0
    el('more').disabled=batch+1>=batches.length
@@ -294,7 +294,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    ++painting
    el('info').textContent='Loading photographs…'
    el('shuffle-only').disabled=true
-   el('pages').hidden=true
+   el('pages').hidden=false
    grid.setAttribute('aria-busy','true')
    try{
      const [uploads,picker]=await Promise.allSettled(tag===farewell?[[],[]]:[fetchRows(true),fetchRows(false)])
