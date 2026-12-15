@@ -216,7 +216,7 @@ function picker(k,user,onImage,ratio=4/5){
  }else if(image){
   main.append(element('p','Choose or paste a photo to open the crop editor automatically.'));
  }else{
-  const caption=field(main,'Caption'),taken=field(main,'Year'),tags=field(main,'Hashtags / categories, comma separated (e.g. Office, Riyadh)'),place=field(main,'Place'),company=field(main,'Company');
+  const caption=field(main,'Caption'),taken=field(main,'Month and Year (e.g. January 2017 or 2017)'),tags=field(main,'Hashtags / categories, comma separated (e.g. Office, Riyadh)'),place=field(main,'Place'),company=field(main,'Company');
   main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
   const shelf=element('div',null,'pt-drafts'),heading=element('h3','Private drafts'),cards=element('div',null,'pt-grid');
   const note=element('p'),pager=element('div'),selected=new Set(),cache=new Map();
@@ -304,7 +304,7 @@ function picker(k,user,onImage,ratio=4/5){
    }
    if(publish&&files.some(f=>!reviews.has(f)))fail('Remove unselected uploads before publishing.');
    if(publish&&!confirm('Publish '+files.length+' manually selected photos publicly? Confirm these are suitable for public display.'))return;
-   if(taken.value&&!/^\d{4}$/.test(taken.value.trim()))fail('Enter a four-digit year.');
+   if(taken.value&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(taken.value.trim()))fail('Enter a month and year, or a year from 2005 to 2020.');
    const meta={caption:caption.value.trim(),taken:taken.value.trim(),tags:validTags(tags.value),company:company.value.trim(),place:place.value.trim()};
    if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
    const saved=[],checked=new Set();
