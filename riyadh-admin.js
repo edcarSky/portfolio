@@ -174,6 +174,7 @@ window.startRiyadhImporter = async db=>{
    const badge=node.querySelector('span'),check=node.querySelector('input'),img=node.querySelector('img')
    const solo=document.createElement('input'),review=document.createElement('label')
    solo.type='checkbox'
+   check.checked=!!photo||!row.published
    solo.checked=row.solo_reviewed===true
    review.append(solo,'I reviewed this photo. Only Edcar appears, with no other people or sensitive details.')
    node.querySelector('details').before(review)
