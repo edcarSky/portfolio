@@ -28,3 +28,10 @@ html body .pt-main>.pt-btn:first-of-type,html body .pt-btn[aria-pressed=true],ht
 .pt-grid img{height:86px;width:100%;object-fit:contain}
 html body .pt-card .pt-status{position:sticky;bottom:0;background:white;font-weight:600}
 .pt-card[inert]{cursor:wait}
+html body .pt-toolbar[hidden],html body .pt-badge[hidden]{display:none!important}
+html body .pt-toolbar{max-width:calc(100vw - 20px);flex-wrap:wrap;box-sizing:border-box}
+html body .pt-toolbar a{text-decoration:none}
+html body .pt-badges{position:fixed;inset:0;z-index:1190;pointer-events:none}
+html body .pt-badge{position:absolute;inset:0 auto auto 0;pointer-events:auto;cursor:pointer;box-sizing:border-box;width:48px;height:27px;padding:0;border:1px solid #8db3cf;border-radius:7px;background:#f5fbff;color:#123e63;-webkit-text-fill-color:#123e63;font:600 13px/1 system-ui;box-shadow:0 2px 6px #14345221}
+html body .pt-badge:is(:hover,:focus-visible){background:#163854;color:white;-webkit-text-fill-color:white}
+html body #ownerKey.pt-subkey{position:fixed;bottom:10px;left:10px;z-index:1201;font-size:20px!important}

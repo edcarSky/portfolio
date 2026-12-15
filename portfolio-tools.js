@@ -1,5 +1,6 @@
 (()=>{
 'use strict';
+const scriptURL=document.currentScript.src;
 const $=q=>document.querySelector(q), cfg=window.PORTFOLIO_CONFIG;
 const db=window.portfolioSupabaseClient || (cfg && window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY));
 const MB=1048576, uid=()=>crypto.randomUUID();
@@ -288,7 +289,7 @@ function edit(el,items){
  })));
 }
 function find(el){
- if(!el||el.closest('[data-index],[data-direction],#ownerArea,#jobResults,#jobDetail,.pt-toolbar,dialog,.pt-btn,form,#ownerKey,#aiDemoPanel'))return;
+ if(!el||el.closest('[data-index],[data-direction],#ownerArea,#jobResults,#jobDetail,.pt-toolbar,.pt-badges,dialog,.pt-btn,form,#ownerKey,#aiDemoPanel'))return;
  const link=el.closest('a'),items=[];
  for(let n=el;n&&n!==document.body;n=n.parentElement){
   if(targets.has(n)){
@@ -308,20 +309,87 @@ document.addEventListener('click',e=>{
  const match=find(e.target);if(!match)return;
  e.preventDefault();e.stopImmediatePropagation();edit(match.n,match.items);
 },true);
-function controls(active){
- if(active===owner)return;owner=active;editing=false;document.body.removeAttribute('data-owner-edit');clearMark();
- document.querySelectorAll('.pt-toolbar,.pt-upload').forEach(e=>e.remove());
- if(!active)return;
- const slot=$('#riyadh-import')||$('#tt-heading')?.parentElement;
- if(slot){
-  const upload=button('Upload photos',()=>picker('gallery'));upload.classList.add('pt-upload');slot.after(upload);
+let releaseControls=()=>{},stopBadges=()=>{},indexed=false;
+function badges(){
+ stopBadges();
+ if(!editing||!indexed)return;
+ const groups=new Map();
+ const boxes='.card,.current-role,.earlier-role,article,.video-card,.hero-panel,.hero-copy,.journey-highlight,.document-card,.oc-card,.social-grid>a,.community-milestone-grid>*,.tt-story,.section-heading,.section-kicker,.intro,details';
+ for(const el of document.querySelectorAll('body *')){
+  if(!targets.has(el)||el.closest('[data-index],[data-direction],.floating-contact,#tt-pages,#tt-filters,#tt-years,.pt-toolbar,.pt-btn,dialog,form,#ownerKey,nav,.footer-links,.mobile-footer-menu'))continue;
+  const box=el.closest(boxes)||el.closest('h1,h2,h3,h4,p,li,blockquote,figure,main a,main img');
+  if(!box)continue;
+  if(!groups.has(box))groups.set(box,[]);
+  groups.get(box).push(...targets.get(el));
  }
- if($('#dashboard')){window.portfolioDownloads();return}
- const bar=element('div',null,'pt-toolbar');
- const toggle=button('Edit page',()=>{
-  editing=!editing;document.body.toggleAttribute('data-owner-edit',editing);toggle.textContent=editing?'Done editing':'Edit page';toggle.setAttribute('aria-pressed',editing);clearMark();
+ const layer=element('div',null,'pt-badges'),events=new AbortController();
+ document.body.append(layer);
+ const visible=new Map();
+ let frame=0;
+ function layout(){
+  frame=0;
+  const occupied=[];
+  for(const [box,b] of visible){
+   const r=box.getBoundingClientRect();
+   const x=Math.max(2,Math.min(innerWidth-55,r.right-54)),y=Math.max(1,r.top+3);
+   const top=document.elementsFromPoint(x+23,y+12).find(n=>!n.closest('.pt-badges'));
+   b.hidden=r.width<54||r.bottom<y+14||y>=innerHeight||!box.contains(top)||occupied.some(([a,c])=>Math.abs(a-x)<50&&Math.abs(y-c)<28);
+   if(!b.hidden){occupied.push([x,y]);b.style.transform='translate('+x+'px,'+y+'px)'}
+  }
+ }
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(layout)};
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target:box,isIntersecting} of entries){
+   if(!isIntersecting){visible.get(box)?.remove();visible.delete(box);continue}
+   if(visible.has(box))continue;
+   const b=button('Edit',()=>edit(box,groups.get(box)));
+   b.className='pt-badge';b.hidden=true;
+   b.title='Edit '+(box.textContent.trim().slice(0,55)||'image');
+   layer.append(b);visible.set(box,b);
+  }schedule();
  });
- bar.append(toggle,button('Sign out',async()=>{await db.auth.signOut({scope:'local'});location.reload()}));document.body.append(bar);if(new URLSearchParams(location.search).get('edit')==='1')toggle.click();
+ groups.forEach((_,box)=>observer.observe(box));
+ const resize=new ResizeObserver(schedule);resize.observe(document.body);
+ for(const type of ['scroll','resize','transitionend','toggle','load'])window.addEventListener(type,schedule,{capture:true,passive:true,signal:events.signal});
+ stopBadges=()=>{events.abort();cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();layer.remove();stopBadges=()=>{}};
+}
+function controls(active){
+ if(active===owner)return;
+ releaseControls();owner=active;
+ if(!active)return;
+ const dashboard=$('#dashboard'),slot=$('#riyadh-import')||$('#tt-heading')?.parentElement;
+ const upload=button('Upload photos',()=>picker('gallery'));upload.classList.add('pt-upload');
+ if(dashboard){
+  slot?.after(upload);window.portfolioDownloads();releaseControls=()=>upload.remove();return;
+ }
+ const original=$('#ownerKey'),key=original||button('⚿',null);
+ if(!original){key.id='ownerKey';key.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2Z"/><circle cx="17" cy="7" r="1"/></svg>';key.classList.add('pt-subkey');document.body.append(key)}
+ const bar=element('div',null,'pt-toolbar');bar.id='pt-owner-menu';bar.hidden=true;
+ const admin=element('a','Admin','pt-btn');admin.href=original?.href||new URL('admin.html',scriptURL).href;
+ const start=button('Edit page',()=>mode('edit')),done=button('Done editing',()=>mode('view'));
+ const logout=button('Sign out',async()=>{
+  const {error}=await db.auth.signOut({scope:'local'});
+  if(error){logout.textContent='Retry sign out';return}
+  location.reload();
+ });
+ function mode(state){
+  editing=state==='edit';clearMark();document.body.toggleAttribute('data-owner-edit',editing);
+  bar.hidden=state==='view';key.setAttribute('aria-expanded',String(!bar.hidden));
+  bar.replaceChildren(...(editing?[done]:[start,admin,logout]));
+  if(editing)slot?.after(upload);else upload.remove();
+  badges();
+ }
+ key.title='Owner menu';key.setAttribute('aria-label',key.title);key.setAttribute('aria-controls',bar.id);
+ document.body.append(bar);mode('view');
+ const events=new AbortController(),opts={signal:events.signal};
+ key.addEventListener('click',e=>{e.preventDefault();mode(bar.hidden?'menu':'view')},opts);
+ document.addEventListener('click',e=>{if(!editing&&!bar.hidden&&!e.composedPath().includes(bar)&&!key.contains(e.target))mode('view')},opts);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bar.hidden&&!document.querySelector('dialog[open]')){mode('view');key.focus({preventScroll:true})}},opts);
+ releaseControls=()=>{
+  events.abort();mode('view');bar.remove();
+  if(!original)key.remove();
+  else{key.removeAttribute('aria-controls');key.removeAttribute('aria-expanded');key.title='Owner sign in';key.setAttribute('aria-label',key.title)}
+ };
 }
 async function sync(session){
  const v=++version,id=session?.user?.id||'';
@@ -338,7 +406,7 @@ if(!db)return;
 if(!$('#dashboard')){
  const rows=db.from('portfolio_edits').select('target,value').eq('page',page);
  Promise.all([rows,window.portfolioReady]).then(([{data}])=>{
-  indexPage();for(const r of data||[])try{fields.get(r.target)?.set(r.value)}catch{}
+  indexPage();indexed=true;badges();for(const r of data||[])try{fields.get(r.target)?.set(r.value)}catch{}
  });
 }
 db.auth.onAuthStateChange((event,session)=>setTimeout(()=>sync(session),0));
