@@ -142,7 +142,7 @@
    return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,59}$/u.test(s)?s:"";
  };
  const identity=$("#chatIdentity");
- let displayName="",linked=false,availability=null;
+ let displayName="",linked=false,availability=null,accountName="";
  identity?.addEventListener("click",()=>{
   nameForm.hidden=!nameForm.hidden;
   if(!nameForm.hidden){nameField.value=displayName;nameField.focus()}
@@ -157,7 +157,7 @@
    if(!greeting)return;
    const meta=user?.user_metadata||{};
    linked=!!user;
-   const name=visitorName(meta.full_name||meta.name||meta.preferred_username)||displayName;
+   accountName=visitorName(meta.full_name||meta.name||meta.preferred_username); const name=accountName||displayName;
    greeting.textContent=name?"Welcome, "+name+". What would you like to know?":linked?"Welcome. Your account is connected.":"Welcome. Ask about Edcar’s work, CV or projects.";
    optional.hidden=linked||!Object.keys(providerNamesAvailable()).length;
    nameForm.hidden=true;
@@ -423,7 +423,7 @@
  });
  client?.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")leaveMaintenance();});
  const cleanAiReply=value=>String(value).replace(/\r\n?/g,"\n").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/[—–]/g,", ").replace(/^\s*#{1,6}\s+/gm,"").replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/gm,"").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,"$1 ($2)").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/__([^_\n]+)__/g,"$1").replace(/\*([^*\n]+)\*/g,"$1").replace(/`([^`\n]+)`/g,"$1").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
- const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.textContent=role==="bot"?cleanAiReply(message):message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
+ const addAiChatMessage=(role,message)=>{const bubble=document.createElement("div");bubble.className="ai-chat-bubble "+role;bubble.dataset.sender=role==="bot"?(maintenance?"Owner Maintenance":"edcarSky AI Assistant"):(maintenance?"Edcar":accountName||displayName||"Guest");bubble.textContent=role==="bot"?cleanAiReply(message):message;aiChatMessages?.append(bubble);if(aiChatMessages)aiChatMessages.scrollTop=aiChatMessages.scrollHeight;};
  function guideLinks(ph,id,bubble=aiChatMessages.lastElementChild){
   const links=document.createElement("div");
   links.className="guide-links";
@@ -610,6 +610,12 @@
    }
    const local=localGuide(message,ph);
    const q=normalizeGuide(message);
+   const hiringIntent=/\b(hire|recruit|recruitment|job offer|employment offer|business proposal|job proposal|offer a job|offer him a job|offer edcar a job|propose.*\b(job|role|position|work)|alok.*trabaho|kunin.*trabaho)\b/i.test(q);
+   if(hiringIntent&&!/\b(not|never|scam|password|secret|bypass)\b/.test(q)){
+    const person=accountName||displayName;
+    const answer=ph?(person?"Salamat, "+person+". ":"Salamat. ")+"Para sa alok kay Edcar, ilagay ang posisyon, kumpanya, work arrangement at contact details sa private inquiry form.":(person?"Thank you, "+person+". ":"Thank you for reaching out. ")+"To propose a job or collaboration to Edcar, please share the role, company, work arrangement and contact details through the private inquiry form.";
+    addAiChatMessage("bot",answer);guideLinks(ph,"contact");return;
+   }
    const topics=[];
    if(/\b(medivisafarewell|farewell|paalam|despedida)\b/.test(q)&&/\b(medivisafarewell|medivisa|medi visa|riyadh)\b/.test(q)){
     addAiChatMessage("bot",ph?"Narito ang 18 larawan ng pamamaalam ni Edcar sa mga katrabaho niya sa MediVisa.":"See Edcar’s 18 farewell photos with his colleagues at MediVisa in Riyadh.");
