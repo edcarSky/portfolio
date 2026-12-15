@@ -572,3 +572,5 @@ Preserve the approved story, navigation, navy typography, collage and other lock
 2026-12-15 PHT: Generated deck action buttons use matching pale #edf1f4 backgrounds and dark navy #20374b text, including arrow spans and interaction states. Preserve links, dimensions and slide layout. Browser verification pending.
 
 2026-12-15 PHT. Those Words journal.html preserves 32 recovered entries and 2009 profile. Career and Business Early Web Publishing cards link to journal. journal-publish.js uses public.journal_articles with owner-role RLS, private drafts, published public read, text-only safe rendering, optional JPEG/PNG/WebP cover up to 2 MB. Preserve original historical wording and excerpt labels. Owner key opens publishing editor; browser authentication and end-to-end save/publish verification pending.
+
+2026-12-15 PHT: User screenshot approval supersedes earlier pale slide action button rule. All 15 slides use slide 01 style: muted dark blue #2c485e, white text and arrows, thin #8199ad border, existing equal dimensions and links. Do not restore white action button backgrounds. Browser verification pending.
