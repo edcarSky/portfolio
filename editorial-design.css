@@ -1,0 +1,14 @@
+/* Shared compact editorial design. Preserve semantic state and existing layout. */
+:root{--ed-navy:#25435b;--ed-ink:#20374b;--ed-pale:#edf1f4;--ed-line:#8199ad;--ed-white:#f8fafc}
+html body :is(.hero-actions,.deck-actions,.community-actions,.aa2027-actions,.contact-buttons,.social-connect-buttons,.tt-actions,.actions,.filter-actions,.ats-actions){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;max-width:100%;min-width:0}
+html body :is(.button,.primary-button,.quiet-button,.more-jobs-button,.tt-refresh,.pt-btn,.actions>a,.filter-actions>button,.ats-actions>button){box-sizing:border-box;border-radius:7px!important;box-shadow:none!important;font-size:12px!important;line-height:1.3!important;font-weight:600!important;padding:7px 10px!important;min-height:40px;max-width:100%;text-align:center}
+html body :is(.button-dark,.primary-button,.submit-button,#tt-add-photo){background:#25435b!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #25435b!important}
+html body :is(.button-light,.button-outline,.button-outline-dark,.quiet-button,.tt-refresh,.pt-btn,.actions>a){background:#edf1f4!important;color:#20374b!important;-webkit-text-fill-color:#20374b!important;border:1px solid #8199ad!important}
+html body :is(.tt-refresh[aria-pressed=true],#tt-add-photo){background:#25435b!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body :is(.hero-actions,.deck-actions,.community-actions,.aa2027-actions,.actions,.filter-actions,.ats-actions)>:is(a,button){flex:1 1 0!important;min-width:0!important;width:auto!important;white-space:normal!important;overflow-wrap:anywhere}
+html body :is(.current-work-card,.video-card,.document-card,.client-success-card,.ai-tech-card,.oc-card,.card,.admin-card,.owner-card,.import-card){border-radius:10px!important;box-shadow:none!important;min-width:0;max-width:100%;box-sizing:border-box}
+html body :is(.video-card,.document-card,.oc-card,.current-work-card) img{max-width:100%;border-radius:7px}
+html body :is(.button,.tt-refresh,.pt-btn,.actions>a,button):focus-visible{outline:3px solid #4384b8!important;outline-offset:3px}
+html body :is(button,.button)[disabled]{opacity:.65;cursor:not-allowed}
+@media(max-width:767px){html body :is(.button,.primary-button,.quiet-button,.more-jobs-button,.tt-refresh,.pt-btn,.actions>a,.filter-actions>button,.ats-actions>button){font-size:11px!important;padding:5px 6px!important;min-height:44px}html body :is(.tt-actions,.contact-buttons,.social-connect-buttons){gap:4px!important;overflow-x:auto;scrollbar-width:thin}html body .tt-actions>button{flex:0 0 auto;white-space:nowrap}html body :is(.current-work-card,.video-card,.document-card,.client-success-card,.ai-tech-card,.oc-card,.card){min-width:0;overflow-wrap:break-word}}
+@media(prefers-reduced-motion:reduce){html body :is(.button,.tt-refresh,.pt-btn){transition:none!important}}
