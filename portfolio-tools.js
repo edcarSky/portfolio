@@ -389,9 +389,9 @@ function register(node,key,attr){
  const original=get();if(!original?.trim()||key.length>300)return;
  const set=value=>{
   if(attr==='background'){
-   if(value==='none'){node.style.removeProperty('background-image');delete node.dataset.ptBackground;return;}
+   if(value==='none'){for(const prop of ['background-image','background-size','background-position','background-repeat'])node.style.removeProperty(prop);delete node.dataset.ptBackground;return;}
    const url=new URL(value,document.baseURI);if(url.protocol!=='https:'||url.username||url.password)fail('Use an HTTPS image.');
-   node.style.setProperty('background-image','url('+JSON.stringify(url.href)+')','important');node.style.setProperty('background-size','cover');node.style.setProperty('background-position','center');node.dataset.ptBackground=value;
+   node.style.setProperty('background-image','linear-gradient(110deg,rgba(16,40,63,.88),rgba(41,75,107,.72)),url('+JSON.stringify(url.href)+')','important');node.style.setProperty('background-size','cover,cover','important');node.style.setProperty('background-position','center,center','important');node.style.setProperty('background-repeat','no-repeat,no-repeat','important');node.dataset.ptBackground=value;
   }else if(attr){
    const url=new URL(value,document.baseURI);
    if(url.protocol!=='https:'||url.username||url.password)fail('Use an HTTPS address or local link.');
@@ -442,29 +442,21 @@ function indexPage(){
  walk(document.body,'body');
 }
 async function submittedPhotos(onImage){
- const {d,main,status,run}=modal('All submitted photos');
- const grid=element('div',null,'pt-grid');main.append(element('p','Choose a saved photo to reuse. Saving it as a page image makes a public copy.'),grid);
- let offset=0,urls=[];
+ const {d,main,status,run}=modal('Media library');d.classList.add('pt-media-library');
+ const search=element('input');search.type='search';search.placeholder='Search loaded photos by caption';search.setAttribute('aria-label','Search photos');
+ const grid=element('div',null,'pt-media-groups'),footer=element('div',null,'pt-media-footer'),selection=element('span','No photo selected');
+ let offset=0,urls=[],selected=null,groups=new Map();
  d.addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)));
- const more=button('Load more photos',()=>run(load));main.append(more);
- async function load(){
-  if(!owner||!await identity())fail('Owner sign-in required.');
-  const rows=await result(db.from('riyadh_memories').select('id,caption,archive_copy,published').order('created_at',{ascending:false}).order('id').range(offset,offset+19));
-  const read=async(row,size)=>{
-   if(!row.archive_copy)return result(db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp'));
-   const a=await result(db.from('riyadh_archive').select('webp').eq('id',row.id).single());
-   return new Blob([Uint8Array.from(atob(a.webp),c=>c.charCodeAt(0))],{type:'image/webp'});
-  };
-  for(const row of rows){
-   const card=element('div'),img=element('img');img.alt=row.caption||'Submitted photo';
-   try{img.src=URL.createObjectURL(await read(row,'thumb'));urls.push(img.src)}catch{continue}
-   card.append(img,element('small',(row.caption||'Photo')+(row.published?'':' · Private draft')),button('Use photo',()=>run(async()=>{
-    if(!row.published&&!confirm('Use this private draft as a public page image?'))return;
-    onImage(await read(row,'photo'));d.close();
-   })));grid.append(card);
-  }
-  offset+=rows.length;more.disabled=rows.length<20;status.textContent=offset+' photos checked';
- }
+ const read=async(row,size)=>{if(!row.archive_copy)return result(db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp'));const a=await result(db.from('riyadh_archive').select('webp').eq('id',row.id).single());return new Blob([Uint8Array.from(atob(a.webp),c=>c.charCodeAt(0))],{type:'image/webp'});};
+ const use=button('Use selected photo',()=>run(async()=>{if(!selected)return;if(!selected.published&&!confirm('Use this private draft as a public page image?'))return;onImage(await read(selected,'photo'));d.close();}));use.disabled=true;
+ const more=button('Load more photos',()=>run(load));footer.append(selection,button('Cancel',()=>d.close()),use);
+ main.append(element('p','All submitted photos · Select a photo to reuse. Saving a page image creates a public copy.'),search,grid,more);d.append(footer);
+ search.oninput=()=>{for(const [caption,g] of groups)g.section.hidden=!caption.toLowerCase().includes(search.value.trim().toLowerCase());};
+ async function load(){if(!owner||!await identity())fail('Owner sign-in required.');
+ const rows=await result(db.from('riyadh_memories').select('id,caption,archive_copy,published').order('created_at',{ascending:false}).order('id').range(offset,offset+19));
+ for(const row of rows){const caption=row.caption||'Uncaptioned photos';let g=groups.get(caption);if(!g){const section=element('section',null,'pt-media-group'),heading=element('h3',caption),tiles=element('div',null,'pt-media-tiles');section.append(heading,tiles);grid.append(section);g={section,tiles};groups.set(caption,g);}
+ const tile=button('',()=>{grid.querySelectorAll('[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'));tile.setAttribute('aria-pressed','true');selected=row;selection.textContent='1 photo selected';use.disabled=false;});tile.classList.add('pt-media-tile');tile.setAttribute('aria-pressed','false');tile.setAttribute('aria-label',caption+(row.published?'':' · Private draft'));const img=element('img');img.alt=caption;try{img.src=URL.createObjectURL(await read(row,'thumb'));urls.push(img.src)}catch{continue}tile.append(img);if(!row.published)tile.append(element('small','Private draft'));g.tiles.append(tile);}
+ offset+=rows.length;more.disabled=rows.length<20;status.textContent=offset+' photos checked';search.oninput();}
  await run(load);
 }
 function edit(el,items){
