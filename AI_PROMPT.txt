@@ -600,3 +600,5 @@ Preserve the approved story, navigation, navy typography, collage and other lock
 2026-12-16 PHT: Creator section uses muted social media line-art watermark, scoped to #creator and respecting owner background overrides. Professional career-note is transparent, borderless and compact, retaining full experience and target roles. Verify live contrast and responsive layout.
 
 2026-12-16 PHT: Borderless 20+ career summary must match the Tools & Skills strip width, centered with wrapped text; responsive width synchronized via ResizeObserver. Live visual verification pending.
+
+2026-12-16 PHT: All standalone portfolio subpages must retain persistent sticky navigation using shared subpage-header.css, with edcarSky™ | Professional Portfolio linking to main index.html and Back to Portfolio linking to index.html#career-business-centers. Use relative paths appropriate to directory depth, including offline copies. Preserve admin-specific controls. Main page and design sandbox retain their own navigation. Browser verification pending.
