@@ -169,10 +169,10 @@ async function cropPhoto(file,onImage,ratio){
 function picker(k,user,onImage,ratio=4/5,batchSeed=null){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
  const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
- const {main,d,status,run}=modal(gallery?'Those Times':image?'Replace image':'Private attachments');
+ const {main,d,status,run}=modal(gallery?'Upload photos':image?'Replace image':'Private attachments');if(gallery||image)d.classList.add('pt-photo-editor');
  const zone=element('div',null,'pt-zone'),grid=element('div',null,'pt-grid'),input=element('input'),count=element('strong');
  zone.tabIndex=0;input.type='file';input.multiple=max>1;input.accept='image/png,image/webp,image/jpeg'+(privateMode?',application/pdf':'');input.hidden=true;input.style.display='none';
- zone.append(count,element('p','Drop files here or paste a copied image.'),button('Choose files',()=>input.click()),input);
+ zone.append(count,element('p','Drag photos here or paste from your clipboard.'),button('Browse photos',()=>input.click()),input);
  main.append(element('p',privateMode?'Send a message and files to Edcar’s private inbox. The AI will not receive them. PDF, JPEG, PNG or WebP, 5 MB total.':'JPEG, PNG or WebP, up to 16 MB each. Select a preview to inspect it.'),zone,grid);
  let urls=[],reviews=new Set();
  const clean=()=>urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
@@ -594,7 +594,7 @@ function controls(active){
   editing=state==='edit';clearMark();document.body.toggleAttribute('data-owner-edit',editing);
   bar.hidden=state==='view';key.setAttribute('aria-expanded',String(!bar.hidden));
   bar.replaceChildren(...(editing?[done]:[start,admin,logout]));
-  if(editing){slot?.after(upload);if($('#tt-filters')){const b=button('Edit categories',editCategories);b.id='pt-edit-categories';$('#tt-filters').before(b);}}else{upload.remove();$('#pt-edit-categories')?.remove();}
+  if(editing){if($('#tt-shuffle-only')){if(!$('#pt-edit-categories')){const b=button('Edit categories',editCategories);b.id='pt-edit-categories';$('#tt-add-photo')?.before(b);}}else slot?.after(upload);}else{upload.remove();$('#pt-edit-categories')?.remove();}
   badges();
  }
  key.title='Owner menu';key.setAttribute('aria-label',key.title);key.setAttribute('aria-controls',bar.id);
