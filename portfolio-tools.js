@@ -148,7 +148,7 @@ async function saveMemory(file,meta){
  }catch(e){await bucket.remove(paths);await table().delete().eq('id',id);throw e}
  return id;
 }
-async function cropPhoto(file,onImage,ratio){
+async function cropPhoto(file,onImage,ratio,layoutPreview=null){
  const {d,main,status,run}=modal('Crop and adjust photo');
  const url=URL.createObjectURL(file),img=new Image();d.addEventListener('close',()=>URL.revokeObjectURL(url));
  img.src=url;
@@ -157,10 +157,11 @@ async function cropPhoto(file,onImage,ratio){
  const canvas=element('canvas');canvas.width=900;canvas.height=Math.round(900/ratio);canvas.style.cssText='width:100%;max-height:48vh;object-fit:contain;background:#eef2f5;border-radius:10px';
  main.append(canvas);
  const controls=[];
+ let live=null;if(layoutPreview){d.classList.add('pt-background-editor');live=layoutPreview(main);}
  for(const [label,min,max,value] of [['Zoom',1,3,1],['Horizontal position',0,100,50],['Vertical position',0,100,50]]){
  const l=element('label',label),i=element('input');i.type='range';i.min=min;i.max=max;i.step=label==='Zoom'?.01:1;i.value=value;i.style.width='100%';l.append(i);main.append(l);controls.push(i);i.oninput=draw;
  }
- function draw(){const [z,x,y]=controls.map(i=>Number(i.value));const scale=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)*z,w=canvas.width/scale,h=canvas.height/scale;canvas.getContext('2d').drawImage(img,(img.naturalWidth-w)*x/100,(img.naturalHeight-h)*y/100,w,h,0,0,canvas.width,canvas.height)}
+ function draw(){const [z,x,y]=controls.map(i=>Number(i.value));const scale=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)*z,w=canvas.width/scale,h=canvas.height/scale;canvas.getContext('2d').drawImage(img,(img.naturalWidth-w)*x/100,(img.naturalHeight-h)*y/100,w,h,0,0,canvas.width,canvas.height);if(live)live(canvas.toDataURL('image/webp',.8));}
  canvas.style.touchAction='none';canvas.style.cursor='grab';canvas.setAttribute('aria-label','Drag photo to adjust crop');canvas.tabIndex=0;
  main.insertBefore(element('p','Drag the photo in any direction to adjust its position.'),canvas);
  let drag=null;
@@ -174,7 +175,7 @@ async function cropPhoto(file,onImage,ratio){
  status.textContent='';
  });
 }
-function picker(k,user,onImage,ratio=4/5,batchSeed=null){
+function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
  const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
  const {main,d,status,run}=modal(gallery?'Upload photos':image?'Replace image':'Private attachments');if(gallery||image)d.classList.add('pt-photo-editor');
@@ -206,7 +207,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null){
   if(items.length+files.length>max)fail('Choose up to '+max+' files in total. Your selection is unchanged.');
   if([...files,...items].some(f=>!input.accept.split(',').includes(f.type)||!f.type||!f.size||f.size>16*MB))fail('Check file types and sizes. No files added.');
   if(privateMode&&[...files,...items].reduce((s,f)=>s+f.size,0)>5*MB)fail('Choose files under 5 MB combined.');
-  files.push(...items);if(image){const chosen=files[0];d.close();await cropPhoto(chosen,onImage,ratio);return;}if(gallery)items.forEach(f=>reviews.add(f));draw();status.textContent='';
+  files.push(...items);if(image){const chosen=files[0];d.close();await cropPhoto(chosen,onImage,ratio,layoutPreview);return;}if(gallery)items.forEach(f=>reviews.add(f));draw();status.textContent='';
  })}
  input.onchange=()=>{const items=Array.from(input.files||[]);if(!items.length)return;add(()=>items)};
  d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();add(()=>transfer(e.dataTransfer))};
@@ -394,7 +395,7 @@ const page=location.pathname.replace(/^\/portfolio\//,'').replace(/^\/+/,'').rep
 const fields=new Map(),targets=new WeakMap();
 function bgSettings(value){const u=new URL(value,document.baseURI),m=u.hash.match(/^#ptbg=(\d+),(\d+),(\d+),(\d+)$/);if(m)u.hash='';return {url:u.href,x:m?+m[1]:50,y:m?+m[2]:50,fade:m?+m[3]:90,zoom:m?+m[4]:100};}
 function paintBackground(node,b){const a=Math.min(1,b.fade/100);node.style.setProperty('background-image','linear-gradient(90deg,rgba(16,40,63,'+a+'),rgba(16,40,63,'+a*.95+') 38%,rgba(41,75,107,'+a*.22+') 100%),url('+JSON.stringify(b.url)+')','important');node.style.setProperty('background-size','cover,'+(b.zoom===100?'cover':b.zoom+'% auto'),'important');node.style.setProperty('background-position','center,'+b.x+'% '+b.y+'%','important');node.style.setProperty('background-repeat','no-repeat,no-repeat','important');}
-function backgroundPreview(main,node,record){const wrap=element('div',null,'pt-bg-preview'),stage=element('div'),clone=node.cloneNode(true),rect=node.getBoundingClientRect(),width=Math.max(320,rect.width),height=Math.max(120,rect.height);const originals=[node,...node.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];for(let i=0;i<copies.length;i++){const c=copies[i],o=originals[i],style=getComputedStyle(o);for(const prop of style)c.style.setProperty(prop,style.getPropertyValue(prop));c.removeAttribute('id');c.removeAttribute('autofocus');}clone.querySelectorAll('script,.pt-btn,.pt-badges').forEach(e=>e.remove());clone.style.setProperty('width',width+'px','important');clone.style.setProperty('height',height+'px','important');clone.style.setProperty('position','relative','important');clone.style.setProperty('inset','auto','important');clone.style.setProperty('margin','0','important');clone.style.setProperty('transform','none','important');clone.inert=true;stage.append(clone);wrap.append(stage);main.append(element('h3','Live layout preview'),wrap);const resize=()=>{const scale=Math.min(1,wrap.clientWidth/width);stage.style.width=width+'px';stage.style.height=height+'px';stage.style.transform='scale('+scale+')';wrap.style.height=height*scale+'px';};const ro=new ResizeObserver(resize);ro.observe(wrap);main.closest('dialog').addEventListener('close',()=>ro.disconnect());let b=record.value==='none'?{url:'',x:50,y:50,fade:90,zoom:100}:bgSettings(record.value);record.bg=b;const controls=element('div',null,'pt-bg-controls');main.append(controls);function refresh(){if(b.url)paintBackground(clone,b);record.bgChanged=true;}for(const [key,label,min,max] of [['x','Horizontal position',0,100],['y','Vertical position',0,100],['fade','Navy fade',65,100],['zoom','Zoom',100,200]]){const l=element('label',label),input=element('input');input.type='range';input.min=min;input.max=max;input.value=b[key];input.oninput=()=>{b[key]=+input.value;refresh()};l.append(input);controls.append(l);}record.previewBackground=url=>{b.url=url;refresh()};record.input.addEventListener('change',()=>{try{record.previewBackground(bgSettings(record.input.value).url)}catch{}});resize();}
+function backgroundPreview(main,node,record){const wrap=element('div',null,'pt-bg-preview'),stage=element('div'),clone=node.cloneNode(true),rect=node.getBoundingClientRect(),width=Math.max(320,rect.width),height=Math.max(120,rect.height);const originals=[node,...node.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];for(let i=0;i<copies.length;i++){const c=copies[i],o=originals[i],style=getComputedStyle(o);for(const prop of style)c.style.setProperty(prop,style.getPropertyValue(prop));c.removeAttribute('id');c.removeAttribute('autofocus');}clone.querySelectorAll('script,.pt-btn,.pt-badges').forEach(e=>e.remove());clone.style.setProperty('width',width+'px','important');clone.style.setProperty('height',height+'px','important');clone.style.setProperty('position','relative','important');clone.style.setProperty('inset','auto','important');clone.style.setProperty('margin','0','important');clone.style.setProperty('transform','none','important');clone.inert=true;stage.append(clone);wrap.append(stage);main.append(element('h3','Live layout preview'),wrap);const resize=()=>{const scale=Math.min(1,wrap.clientWidth/width);stage.style.width=width+'px';stage.style.height=height+'px';stage.style.transform='scale('+scale+')';wrap.style.height=height*scale+'px';};const ro=new ResizeObserver(resize);ro.observe(wrap);main.closest('dialog').addEventListener('close',()=>ro.disconnect());let b=record.value==='none'?{url:'',x:50,y:50,fade:90,zoom:100}:bgSettings(record.value);record.bg=b;const controls=element('div',null,'pt-bg-controls');main.append(controls);function refresh(){if(b.url)paintBackground(clone,b);record.bgChanged=true;}for(const [key,label,min,max] of [['x','Horizontal position',0,100],['y','Vertical position',0,100],['fade','Navy fade',65,100],['zoom','Zoom',100,200]]){const l=element('label',label),input=element('input');input.type='range';input.min=min;input.max=max;input.value=b[key];input.oninput=()=>{b[key]=+input.value;refresh()};l.append(input);controls.append(l);}record.previewBackground=url=>{b.url=url;refresh()};record.cropLayout=container=>{const copy=wrap.cloneNode(true),inner=copy.firstElementChild,target=inner.firstElementChild;container.append(element('h3','Actual section preview · updates while cropping'),copy);const fit=()=>{const scale=Math.min(1,copy.clientWidth/width);inner.style.transform='scale('+scale+')';copy.style.height=height*scale+'px';};const observer=new ResizeObserver(fit);observer.observe(copy);container.closest('dialog').addEventListener('close',()=>observer.disconnect());fit();return url=>paintBackground(target,{...b,url});};record.input.addEventListener('change',()=>{try{record.previewBackground(bgSettings(record.input.value).url)}catch{}});resize();}
 function register(node,key,attr){
  const get=()=>attr==='background'?node.dataset.ptBackground||'none':attr?node.getAttribute(attr):node.nodeValue;
  const original=get();if(!original?.trim()||key.length>300)return;
@@ -483,8 +484,8 @@ function edit(el,items){
    const preview=element('img');if(item.attr==='background'){d.classList.add('pt-background-editor');backgroundPreview(main,item.node,record);}else{if(value!=='none')preview.src=value;main.append(preview);}
    main.append(button('Replace image',()=>picker('image',null,file=>{
     record.file=file;preview.src=URL.createObjectURL(file);previews.push(preview.src);record.previewBackground?.(preview.src);input.disabled=true;
-   },item.attr==='background'?16/9:4/5)));
-   main.append(button('View all submitted photos',()=>submittedPhotos(file=>cropPhoto(file,cropped=>{record.file=cropped;preview.src=URL.createObjectURL(cropped);previews.push(preview.src);record.previewBackground?.(preview.src);input.disabled=true;},item.attr==='background'?16/9:4/5))));
+   },item.attr==='background'?16/9:4/5,null,record.cropLayout)));
+   main.append(button('View all submitted photos',()=>submittedPhotos(file=>cropPhoto(file,cropped=>{record.file=cropped;preview.src=URL.createObjectURL(cropped);previews.push(preview.src);record.previewBackground?.(preview.src);input.disabled=true;},item.attr==='background'?16/9:4/5,record.cropLayout))));
   }
  }
  main.append(button('Save changes',()=>run(async()=>{
