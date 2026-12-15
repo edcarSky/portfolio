@@ -88,6 +88,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  function category(raw){
    const key=String(raw).trim().replace(/^#+/,'').replace(/\s+/g,' ').trim()
    const alias={'ksa':'Saudi Arabia','saudiarabia':'Saudi Arabia','saudi arabia':'Saudi Arabia','riyadh':'Riyadh','office':'Office','travel':'Travel','corporate life':'Corporate Life','professional portraits':'Professional Portraits','personal memories':'Personal Memories','pandemic2020':'Pandemic 2020','pandemic 2020':'Pandemic 2020'}
+   if(key.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(key))return '';
    return alias[key.toLowerCase()]||key
  }
  // Each group fills two tracks. Pair landscape shots and keep portraits tall.
