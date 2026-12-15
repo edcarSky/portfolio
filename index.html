@@ -827,6 +827,12 @@ html body #aiDemoPanel .ai-chat-direct>span{font-size:11px!important}
 html body #aiDemoPanel .ai-chat-direct,html body #aiDemoPanel #aiChatStatus{display:none!important}
 html body #aiDemoPanel #aiChatMessages{min-height:0!important;padding:8px!important}
 }
+</style><style>
+html body [data-oauth-provider][hidden],html body .social-connect[hidden],html body .document-auth-options[hidden],html body #aiDemoPanel #chatWelcome #chatNameForm[hidden]{display:none!important}
+html body #aiDemoPanel #chatWelcome button#chatIdentity{display:block!important;font-size:13px!important;margin-top:6px!important;padding:4px 8px!important;min-height:34px!important}
+html body #aiDemoPanel #chatWelcome button#chatIdentity[hidden]{display:none!important}
+#documentAuthContact{display:block;padding:12px;color:#133957;font-weight:700}
+#documentAuthContact[hidden]{display:none!important}
 </style></head>
 <body data-color-palette="blue-gray-rose"><div class="program-announcement" role="region" aria-label="Team edcarSky program terms reminder">
   <span>TEAM EDCARSKY™ · PROGRAM TERMS REMINDER</span>
@@ -932,8 +938,8 @@ html body #aiDemoPanel #aiChatMessages{min-height:0!important;padding:8px!import
     <div><div class="section-kicker light-kicker">05 / PROFESSIONAL DOCUMENTS</div><h2>My credentials,<br><em>one click away.</em></h2><p data-content-key="documents_intro">My CV and general cover letter bring together the work history, skills, education and experience behind my applications for local and overseas opportunities.</p><a href="#portfolioDetailModal" class="story-text-link story-link-light" data-detail-story="documents-story">Explore details <span aria-hidden="true">↗</span></a></div>
     <div id="documentLibrary" class="document-cards">
       <p id="documentAccessStatus" class="document-access-status" role="status" aria-live="polite">Select View or Download. A secure identity check appears only when needed.</p>
-      <article class="document-card"><div class="doc-icon">CV</div><div><h3>Curriculum Vitae</h3><p id="cvStatus">Updated 23 November 2026</p><button id="cvView" type="button" class="doc-link" data-document-action="view" data-document-type="cv">View CV ↗</button><button id="cvDownload" type="button" class="doc-link" data-document-action="download" data-document-type="cv">View / Download CV ↓</button></div></article>
-      <article class="document-card"><div class="doc-icon">CL</div><div><h3>Professional Cover Letter</h3><p id="letterStatus">Updated 23 November 2026</p><button id="letterView" type="button" class="doc-link" data-document-action="view" data-document-type="cover_letter">View Cover Letter ↗</button><button id="letterDownload" type="button" class="doc-link" data-document-action="download" data-document-type="cover_letter">View / Download Cover Letter ↓</button></div></article>
+      <article id="cv-card" class="document-card"><div class="doc-icon">CV</div><div><h3>Curriculum Vitae</h3><p id="cvStatus">Updated 23 November 2026</p><button id="cvView" type="button" class="doc-link" data-document-action="view" data-document-type="cv">View CV ↗</button><button id="cvDownload" type="button" class="doc-link" data-document-action="download" data-document-type="cv">View / Download CV ↓</button></div></article>
+      <article id="letter-card" class="document-card"><div class="doc-icon">CL</div><div><h3>Professional Cover Letter</h3><p id="letterStatus">Updated 23 November 2026</p><button id="letterView" type="button" class="doc-link" data-document-action="view" data-document-type="cover_letter">View Cover Letter ↗</button><button id="letterDownload" type="button" class="doc-link" data-document-action="download" data-document-type="cover_letter">View / Download Cover Letter ↓</button></div></article>
     </div>
   </div>
 </section>
@@ -1327,7 +1333,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
       <button type="button" class="social-auth-button linkedin-auth" data-oauth-provider="linkedin_oidc" data-oauth-return="documents" aria-label="Connect LinkedIn"><img src="assets/social/linkedin-0a66c2.svg" alt=""><span>LinkedIn</span></button>
       <button type="button" class="social-auth-button x-auth" data-oauth-provider="twitter" data-oauth-return="documents" aria-label="Connect X"><img src="assets/social/x-111111.svg" alt=""><span>X</span></button>
     </div>
-    <p id="documentAuthMessage" class="document-auth-message" role="status" aria-live="polite">Choose one account. Your details are used for verification, not public display.</p>
+    <a hidden id="documentAuthContact" href="#contact">Contact Edcar about document access</a><p id="documentAuthMessage" class="document-auth-message" role="status" aria-live="polite">Choose one account. Your details are used for verification, not public display.</p>
   </section>
 </div>
 <div id="analyticsConsent" class="analytics-consent" hidden><p>Optional analytics uses GoatCounter and a first-party visit log to measure page visits. If you accept, the site loads analytics and stores a random browser ID, page path, referrer and browser user-agent in the private visit log. If you reject, neither analytics tracker nor the first-party visit event is sent. Analytics providers may process technical connection data under their own policies. Read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</p><div><button type="button" id="acceptAnalytics">Accept analytics</button><button type="button" id="rejectAnalytics">Reject</button></div></div>
@@ -1395,7 +1401,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
     </div>
   </div>
   <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite"><div id="chatWelcome"><strong id="chatGreeting">Welcome. What should I call you?</strong>
-<form id="chatNameForm"><input id="chatName" aria-label="Preferred name" placeholder="Name (optional)" maxlength="60" autocomplete="given-name" required><button>Continue</button></form>
+<button type="button" id="chatIdentity">Set name</button><form id="chatNameForm" hidden><input id="chatName" aria-label="Preferred name" placeholder="Name (optional)" maxlength="60" autocomplete="given-name" required><button>Continue</button></form>
 <div id="chatOptional" hidden>If you like, connect a social account here. You’re also welcome to chat as a guest.<div id="chatProviders"><button type="button" data-oauth-provider="google" data-oauth-return="chat" aria-label="Connect Google" title="Connect Google"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#4285f4" d="M22 12q0-1-.2-2H12v4h5.6q-.6 2.1-2.1 3.1l3.3 2.5Q22 16.8 22 12"/><path fill="#34a853" d="M18.8 19.6Q16.3 22 12 22a10 10 0 0 1-9-5.5l3.4-2.6A6 6 0 0 0 15.5 17z"/><path fill="#fbbc05" d="M3 16.5a10 10 0 0 1 0-9l3.4 2.6q-.7 2 0 3.8z"/><path fill="#ea4335" d="M3 7.5A10 10 0 0 1 19 4.8l-3 3a6 6 0 0 0-9.6 2.3z"/></svg></button><button type="button" data-oauth-provider="facebook" data-oauth-return="chat" aria-label="Connect Facebook" title="Connect Facebook"><img src="assets/social/facebook-1877f2.svg" alt="" width="21" height="21"></button><button type="button" data-oauth-provider="linkedin_oidc" data-oauth-return="chat" aria-label="Connect LinkedIn" title="Connect LinkedIn"><img src="assets/social/linkedin-0a66c2.svg" alt="" width="21" height="21"></button><button type="button" data-oauth-provider="twitter" data-oauth-return="chat" aria-label="Connect X" title="Connect X"><img src="assets/social/x-111111.svg" alt="" width="21" height="21"></button></div><div id="chatAuthStatus" role="status"></div></div></div></div>
   <form class="ai-chat-compose" id="aiChatForm"><textarea id="aiChatInput" enterkeyhint="send" maxlength="2000" rows="2" required placeholder="Write your message..."></textarea><button type="submit" id="aiChatSend" aria-label="Send message"><span class="ai-send-icon" aria-hidden="true">↑</span><span class="ai-send-label">Send</span></button></form>
   <p class="ai-chat-status" id="aiChatStatus" role="status">Public portfolio guide · Respectful language only · No private data or website editing.</p>
@@ -1413,7 +1419,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 <script src="https://edcarsky.github.io/portfolio/config.js"></script>
 
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261215-compact"></script>
-<script src="https://edcarsky.github.io/portfolio/app.js?v=20261215-guide4"></script>
+<script src="https://edcarsky.github.io/portfolio/app.js?v=20261215-topics5"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261214-calendar-years" defer></script>
 <script id="responsive-view-switch-20261212">
 (function(){
