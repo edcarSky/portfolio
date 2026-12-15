@@ -443,7 +443,7 @@
   bubble.append(links);
   aiChatMessages.scrollTop=aiChatMessages.scrollHeight;
  }
- if($("#chatWelcome"))guideLinks(false,null,$("#chatWelcome"));
+ 
  const openAiChat=()=>{
   if(!aiPanel)return;
   aiPanel.hidden=false;
@@ -672,10 +672,11 @@
      const answer=local.answer;
      aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
      addAiChatMessage("bot",answer);
-     guideLinks(ph,suggested||local.id);
+     
      updateGuideStatus();
      return;
    }
+   if(/\b(chatbox|chat box|ai chat|chatbot)\b/i.test(message)&&/\b(ok|working|status|gagana|gumagana|ayos)\b/i.test(message)){addAiChatMessage("bot",ph?"As an AI Assistant, gumagana ang chat interface at mga lokal na sagot. Hindi pa kumpirmado ang availability ng AI generation service.":"As an AI Assistant, the chat interface and local answers are available. AI generation availability is not yet confirmed.");return;}
    if(Date.now()<guideRetryAt)throw new Error("Guide cooling down");
    if(!client||navigator.onLine===false){
     addAiChatMessage("bot",ph?"Offline ang AI. Subukan ang CV, trabaho, gallery o contact.":"AI is offline. Ask about the CV, work history, photos or contact options.");
@@ -703,7 +704,7 @@
    if(!answer.trim())throw new Error("Empty reply");
    aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
    addAiChatMessage("bot",answer);
-   if(suggested)guideLinks(ph,suggested);
+   
    setAiOfflineChoices(false);
    updateGuideStatus();
   }catch(error){
