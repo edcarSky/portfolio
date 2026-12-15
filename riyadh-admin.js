@@ -27,7 +27,7 @@ window.startRiyadhImporter = async db=>{
  <details open><summary>Batch details for new previews</summary>
  <p>Optional. Enter these once before selecting photos. Leave the year blank if uncertain. Edit individual details below.</p>
  <label>Company<input id="ri-company" maxlength="100" placeholder="MediVisa"></label>
- <label>Verified year<input id="ri-year" inputmode="numeric" maxlength="4" placeholder="2005 to 2020"></label>
+ <label>Verified year<input id="ri-year" inputmode="numeric" maxlength="24" placeholder="January 2017 or 2017"></label>
  <label>Categories, separated by commas<input id="ri-tags" maxlength="180" placeholder="Office, Corporate Life"></label>
  </details>
  <div class="row-actions"><button id="ri-import" disabled>Retry Preview</button><button id="ri-all">Select New Previews</button><button id="ri-clear">Clear Selection</button><button id="ri-check">Check Duplicates</button></div>
@@ -133,7 +133,7 @@ window.startRiyadhImporter = async db=>{
  }
  el('pick').onclick=async()=>{
    const company=el('company').value.trim(),taken=el('year').value.trim()
-   if(taken&&!/^(200[5-9]|201[0-9]|2020)$/.test(taken)){say('Use a year from 2005 to 2020 or leave it blank.');return}
+   if(taken&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(taken)){say('Use a month and year or a year from 2005 to 2020, or leave it blank.');return}
    const tags=[...new Set(['Saudi Arabia','Riyadh',company,...el('tags').value.split(',')].map(t=>t.trim().replace(/^#+/,'')).filter(Boolean))]
    batchDetails={company,taken,tags,place:'Riyadh, Saudi Arabia'}
    endSession()
@@ -202,7 +202,7 @@ window.startRiyadhImporter = async db=>{
      }catch{msg('Preview unavailable. Please retry.')}
    }
    img.onkeydown=e=>{if(e.key==='Enter')img.click()}
-   for(const [key,title] of Object.entries({caption:'Caption',tags:'Categories',taken:'Verified year or date',place:'City and country',company:'Company',position:'Position',source:'Private verification notes'})){
+   for(const [key,title] of Object.entries({caption:'Caption',tags:'Categories',taken:'Month and Year (e.g. January 2017 or 2017)',place:'City and country',company:'Company',position:'Position',source:'Private verification notes'})){
      const label=document.createElement('label'),input=document.createElement('input')
      label.textContent=title;input.value=key==='tags'?row.tags.join(', '):key==='source'?meta?.source||'':row[key]||''
      input.maxLength=300;label.append(input);node.querySelector('details').append(label);c.fields[key]=input
