@@ -6,7 +6,7 @@
  const grid=el('grid'), dialog=el('dialog'), preview=dialog.querySelector('.tt-preview')
  // Mount the controls with their script so cached portfolio pages also work.
  if(!grid||!dialog)return
- if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button">Previous batch</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button">Next batch</button></div>`)
+ if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button" aria-label="Previous batch"><span aria-hidden="true">‹</span> Back</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button" aria-label="Next batch">Next <span aria-hidden="true">›</span></button></div>`)
  const style=document.createElement('style')
  style.textContent=`#those-times #tt-grid{max-width:100%;border-radius:9px;overflow:hidden}
 #those-times #tt-grid[data-count="1"]{max-width:420px;margin-inline:auto}
@@ -18,7 +18,11 @@
 #those-times #tt-grid[data-count="1"]{max-width:260px}
 #those-times #tt-grid[data-count="1"] .tt-block{aspect-ratio:.88}
 #those-times #tt-grid[data-count="2"] .tt-block{aspect-ratio:1.5}
-#those-times #tt-pages:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#those-times #tt-pages:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:10px;max-width:360px;width:100%;box-sizing:border-box}
+html body #those-times #tt-pages button.tt-refresh{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:6px 10px!important;border:1px solid #b8c7d3!important;border-radius:8px!important;font:500 13px/1.2 system-ui,sans-serif!important;white-space:nowrap;box-shadow:none!important}
+#those-times #tt-pages button span{font-size:20px;line-height:1}
+#those-times #tt-page{white-space:nowrap;text-align:center;font:500 12px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:767px){#those-times #tt-pages:not([hidden]){max-width:320px;width:100%;margin:12px auto 24px;gap:6px}html body #those-times #tt-pages button.tt-refresh{padding:6px 5px!important}#those-times #tt-page{font-size:11px}#those-times .tt-grid{min-width:0}}
 #those-times #tt-pages button:disabled{opacity:.55;cursor:default}
 #those-times #tt-years{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;flex:0 0 100%;min-width:0;margin:4px 0 0}
 html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!important;border-radius:6px!important;min-height:34px;font-variant-numeric:tabular-nums!important}
