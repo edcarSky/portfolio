@@ -562,6 +562,10 @@
    const local=localGuide(message,ph);
    const q=normalizeGuide(message);
    const topics=[];
+   if(/\b(medivisafarewell|farewell|paalam|despedida)\b/.test(q)&&/\b(medivisafarewell|medivisa|medi visa|riyadh)\b/.test(q)){
+    addAiChatMessage("bot",ph?"Narito ang 18 larawan ng pamamaalam ni Edcar sa mga katrabaho niya sa MediVisa.":"See Edcar’s 18 farewell photos with his colleagues at MediVisa in Riyadh.");
+    guideLinks(ph,[["index.html#MedivisaFarewell","#MedivisaFarewell"]]);return;
+   }
    if(!/\b(private|secret|admin|password|bypass|api|oauth)\b/.test(q)){
     for(const [key,,org] of roles)if((" "+q+" ").includes(" "+key+" "))topics.push(["career/index.html#role-"+key.replaceAll(" ","-"),org.split(",")[0]]);
     for(const [pattern,target,label] of [

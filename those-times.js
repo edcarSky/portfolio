@@ -81,7 +81,8 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      img.classList.toggle('zoom')
    }
    preview.append(img)
-   if(row.archive_copy&&row.thumbnail?.data)img.src=URL.createObjectURL(row.thumbnail.data)
+   if(row.photo)img.src=row.photo
+   else if(row.archive_copy&&row.thumbnail?.data)img.src=URL.createObjectURL(row.thumbnail.data)
    else load(img,'photo')
  }
  function category(raw){
@@ -130,8 +131,14 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
    if(Array.isArray(saved))prior=saved.slice(0,12)
  }catch{}
- const requested=new URLSearchParams(location.search).get('memory')||''
- if(years.includes(requested)||['Alhokair','Dar Al Arkan','MediVisa','Thursday Style'].includes(requested))tag=requested
+ const farewell="MedivisaFarewell"
+ const memories=["The group under the MediVisa sign", "Three colleagues at reception", "A colleague at reception", "The team around a workstation", "Thumbs up from the team", "Three colleagues by the window", "Standing beside a colleague", "A selfie by the window", "A candid selfie", "Two colleagues smiling", "A handshake across a desk", "Gathered around a desk", "A desk selfie", "Standing by the office window", "At my desk", "Elevator mirror portrait", "Seated portrait", "One last mirror photo"].map((caption,i)=>({
+   id:"medivisa-farewell-"+i,caption,company:"MediVisa",place:"Riyadh",taken:"January 2017",
+   tags:[farewell,"MediVisa","Riyadh","Saudi Arabia","Office","Personal Memories"],
+   photo:"assets/medivisa-farewell/"+String(i+1).padStart(2,"0")+".webp"
+ }))
+ const requested=location.hash.toLowerCase()==="#medivisafarewell"?farewell:new URLSearchParams(location.search).get('memory')||''
+ if(years.includes(requested)||[farewell,'Alhokair','Dar Al Arkan','MediVisa','Thursday Style'].includes(requested))tag=requested
  let fallback=false,filtered=!!ownerView||!!tag
  function setBatches(){
    const rows=all.filter(r=>!tag||(years.includes(tag)?(yearOf(r)===tag||r.taken==='2009–2010'&&tag==='2010'):r.tags.includes(tag)))
@@ -165,7 +172,8 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  function filters(){
    const root=el('filters')
    root.replaceChildren()
-   const tags=new Set(['','Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
+   if(el('farewell'))el('farewell').hidden=tag!==farewell
+   const tags=new Set(['',farewell,'Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
    const dates=document.createElement('div')
    dates.id='tt-years'
    dates.setAttribute('role','group')
@@ -179,6 +187,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      b.onclick=()=>{
        filtered=true
        tag=name
+       if(name===farewell||location.hash.toLowerCase()==="#medivisafarewell")history.replaceState(null,"",name===farewell?"#MedivisaFarewell":"#those-times")
        root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
        return refresh(true)
      }
@@ -197,6 +206,11 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      img.alt=label(row)
      img.dataset.id=row.id
      try{
+       if(row.photo){
+         img.src=row.photo
+         await img.decode()
+         return {img,row,ratio:img.naturalWidth/img.naturalHeight}
+       }
        const file=row.thumbnail||await readMemory(row,'thumb')
        if(!file.data)throw Error()
        img.src=URL.createObjectURL(file.data)
@@ -277,12 +291,12 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    el('pages').hidden=true
    grid.setAttribute('aria-busy','true')
    try{
-     const [uploads,picker]=await Promise.allSettled([fetchRows(true),fetchRows(false)])
-     if(uploads.status==='rejected'&&picker.status==='rejected')throw Error('Gallery unavailable')
+     const [uploads,picker]=await Promise.allSettled(tag===farewell?[[],[]]:[fetchRows(true),fetchRows(false)])
+
      const originals=uploads.value||[],imports=picker.value||[]
      if(run!==generation)return
      const privateRows=ownerView?.getReviewed?.()||[]
-     all=privateRows.concat(originals,imports)
+     all=privateRows.concat(originals,imports,memories)
      if(ownerView)ownerView.textContent='Private view · '+privateRows.length+' reviewed Google Photos previews plus '+(originals.length+imports.length)+' published photographs. Only you see the previews.'
      setBatches()
      filters()
@@ -320,6 +334,12 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    if(Math.abs(dx)>55&&!preview.querySelector('.zoom'))show(index-Math.sign(dx))
  }
  el('zoom').onclick=()=>preview.querySelector('img')?.click()
+ const focusAlbum=()=>el("farewell").scrollIntoView({block:"start",behavior:"instant"})
+ window.addEventListener("hashchange",()=>{
+   if(location.hash.toLowerCase()==="#medivisafarewell"){tag=farewell;filtered=true;refresh().then(focusAlbum)}
+   else if(location.hash==="#those-times"&&tag===farewell){tag="";refresh()}
+ })
+ if(requested===farewell)window.addEventListener("load",focusAlbum,{once:true})
  if(ownerView)ownerView.reloadGallery=()=>{tag='';return refresh()}
  refresh()
 })()

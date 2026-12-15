@@ -949,7 +949,7 @@ html body #aiDemoPanel #chatWelcome button#chatIdentity[hidden]{display:none!imp
 #those-times{scroll-margin-top:112px;background:#eef2f6;color:#172b42;padding:40px max(24px,calc((100% - 1180px)/2));}#those-times h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:8px 0;color:#142d49}#those-times p{color:#34465b;margin:8px 0 18px}#those-times .tt-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#those-times button{cursor:pointer;font:inherit}#those-times .tt-refresh{border:1px solid #294762;background:white;color:#183650;border-radius:6px;padding:9px 15px}#those-times .tt-grid{display:flex;flex-direction:column;gap:4px}#those-times .tt-tile{position:relative;border:0;border-radius:0;background:linear-gradient(145deg,#dbe3eb,#f8fafc);color:#42566d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s;min-width:0}#those-times .tt-tile:hover,#those-times .tt-tile:focus-visible{transform:scale(1.045);z-index:2;box-shadow:0 8px 22px #142d4933}#those-times .tt-tile svg{width:30px;height:30px}#those-times .tt-tile small{font-size:11px}#tt-dialog{border:0;border-radius:12px;padding:20px;width:min(680px,90vw);max-height:85dvh;background:#fff;color:#172b42}#tt-dialog::backdrop{background:#0a1729d9}#tt-dialog .tt-preview{height:min(48vh,400px);display:grid;place-items:center;background:#e7edf3;border:1px solid #b6c4d2;border-radius:8px;color:#42566d}#tt-dialog button{padding:8px 12px;border:1px solid #9aabba;background:#fff;color:#172b42;border-radius:5px}#tt-dialog .tt-controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px}@media(max-width:767px){#those-times{padding:24px 16px;scroll-margin-top:100px}#those-times .tt-grid{gap:3px}#those-times .tt-tile small{font-size:10px}}@media(prefers-reduced-motion:reduce){#those-times .tt-tile{transition:none}}
 </style>
 <div class="section-kicker">06 / THOSE TIMES · WHEN IN RIYADH, KSA</div>
-<div class="tt-top"><h2 id="tt-heading">Those times.<br><em>The years that shaped my professional journey, 2005–2020.</em></h2><button type="button" class="tt-refresh" id="tt-shuffle">↻ Refresh memories</button></div>
+<div id="MedivisaFarewell" style="scroll-margin-top:128px"></div><div class="tt-top"><h2 id="tt-heading">Those times.<br><em>The years that shaped my professional journey, 2005–2020.</em></h2><button type="button" class="tt-refresh" id="tt-shuffle">↻ Refresh memories</button></div>
 <div class="tt-story" style="max-width:920px"><p>For fifteen years, Saudi Arabia was my second home. It was where I built my corporate career, embraced new responsibilities, developed lasting professional relationships and experienced life beyond the Philippines.</p><p>From my early employment to the executive offices of leading companies in Riyadh, every chapter contributed to the professional and person I am today.</p><p>The COVID-19 pandemic in 2020 marked the end of my overseas corporate career and the beginning of a new journey in the Philippines.</p><p>These photographs preserve the places, experiences and personal memories of those years.</p></div><div class="tt-top tt-toolbar" style="margin:12px 0"><span>Memories from 2005–2020</span><button type="button" class="tt-refresh" id="tt-shuffle-only">Shuffle</button><div id="tt-filters" role="group" aria-label="Filter memories"></div></div>
 <style>
 #tt-filters{display:flex;gap:6px;flex-wrap:wrap}
@@ -964,11 +964,12 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 #tt-caption{overflow-wrap:anywhere;flex:1;min-width:120px}
 </style>
 
+<div id="tt-farewell" hidden style="scroll-margin-top:132px;margin:18px 0;border-left:3px solid #6586a4;padding-left:14px"><strong>Farewell at MediVisa · Riyadh, January 2017</strong><p>Going from desk to desk to say goodbye to my Saudi colleagues, I stopped for handshakes and one more photo. That day at MediVisa is one of my favorite memories of Riyadh.</p></div>
 <p id="tt-info" role="status">Loading photographs…</p>
 <div class="tt-grid" id="tt-grid" aria-label="Historical photo gallery"></div>
-<dialog id="tt-dialog" aria-labelledby="tt-caption"><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">Close ×</button></div><div class="tt-preview"></div><div class="tt-controls"><button type="button" id="tt-prev">← Previous</button><button id="tt-zoom">Zoom</button><span id="tt-count"></span><button type="button" id="tt-next">Next →</button></div></dialog>
+<dialog id="tt-dialog" aria-labelledby="tt-caption"><div id="MedivisaFarewell" style="scroll-margin-top:128px"></div><div class="tt-top"><strong id="tt-caption">Photo preview</strong><button type="button" id="tt-close" aria-label="Close preview">Close ×</button></div><div class="tt-preview"></div><div class="tt-controls"><button type="button" id="tt-prev">← Previous</button><button id="tt-zoom">Zoom</button><span id="tt-count"></span><button type="button" id="tt-next">Next →</button></div></dialog>
 
-<script defer src="those-times.js?v=11"></script>
+<script defer src="those-times.js?v=12-farewell"></script>
 </section>
 
 <section id="social" class="section-wrap social-section">
@@ -1419,7 +1420,7 @@ html body #those-times #tt-filters button[aria-pressed=true]{background:#172b42!
 <script src="https://edcarsky.github.io/portfolio/config.js"></script>
 
 <script src="https://edcarsky.github.io/portfolio/slides.js?v=20261215-compact"></script>
-<script src="https://edcarsky.github.io/portfolio/app.js?v=20261215-topics5"></script>
+<script src="https://edcarsky.github.io/portfolio/app.js?v=20261215-farewell6"></script>
 <script src="https://edcarsky.github.io/portfolio/details.js?v=20261214-calendar-years" defer></script>
 <script id="responsive-view-switch-20261212">
 (function(){
