@@ -91,7 +91,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  }
  function category(raw){
    const key=String(raw).trim().replace(/^#+/,'').replace(/\s+/g,' ').trim()
-   const alias={'ksa':'Saudi Arabia','saudiarabia':'Saudi Arabia','saudi arabia':'Saudi Arabia','riyadh':'Riyadh','office':'Office','travel':'Travel','corporate life':'Corporate Life','professional portraits':'Professional Portraits','personal memories':'Personal Memories','pandemic2020':'Pandemic 2020','pandemic 2020':'Pandemic 2020'}
+   const alias={'ksa':'Saudi Arabia','saudiarabia':'Saudi Arabia','saudi arabia':'Saudi Arabia','riyadh':'Riyadh','office':'Office','travel':'Travel','corporate life':'Corporate Life','professional portraits':'Professional Portraits','personal memories':'Personal Memories','officememories':'Office Moments','technicalsupport':'Technical Support','satellitetv':'Satellite TV','ofwlife':'OFW Life','pandemic2020':'Pandemic 2020','pandemic 2020':'Pandemic 2020'}
    if(key.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(key))return '';
    return alias[key.toLowerCase()]||key
  }
@@ -123,8 +123,8 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  let batches=[],batch=0,painting=0
  const random=(a,b)=>a+Math.random()*(b-a)
  function updateControls(){
-   el('pages').hidden=false
-   el('page').textContent='Batch '+(batch+1)+' of '+batches.length
+   el('pages').hidden=!batches.length
+   el('page').textContent=batches.length?'Batch '+(batch+1)+' of '+batches.length:'No matching photos'
    el('back').disabled=batch===0
    el('more').disabled=batch+1>=batches.length
  }
@@ -150,7 +150,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const rows=all.filter(r=>!tag||(years.includes(tag)?(yearOf(r)===tag||r.taken==='2009–2010'&&tag==='2010'):r.tags.includes(tag)))
    const recent=new Set(tag?list.map(r=>r.id):prior)
    const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
-   fallback=!!tag&&!rows.length&&all.length>0
+   fallback=false
    let ordered
    if(fallback){
      ordered=rotated(all.slice()).slice(0,12)
@@ -183,7 +183,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const root=el('filters')
    root.replaceChildren()
    if(el('farewell'))el('farewell').hidden=tag!==farewell
-   const tags=new Set(['',farewell,'Saudi Arabia','Riyadh','Office','Corporate Life','Professional Portraits','Travel','Personal Memories','Pandemic 2020',...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
+   const tags=new Set(['',farewell,...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
    const dates=document.createElement('div')
    dates.id='tt-years'
    dates.setAttribute('role','group')
@@ -236,7 +236,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      tiles.forEach(t=>{if(t)URL.revokeObjectURL(t.img.src)})
      return
    }
-   if(rows.length&&!tiles.some(Boolean)&&list.length&&list.every(r=>all.some(a=>a.id===r.id))){
+   if(rows.length&&!tiles.some(Boolean)&&list.length&&list.every(r=>rows.some(a=>a.id===r.id))){
      el('info').textContent='Photos could not load. Showing the previous selection. Try Refresh memories.'
      return
    }
@@ -291,7 +291,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      rows.push(...data)
      if(data.length<500)break
    }
-   return rows.map(r=>({...r,tags:[...new Set([...r.tags,String(r.company).trim().toLowerCase()==="innovative solutions"?'Innovative Solutions':''].map(category).filter(Boolean))]}))
+   return rows.map(r=>({...r,tags:[...new Set([...(r.tags||[]),({'innovative solutions':'Innovative Solutions','medivisa':'MediVisa','fawaz alhokair':'Alhokair','fawaz alhokair group':'Alhokair','dar al arkan':'Dar Al Arkan'})[String(r.company).trim().toLowerCase()]||''].map(category).filter(Boolean))]}))
  }
  async function refresh(focus=false){
    const run=++generation
@@ -301,7 +301,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    el('pages').hidden=false
    grid.setAttribute('aria-busy','true')
    try{
-     const [uploads,picker]=await Promise.allSettled(tag===farewell?[[],[]]:[fetchRows(true),fetchRows(false)])
+     const [uploads,picker]=await Promise.allSettled([fetchRows(true),fetchRows(false)])
 
      const originals=uploads.value||[],imports=picker.value||[]
      if(run!==generation)return
@@ -324,7 +324,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();render()}}
  window.showPublishedMemories=(ids,year)=>{
    latestIds=new Set(ids)
-   tag=years.includes(year)?year:''
+   tag=yearOf({taken:year})
    filtered=true
    if(location.hash.toLowerCase()==='#medivisafarewell')history.replaceState(null,'','#those-times')
    return refresh()
