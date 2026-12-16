@@ -346,14 +346,14 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null){
     while(true){
      const entries=await result(table().select('id,upload_batch_id,caption,taken,company,place,tags,position,published,archive_copy,created_at').order('created_at',{ascending:false}).order('id').range(cursor,cursor+499));
      if(rev!==historyVersion)return;
-     for(const row of entries){const key=row.upload_batch_id||'legacy:'+JSON.stringify([row.archive_copy,row.caption,row.taken,row.company,row.place,row.position,[...(row.tags||[])].sort()]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
+     for(const row of entries){const key=row.upload_batch_id||(row.archive_copy?'archive:'+JSON.stringify([row.taken,row.company,(row.tags||[]).find(t=>['Thursday Style','Office Moments','Last Days at MediVisa'].includes(t))||'']):'legacy:'+JSON.stringify([row.caption,row.taken,row.company,row.place,row.position,[...(row.tags||[])].sort()]));if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
      if(entries.length<500)break;cursor+=500;
     }
     const term=search.value.trim().toLowerCase(),all=[...groups.values()].filter(g=>!term||g.some(r=>[r.caption,r.company,r.taken,r.place,...(r.tags||[])].join(' ').toLowerCase().includes(term)));
     historyOffset=start;back.disabled=!start;more.disabled=all.length<=start+20;historyStatus.textContent=all.length+' matching batches';
     for(const group of all.slice(start,start+20)){
      const row=group[0],card=button('',()=>editHistory(group,rev));card.classList.add('pt-batch-row');const info=element('div'),pics=element('div',null,'pt-batch-mini');
-     info.append(element('strong',row.caption||'Untitled batch'),element('small',[row.taken,row.company,group.length+' photos',group.filter(r=>r.published).length+' published'].filter(Boolean).join(' · ')));
+     info.append(element('strong',(row.archive_copy?[row.company||'Original archive',row.taken||'Date unconfirmed'].join(' · '):row.caption)||'Untitled batch'),element('small',[row.taken,row.company,group.length+' photos',group.filter(r=>r.published).length+' published'].filter(Boolean).join(' · ')));
      for(const photo of group.slice(0,4)){const img=element('img');img.alt='Photo thumbnail';pics.append(img);thumb(photo,img,rev)}
      card.append(info,pics);historyList.append(card);
     }
