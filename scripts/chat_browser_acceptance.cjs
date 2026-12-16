@@ -1,6 +1,12 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const BASE = process.env.PORTFOLIO_URL || "https://edcarsky.github.io/portfolio/";
+async function enterPortfolio(page){
+  await page.goto(new URL("?chat-check="+Date.now(),BASE).href,{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>document.querySelector("#aiDemoToggle")||document.querySelector("#notice #accept"),{},{timeout:30000});
+  if(await page.locator("#notice #accept").isVisible()){await page.locator("#notice #accept").click();await page.locator("#aiDemoToggle").waitFor({state:"visible",timeout:30000});}
+  if(await page.locator("#rejectAnalytics").isVisible())await page.locator("#rejectAnalytics").click();
+}
 async function ask(page,question,expected,{api=false}={}){
   const input=page.locator("#aiChatInput"), send=page.locator("#aiChatSend"), bot=page.locator("#aiChatMessages .ai-chat-bubble.bot");
   const before=await bot.count(), start=Date.now();
@@ -19,7 +25,7 @@ async function ask(page,question,expected,{api=false}={}){
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
-  await page.goto(BASE,{waitUntil:"domcontentloaded"});
+  await enterPortfolio(page);
   await page.locator("#aiDemoToggle").click();
   assert.ok(await page.locator("#aiDemoPanel").isVisible());
   await ask(page,"Hi",/assistant/i);
@@ -41,7 +47,7 @@ async function ask(page,question,expected,{api=false}={}){
   await page.locator("#aiDemoToggle").click();
   assert.ok(await page.locator("#aiChatMessages .ai-chat-bubble").count()>=10);
   const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
-  await phone.goto(BASE,{waitUntil:"domcontentloaded"});
+  await enterPortfolio(phone);
   await phone.locator("#aiDemoToggle").click();
   const rect=await phone.locator("#aiDemoPanel").evaluate(e=>({r:e.getBoundingClientRect().toJSON(),w:innerWidth,h:innerHeight,input:document.querySelector("#aiChatInput").getBoundingClientRect().toJSON()}));
   assert.ok(rect.r.left>=-1&&rect.r.right<=rect.w+1&&rect.r.top>=-1&&rect.r.bottom<=rect.h+1);
