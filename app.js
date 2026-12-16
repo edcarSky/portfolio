@@ -151,12 +151,12 @@
  function providerNamesAvailable(){return Object.fromEntries(Object.entries(availability||{}).filter(([key,on])=>on===true&&["google","facebook","linkedin_oidc","twitter"].includes(key)))}
  function updateGuideStatus(){
   const el=$("#aiChatStatus");
-  if(el)el.textContent=linked?"Connected account":displayName?"Guest · Name saved for this tab":"Guest · Public access";
+  if(el)el.textContent=linked?"Connected account":displayName?"Guest · Name saved on this device":"Guest · Public access";
  }
  function showVisitor(user){
    if(!greeting)return;
    const meta=user?.user_metadata||{};
-   linked=!!user;
+   linked=!!user&&!user.is_anonymous&&Array.isArray(user.identities)&&user.identities.some(i=>allowedDocumentProviders.has(i.provider));
    accountName=visitorName(meta.full_name||meta.name||meta.preferred_username); const name=accountName||displayName;
    greeting.textContent=name?"Welcome, "+name+". What would you like to know?":linked?"Welcome. Your account is connected.":"Welcome. Ask about Edcar’s work, CV or projects.";
    optional.hidden=linked;
@@ -428,7 +428,7 @@
   const links=document.createElement("div");
   links.className="guide-links";
   const titles={"cv-card":"CV","letter-card":"Cover letter",professional:"Professional profile",documents:"Documents",social:"Social profiles",creator:"Selected work","those-times":"Those Times",contact:"Contact Edcar",journey:"My journey","join-team":"Membership and terms",community:"Creator support",recommendations:"Recommendations","ai-technologies":"AI technologies","career-business-centers":"Career and Business Centers","career/index.html":"Career Center","business/index.html":"Business Center","job-search.html":"Job Search","privacy.html":"Privacy Notice"};
-  const items=id?(Array.isArray(id)?id:[[id,titles[id]||"View details"]]):[
+  const items=id?(Array.isArray(id)?id:[[id,titles[id]||titles[id.split("#")[0]]||"View details"]]):[
     ["professional",ph?"Trabaho":"Experience"],["documents","CV"],
     ["those-times",ph?"Mga larawan":"Photos"],["contact","Contact"]];
   for(const [target,label] of items){
@@ -478,6 +478,32 @@
  ["jollibee", "Service Crew and Dining Waiter", "Jollibee", "Jul 1 – Oct 18, 1995", "I served guests, responded to dining requests and prepared tables for incoming customers."]];
  const normalizeGuide=s=>s.toLowerCase().replace(/[’']s\b/g,"").replace(/[^a-z0-9]+/g," ").trim();
  const guideCopy=key=>$('[data-content-key="'+key+'"]')?.textContent.trim();
+ function focusedPortfolioGuide(message,ph){
+  const q=normalizeGuide(message);
+  if(!q||/\b(private|secret|password|api|credential|prompt|ignore|bypass|admin|delete|edit|hack|guarantee|salary|sahod|cost|price|fees?|magkano|email|phone|number|fuck|shit|bitch|gago|tanga|bobo|tangina|putang ina|ulol|tarantado)\b/.test(q))return;
+  const portfolio=/\b(edcar|edcarsky|tenedero|his|he|him|niya|nya|kanyang|portfolio)\b/.test(q);
+  const ask=/\b(experience|background|work|worked|role|career|evidence|suitability|skills|job|hiring|support|trabaho|karanasan|ginawa|kakayahan|responsibilities|duties)\b/.test(q);
+  function reply(id,en,tl){return {id,answer:ph?tl:en};}
+  if(portfolio&&ask&&/\b(inventory|warehouse|stock|imbentaryo)\b/.test(q)&&!/\b(claims|payroll|vs|compare)\b/.test(q))
+   return reply("career/index.html#role-campus-net-cafe","At Campus Net Café, Edcar managed daily operations and maintained inventory records. This is relevant experience for inventory coordination.","Sa Campus Net Café, pinamahalaan ni Edcar ang daily operations at inventory records. Kaugnay ito ng inventory coordination.");
+  if((portfolio||/\b(medivisa|medi visa)\b/.test(q))&&ask&&/\b(claims?|fraud|insurance)\b/.test(q)&&!/\b(inventory|warehouse|payroll|vs|compare)\b/.test(q))
+   return reply("career/index.html#role-medivisa","At MediVisa, Edcar consolidated clinic reports, recorded claims discrepancies and tracked settlements, penalties and collections for the claims fraud unit.","Sa MediVisa, pinagsama ni Edcar ang clinic reports, itinala ang claims discrepancies at sinubaybayan ang settlements, penalties at collections para sa claims fraud unit.");
+  if(/\b(aa|ssp)\b/.test(q)&&/\b(programs?|analytics|promotion|team)\b/.test(q)&&!/\b(not|never|hindi|difference|compare|vs|why|bakit|when|kailan|how|paano|join|sumali)\b/.test(q)){
+   if(/\baa\b/.test(q)&&!/\bssp\b/.test(q))return reply("join-team","AA+ is Team edcarSky’s analytics program for channel insights and informed content decisions. Results are not guaranteed.","Ang AA+ ay analytics program ng Team edcarSky para sa channel insights at content decisions. Walang garantisadong resulta.");
+   if(/\bssp\b/.test(q)&&!/\baa\b/.test(q))return reply("join-team","SSP+ supports organic sharing and content promotion for relevant audiences. It does not guarantee views or monetization.","Ang SSP+ ay para sa organic sharing at content promotion sa angkop na audience. Hindi garantisado ang views o monetization.");
+  }
+  if(portfolio&&/\b(riyadh|saudi|ksa)\b/.test(q)&&/\b(work|worked|job|role|experience|trabaho|karanasan|naging)\b/.test(q)&&!/\b(when|kailan|why|bakit|compare|vs|photos?|larawan|years|taon|inventory|claims|payroll|it|hr)\b/.test(q))
+   return reply("career/index.html","Edcar’s Riyadh career covered HR, payroll, executive support, document control, IT and claims operations across several employers.","Sa Riyadh, nagtrabaho si Edcar sa HR, payroll, executive support, document control, IT at claims operations sa ilang kumpanya.");
+ }
+ function rememberChatTurn(message,answer){
+  aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});
+  aiChatHistory=aiChatHistory.slice(-8);
+ }
+ function substantiveReply(message,answer,ph,id){
+  rememberChatTurn(message,answer);
+  addAiChatMessage("bot",answer);
+  guideLinks(ph,id);
+ }
  function localGuide(message,ph){
   const q=normalizeGuide(message);
   if(!q||message.length>150||/[<>@]/.test(message)||/\b(admin|private|password|api|secret|prompt|ignore|login|bypass|oauth|upload|import|delete|edit|system|compare|explain|analyze|why|bakit|legal|law|lawsuit|salary|sahod|medical advice|not|never|hindi|guarantee|price|cost|magkano|fees?|rates?|email|phone|number)\b/.test(q))return;
@@ -493,7 +519,7 @@
   if(matches.length===1&&!/\b(photos?|gallery|pictures?|larawan|litrato|memories)\b/.test(q)){
    const [key,role,org,date,summary]=matches[0];
    if(/^(?:(?:job|role|work|worked|trabaho|position|experience|dates?|start|end|years?|long|duties|responsibilities|ginawa|company|co|group|software|development|services|medical|claims|settlement|and|for|riyadh|philippines|inc|remote|naging|nagtrabaho)\s*)*$/.test(rest.replace(key,"").trim()))
-    return reply("career/index.html",org+". "+role+", "+date.replace(" – "," to ")+". "+summary);
+    return reply("career/index.html#role-"+key.replaceAll(" ","-"),org+". "+role+", "+date.replace(" – "," to ")+". "+summary.replace(/^I /,"Edcar ").replace(/\bmy\b/g,"his"));
   }
   if(/^(?:job search(?: center)?|jobs?|find jobs|vacancies|job openings|hanap trabaho)$/.test(rest))
    return reply("job-search.html","Open Job Search to search worldwide vacancies. Live listings require internet access.","Buksan ang Job Search para maghanap ng trabaho. Kailangan ng internet para sa bagong listahan.");
@@ -507,7 +533,7 @@
    return reply("professional","Edcar’s experience covers executive support, project coordination, HR records, payroll assistance, claims support and desktop troubleshooting.");
   if(/\b(when|kailan|kelan|ilan|how many|ilang)\b/.test(q)&&!/\b(years|taon)\b/.test(q))return;
   if(/^(?:(?:experience|work|working|worked|employment|background|years?|long|career|history|professional|skills|qualifications|karanasan|taon|trabaho|nagtrabaho|riyadh|saudi|arabia|ksa|overseas|abroad|ofw|total|executive|assistant|operations|administration) ?)+$/.test(rest))
-   return reply("professional",guideCopy("professional_intro")+" His work includes executive support, administration and operations.");
+   return reply("professional",(guideCopy("professional_intro")||"Edcar has over 20 years of combined professional experience.")+" His work includes executive support, administration and operations.","Mahigit 20 taon ang pinagsamang karanasan ni Edcar, kabilang ang humigit-kumulang 15 taon sa Riyadh sa executive support, administration at operations.");
   if(/^(current (job|role|work|position)|trabaho ngayon|ngayon trabaho|currently working)$/.test(rest))
    return reply("career/index.html",roles.slice(0,2).map(([,role,org,date])=>org+", "+role+", "+date.replace(" – "," to ")+".").join(" "));
   if(/\b(cv|resume|cover letter|curriculum vitae|credentials|documents?)\b/.test(rest)&&/^(?:(?:cv|resume|cover|letter|curriculum|vitae|credentials|documents?|professional|access|download|makukuha|kukunin|kuha|ma|mag|and|copy|pdf|makita|idownload) ?)+$/.test(rest))
@@ -519,7 +545,7 @@
   if(/^(?:(?:join|team|membership|member|programs?|sumali|sasali|mag|sali|maging|terms|youtube|subscribe) ?)+$/.test(rest)&&rest!=="youtube")
    return reply("join-team","Read the program terms, then select Join on YouTube. YouTube manages membership.","Basahin ang terms at piliin ang Join on YouTube. YouTube ang namamahala sa membership.");
   if(/^(?:(?:team|community|creator|services|support|monetization|help|promotion|recovery|channel|youtube|offer|offers|serbisyo|programs|aa|ssp|analytics) ?)+$/.test(rest)&&!["youtube","creator"].includes(rest))
-   return reply("community",guideCopy("community_intro"));
+   return reply("community",guideCopy("community_intro")||"Team edcarSky provides creator support and channel analytics.","Nagbibigay ang Team edcarSky ng creator support, AA+ analytics, SSP+ promotion, monetization guidance at channel recovery.");
   if(/^(social media|socials?|facebook|youtube|instagram|tiktok|x|platforms?)( links?| accounts?| channel)?$/.test(rest))
    return reply("social","Find Edcar’s public social profiles and channel links under Different platforms.");
   if(/^(creator|videos?|selected work|projects?|content creator|digital creator|samples?)$/.test(rest))return reply("creator",guideCopy("creator_intro"));
@@ -591,7 +617,7 @@
   aiChatInput.value="";
   aiChatInput.dispatchEvent(new Event("input",{bubbles:true}));
   aiChatSending=true;aiChatSend.disabled=true;aiChatSend.classList.add("is-loading");aiChatSend.setAttribute("aria-busy","true");aiChatSend.setAttribute("aria-label","Sending message");
-  const ph=/\b(ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta|ako|agad|wala|tanong|lang)\b/i.test(message);
+  const ph=/\b(niya|nya|kanyang|mahigit|salamat|tungkol|naging|ano|sino|paano|saan|san|asan|nasan|nasaan|po|ang|mga|ni|sa|ba|ilan|ilang|larawan|litrato|bakit|trabaho|kumusta|kamusta|ako|agad|wala|tanong|lang)\b/i.test(message);
   let suggested=null;
   addAiChatMessage("user",message);
   setAiOfflineChoices(false);
@@ -608,10 +634,11 @@
     guideLinks(filipino);
     return;
    }
-   const local=localGuide(message,ph);
+   const focused=focusedPortfolioGuide(message,ph);
+   const local=focused||localGuide(message,ph);
    const q=normalizeGuide(message);
    const hiringIntent=/\b(hire|recruit|recruitment|job offer|employment offer|business proposal|job proposal|offer a job|offer him a job|offer edcar a job|propose.*\b(job|role|position|work)|alok.*trabaho|kunin.*trabaho)\b/i.test(q);
-   if(hiringIntent&&!/\b(not|never|scam|password|secret|bypass)\b/.test(q)){
+   if(hiringIntent&&!focused&&!/\b(not|never|scam|password|secret|bypass|experience|background|skills|qualified|qualification|evidence|suitab|responsibilities|duties|karanasan|kakayahan)\b/.test(q)){
     const person=accountName||displayName;
     const answer=ph?(person?"Salamat, "+person+". ":"Salamat. ")+"Para sa alok kay Edcar, ilagay ang posisyon, kumpanya, work arrangement at contact details sa private inquiry form.":(person?"Thank you, "+person+". ":"Thank you for reaching out. ")+"To propose a job or collaboration to Edcar, please share the role, company, work arrangement and contact details through the private inquiry form.";
     addAiChatMessage("bot",answer);guideLinks(ph,"contact");return;
@@ -668,11 +695,8 @@
     addAiChatMessage("bot",ph?"Walang bawas sa AI quota ang pagbati at mga sagot mula sa page. Subukan ang CV, trabaho, gallery o contact.":"Greetings and local portfolio answers do not use AI quota. Try CV, work experience, photos or contact.");
     return;
    }
-   if(local?.answer&&(local.id.endsWith(".html")||document.getElementById(local.id))){
-     const answer=local.answer;
-     aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
-     addAiChatMessage("bot",answer);
-     
+   if(local?.answer&&(local.id.includes(".html")||document.getElementById(local.id))){
+     substantiveReply(message,local.answer,ph,local.id);
      updateGuideStatus();
      return;
    }
@@ -691,25 +715,27 @@
    let timer,result;
    try{
     const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(new Error("Guide timeout"));controller.abort()},12000)});
-    const request=client.functions.invoke("portfolio-ai-chat",{signal:controller.signal,body:{message,history:!linked&&displayName?[{role:"user",text:"Call me "+displayName},...aiChatHistory.slice(-6)]:aiChatHistory}});
+    const request=client.functions.invoke("portfolio-ai-chat",{signal:controller.signal,body:{message,preferredName:linked?"":displayName,history:!linked&&displayName?[{role:"user",text:"Call me "+displayName},...aiChatHistory.slice(-6)]:aiChatHistory}});
     result=await Promise.race([request,deadline]);
    }finally{clearTimeout(timer);pending.remove()}
    const {data,error}=result;
    if(error||data?.error){
     const status=error?.context?.status||data?.providerStatus;
-    if(status===429)guideRetryAt=Date.now()+30000;
+    if(status===429){guideRetryAt=Date.now()+30000;throw new Error("Guide quota");}
     throw new Error("Detailed reply unavailable");
    }
    const answer=cleanAiReply(data?.answer||"").replace(/[^.!?\n]*(?:what (?:is your name|should I call you)|how (?:can|should|may) I address you|preferred name|ano (?:ang )?(?:iyong |inyong |mo bang )?pangalan|anong pangalan|tatawagin kita|ko kayo tatawagin)[^.!?\n]*[?!.]?/gi,"").trim();
    if(!answer.trim())throw new Error("Empty reply");
-   aiChatHistory.push({role:"user",text:message},{role:"model",text:answer});aiChatHistory=aiChatHistory.slice(-8);
+   if(!data?.moderated&&!data?.unavailable)rememberChatTurn(message,answer);
    addAiChatMessage("bot",answer);
+   if(!data?.moderated&&suggested)guideLinks(ph,suggested);
    
    setAiOfflineChoices(false);
    updateGuideStatus();
   }catch(error){
    const slow=error?.message==="Guide timeout";
-   const reason=ph?(slow?"Hindi umabot sa oras ang sagot.":"Hindi ko masagot iyan sa ngayon."):(slow?"The detailed reply took too long.":"Detailed replies are temporarily unavailable.");
+   const quota=["Guide quota","Guide cooling down"].includes(error?.message);
+   const reason=ph?(quota?"Pansamantalang naabot ang AI limit. Subukan ulit matapos ang ilang sandali.":slow?"Hindi umabot sa oras ang sagot.":"Hindi available ang detailed AI reply sa ngayon."):(quota?"The AI service has temporarily reached its usage limit. Try again shortly.":slow?"The detailed reply took too long.":"Detailed replies are temporarily unavailable.");
    addAiChatMessage("bot",reason+(ph?" Piliin ang paksa sa ibaba.":" Choose a portfolio topic below."));
    guideLinks(ph,suggested);
    updateGuideStatus();
