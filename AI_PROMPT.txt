@@ -602,3 +602,5 @@ Preserve the approved story, navigation, navy typography, collage and other lock
 2026-12-16 PHT: Borderless 20+ career summary must match the Tools & Skills strip width, centered with wrapped text; responsive width synchronized via ResizeObserver. Live visual verification pending.
 
 2026-12-16 PHT: All standalone portfolio subpages must retain persistent sticky navigation using shared subpage-header.css, with edcarSky™ | Professional Portfolio linking to main index.html and Back to Portfolio linking to index.html#career-business-centers. Use relative paths appropriate to directory depth, including offline copies. Preserve admin-specific controls. Main page and design sandbox retain their own navigation. Browser verification pending.
+
+2026-12-16 PHT: Owner gallery upload form offers recent saved metadata from existing non-archive records, autocomplete for company, date, location and tags, and optional reuse of empty fields only. Never overwrite new caption or existing typed values; preserve batch locks. Browser verification pending.
