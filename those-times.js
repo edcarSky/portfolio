@@ -137,13 +137,12 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  let latestIds=new Set()
  function setBatches(){
    const rows=all.filter(r=>!tag||(years.includes(tag)||tag===undated?match(r,tag):r.tags.includes(tag)))
-   const recent=new Set(tag?list.map(r=>r.id):prior)
+   const recent=new Set(list.length?list.map(r=>r.id):prior)
    const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
    fallback=false
    let ordered
-   // Recent published uploads appear first; retain all archive photographs.
-   ordered=rows.filter(r=>!r.archive_copy&&!r.photo&&!r.privateBlob).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).concat(rotated(rows.filter(r=>r.archive_copy||r.photo||r.privateBlob)))
-   if(tag)ordered=rotated(ordered)
+   // Rotate across the entire eligible collection on every visit or refresh.
+   ordered=rotated(rows.slice())
    if(latestIds.size){
      ordered.sort((a,b)=>Number(latestIds.has(b.id))-Number(latestIds.has(a.id)))
      latestIds.clear()
@@ -258,7 +257,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    grid.dataset.count=String(list.length)
    grid.style.setProperty('--groups',String(groups.length||1))
    grid.append(fragment)
-   if(!ownerView&&!tag&&!filtered&&batch===0&&list.length){
+   if(!ownerView&&!tag&&batch===0&&list.length){
      prior=list.map(row=>row.id)
      try{localStorage.setItem(storageKey,JSON.stringify(prior))}catch{}
    }
