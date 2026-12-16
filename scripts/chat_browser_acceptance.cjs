@@ -32,6 +32,8 @@ async function ask(page,question,expected,{api=false}={}){
   assert.match(await bubble.locator("a").first().getAttribute("href"),/role-medivisa/);
   await ask(page,"Ano ang AA+ Programs?",/Ang AA\+.*analytics/i);
   await ask(page,"Kumusta, anong trabaho niya sa Riyadh?",/Sa Riyadh/i);
+  await ask(page,"Compare the responsibilities Edcar held at Afras and Dar Al Arkan, highlighting one difference.",/Afras.*Dar Al Arkan|Dar Al Arkan.*Afras/is,{api:true});
+  await ask(page,"What is the capital of France?",/portfolio|edcarSky/i,{api:true});
   await page.locator("#aiChatMaximize").click();
   assert.ok(await page.locator("#aiDemoPanel").evaluate(e=>e.classList.contains("ai-expanded")));
   await page.locator("#aiChatClose").click();

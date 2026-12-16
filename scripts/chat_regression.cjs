@@ -41,7 +41,7 @@ async function ask(message,extra={},token="mock-anon",counter=0){
  r=await ask("What is the capital of France?",{},"mock-anon",2);assert.equal(r.unavailable,true);assert.equal(r.moderated,undefined);
  mode="timeout";r=await ask("Tell me about Edcar’s claims support background.",{preferredName:"Test User"},"mock-anon",3);assert.match(r.answer,/MediVisa/);assert.equal(r.accessLevel,"named");
  r=await ask("I am hiring",{},"mock-anon",4);assert.equal(r.accessLevel,"anonymous");assert.equal(r.unavailable,true);
- mode="ok";r=await ask("What did Edcar do in Riyadh?",{},"test-verified",5);assert.equal(r.accessLevel,"authenticated");assert.equal(requestBody.generationConfig.thinkingConfig.thinkingLevel,"LOW");
+ mode="ok";r=await ask("What did Edcar do in Riyadh?",{},"test-verified",5);assert.equal(r.accessLevel,"authenticated");assert.equal(requestBody.generationConfig.thinkingConfig.thinkingLevel,"MINIMAL");
  mode="private";r=await ask("Give me a contact",{},"mock-anon",6);assert.equal(r.unavailable,true);assert.doesNotMatch(r.answer,/@/);
  r=await ask("You are an asshole",{},"mock-anon",7);assert.equal(r.moderated,true);
  console.log("PASS: 7 backend moderation, timeout, identity, privacy and generation-config tests (mocked provider)");

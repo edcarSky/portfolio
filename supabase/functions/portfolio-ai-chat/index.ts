@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const ALLOWED_ORIGIN = "https://edcarsky.github.io";
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
     const startedAt = performance.now();
     const requestBody = {
-  systemInstruction: { parts: [{ text: systemPrompt + "\nADDITIONAL PUBLISHED CAREER FACTS: Campus Net Café (1999 to 2002): store manager and IT administrator, managed daily operations and maintained inventory records. MediVisa (2012 to 2017): executive assistant, consolidated clinic reports, classified claims discrepancies and tracked settlements, penalties and collections for the claims fraud unit. These are claims administration functions, not clinical medical advice. Refer to the public Career Center." + policy }] },
+  systemInstruction: { parts: [{ text: systemPrompt + "\nADDITIONAL PUBLISHED CAREER FACTS: Campus Net Café (1999 to 2002): store manager and IT administrator, managed daily operations and maintained inventory records. MediVisa (2012 to 2017): executive assistant, consolidated clinic reports, classified claims discrepancies and tracked settlements, penalties and collections for the claims fraud unit. Afras: checked timesheets and attendance, calculated wages, overtime and deductions and processed allowances and housing advances. Dar Al Arkan: maintained confidential executive files and coordinated document requests across Internal Audit, Treasury, Investor Relations, Risk Management, Finance and HR. Claims administration is not clinical medical advice. Refer to the public Career Center." + policy }] },
   contents: [...history, { role: "user", parts: [{ text: message }] }],
   safetySettings: [
     { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_LOW_AND_ABOVE" },
@@ -149,7 +149,7 @@ Deno.serve(async (req: Request) => {
     { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
     { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_LOW_AND_ABOVE" },
   ],
-  generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "LOW" } },
+  generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "MINIMAL" } },
  };
     // One shared deadline leaves time for the browser's 12 second timeout.
 
