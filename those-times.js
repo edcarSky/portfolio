@@ -141,22 +141,9 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
    fallback=false
    let ordered
-   if(!tag&&!filtered){
-     // Pick a fresh mix from the controlling uploads before later imports.
-     const pool=rotated(rows.filter(r=>r.archive_copy))
-     const fresh=pool.filter(r=>!recent.has(r.id))
-     const dated=fresh.filter(r=>yearOf(r))
-     const lead=dated.find(r=>yearOf(r)==='2008')
-     if(lead)dated.unshift(...dated.splice(dated.indexOf(lead),1))
-     const undated=fresh.filter(r=>!yearOf(r))
-     const earlierCount=4+Math.floor(Math.random()*3)
-     const first=mix([...dated.slice(0,12-earlierCount),...undated.slice(0,earlierCount)])
-     const seen=new Set(first.map(r=>r.id))
-     ordered=first.concat(pool.filter(r=>!seen.has(r.id)),mix(rows.filter(r=>!r.archive_copy)))
-   }else{
-     // Give approved Picker records first priority for any explicit filter.
-     ordered=rotated(rows.filter(r=>r.privateBlob)).concat(rotated(rows.filter(r=>!r.archive_copy&&!r.privateBlob)),rotated(rows.filter(r=>r.archive_copy)))
-   }
+   // Recent published uploads appear first; retain all archive photographs.
+   ordered=rows.filter(r=>!r.archive_copy&&!r.photo&&!r.privateBlob).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).concat(rotated(rows.filter(r=>r.archive_copy||r.photo||r.privateBlob)))
+   if(tag)ordered=rotated(ordered)
    if(latestIds.size){
      ordered.sort((a,b)=>Number(latestIds.has(b.id))-Number(latestIds.has(a.id)))
      latestIds.clear()
@@ -284,7 +271,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  async function fetchRows(archive){
    const rows=[]
    for(let i=0;;i+=500){
-     const {data,error}=await db.from('riyadh_memories').select('id,archive_copy,caption,tags,taken,place,company,position').eq('published',true).eq('solo_reviewed',true).eq('archive_copy',archive).order('created_at',{ascending:false}).order('id').range(i,i+499)
+     const {data,error}=await db.from('riyadh_memories').select('id,archive_copy,caption,tags,taken,place,company,position,created_at').eq('published',true).eq('solo_reviewed',true).eq('archive_copy',archive).order('created_at',{ascending:false}).order('id').range(i,i+499)
      if(error)throw error
      rows.push(...data)
      if(data.length<500)break
@@ -323,14 +310,14 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();return render()}}
  window.showPublishedMemories=(ids,year)=>{
    latestIds=new Set(ids)
-   tag=yearOf({taken:year})
+   tag=''
    filtered=true
    if(location.hash.toLowerCase()==='#medivisafarewell')history.replaceState(null,'','#those-times')
    return refresh()
  }
  el('shuffle').onclick=refresh
  el('shuffle-only').onclick=()=>{
-   if(fallback||(batch===0&&batches.length>1))setBatches()
+   if(batches[batch])mix(batches[batch])
    return render()
  }
  el('close').onclick=()=>dialog.close()
