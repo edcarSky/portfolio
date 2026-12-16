@@ -232,6 +232,28 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null){
   const shelf=element('div',null,'pt-drafts'),heading=element('h3','Private drafts'),cards=element('div',null,'pt-grid');
   const note=element('p'),pager=element('div'),selected=new Set(),cache=new Map();
   const table=()=>db.from('riyadh_memories'),bucket=db.storage.from('riyadh-memories');
+  if(!batchSeed){
+   const recent=element('div',null,'pt-recent-metadata'),pick=element('select');
+   pick.setAttribute('aria-label','Reuse recent photo entry');
+   const first=element('option','Reuse recent entry (optional)');first.value='';pick.append(first);
+   recent.append(pick);company.parentElement.after(recent);
+   const fields={caption,taken,company,place,tags};
+   const lists={};
+   for(const key of ['taken','company','place','tags']){
+    const list=element('datalist');list.id='pt-recent-'+key+'-'+uid();fields[key].setAttribute('list',list.id);recent.append(list);lists[key]=list;
+   }
+   result(table().select('caption,taken,company,place,tags').eq('archive_copy',false).order('created_at',{ascending:false}).limit(100)).then(data=>{
+    if(!d.open)return;
+    const seen=new Set(),entries=[];
+    for(const row of data||[]){
+     const values={caption:row.caption||'',taken:row.taken||'',company:row.company||'',place:row.place||'',tags:(row.tags||[]).join(', ')};
+     const sig=JSON.stringify(values);if(seen.has(sig))continue;seen.add(sig);entries.push(values);
+    }
+    for(const [key,list] of Object.entries(lists))for(const value of new Set(entries.map(x=>x[key]).filter(Boolean))){const option=element('option');option.value=value;list.append(option);}
+    entries.slice(0,30).forEach((row,i)=>{const option=element('option',[row.company,row.taken,row.caption].filter(Boolean).join(' · ').slice(0,150));option.value=String(i);pick.append(option)});
+    pick.onchange=()=>{if(pick.value==='')return;const row=entries[Number(pick.value)];if(!row)return;for(const [key,f] of Object.entries(fields))if(key!=='caption'&&!f.value.trim())f.value=row[key];};
+   }).catch(()=>{first.textContent='Recent entries unavailable';});
+  }
   let offset=0,revision=0,rows=[],pending=false;
   const publishDrafts=button('Publish reviewed drafts',()=>run(publishSaved));
   const previous=button('Previous drafts',()=>loadDrafts(offset-20)),next=button('More drafts',()=>loadDrafts(offset+20));
