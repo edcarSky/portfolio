@@ -26,5 +26,11 @@
    const categories=[...(row.tags||[]),company].map(category).filter(Boolean).map(t=>t==='Joing team Innovative Solutions'?'Joining Innovative Solutions':t);
    return {...row,tags:[...new Set(categories)]};
  }
- window.ThoseTimesCatalog={farewell,memories,normalize,match,undated};
+ function missingCategory(row){
+   return !(row.tags||[]).some(value=>{
+     const name=category(value);
+     return name&&!/^(?:200[5-9]|201\d|2020|unconfirmed|date unconfirmed|category unconfirmed)$/i.test(name);
+   });
+ }
+ window.ThoseTimesCatalog={farewell,memories,normalize,match,undated,missingCategory};
 })();

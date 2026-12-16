@@ -331,13 +331,23 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
   const history=element('details'),historyList=element('div',null,'pt-history-list'),historyStatus=element('p'),editor=element('div',null,'pt-batch-editor');
   history.className='pt-history';history.append(element('summary','Photo management / upload history'));
   const search=field(history,'Search title, company, year or location');
-  const {memories,normalize,match,undated}=window.ThoseTimesCatalog;
+  const {memories,normalize,match,undated,missingCategory}=window.ThoseTimesCatalog;
   const dates=element('div'),buttons=new Map();
   dates.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin:8px 0';
+  const unconfirmed='Unconfirmed',uncategorized='Category unconfirmed';
+  const reasons=row=>[match(row,undated)&&undated,missingCategory(row)&&uncategorized].filter(Boolean);
+  function fits(row,value){
+   if(!value)return true;
+   if(value===unconfirmed)return reasons(row).length>0;
+   if(value===uncategorized)return missingCategory(row);
+   return match(row,value);
+  }
   let filterYear='';
-  for(const title of ['All',...Array.from({length:16},(_,i)=>String(i+2005)),undated]){
+  const suggestions=element('datalist');suggestions.id='pt-tags-'+uid();history.append(suggestions);
+
+  for(const title of ['All',unconfirmed,undated,uncategorized,...Array.from({length:16},(_,i)=>String(i+2005))]){
    const year=title==='All'?'':title;
-   const btn=button(title,()=>{filterYear=year;loadHistory(0)});
+   const btn=button(title,()=>{filterYear=year;search.value='';loadHistory(0)});
    buttons.set(year,btn);dates.append(btn);
   }
   history.append(dates);
@@ -348,6 +358,11 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
   history.append(button('Search / refresh',()=>loadHistory(0)),historyStatus,historyList,back,more,editor);shelf.after(history);
   history.ontoggle=()=>{if(history.open)loadHistory(0)};
   if(manage){main.prepend(history);history.open=true}
+  else if(!batchSeed)main.prepend(button('Edit unconfirmed photos',()=>{
+   filterYear=unconfirmed;search.value='';main.prepend(history);
+   if(history.open)loadHistory(0);else history.open=true;
+   history.scrollIntoView({block:'start'});
+  }));
   async function readPhoto(row,size){if(row.curated){const response=await fetch(row.photo);if(!response.ok)throw Error();return response.blob()}if(!row.archive_copy)return result(bucket.download(row.id+'/'+size+'.webp'));const a=await result(db.from('riyadh_archive').select('webp').eq('id',row.id).single());return new Blob([Uint8Array.from(atob(a.webp),c=>c.charCodeAt(0))],{type:'image/webp'});}
   async function thumb(row,img,rev){try{const blob=await readPhoto(row,'thumb');if(rev!==historyVersion||!d.open||!img.isConnected)return;img.src=URL.createObjectURL(blob);historyUrls.push(img.src)}catch{img.alt='Preview unavailable'}}
   async function loadHistory(start){
@@ -362,15 +377,21 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
     }
     const term=search.value.trim().toLowerCase().replace(/^#/,'');
     const allRows=[...groups.values()].flat();
+    suggestions.replaceChildren();
+    for(const tag of new Set(allRows.flatMap(r=>normalize(r).tags))){
+     if(tag.toLowerCase()==='medivisafarewell')continue;
+     const opt=element('option');opt.value=tag;suggestions.append(opt);
+    }
     for(const [year,btn] of buttons){
      btn.setAttribute('aria-pressed',String(filterYear===year));
-     btn.title=(year||'All')+' · '+allRows.filter(r=>!year||match(r,year)).length+' photos';
+     btn.title=(year||'All')+' · '+allRows.filter(r=>fits(r,year)).length+' photos';
     }
-    const all=[...groups.values()].map(g=>g.filter(r=>!filterYear||match(r,filterYear))).filter(g=>g.length&&(!term||g.some(r=>[r.curated?'MediVisa Farewell':'',r.caption,r.company,r.taken,r.place,...normalize(r).tags].join(' ').toLowerCase().includes(term))));
+    const all=[...groups.values()].map(g=>g.filter(r=>fits(r,filterYear))).filter(g=>g.length&&(!term||g.some(r=>[r.curated?'MediVisa Farewell':'',r.caption,r.company,r.taken,r.place,...normalize(r).tags].join(' ').toLowerCase().includes(term))));
+    if(start>=all.length)start=0;
     historyOffset=start;back.disabled=!start;more.disabled=all.length<=start+20;historyStatus.textContent=all.length+' matching batches · '+all.flat().length+' photos';
     for(const group of all.slice(start,start+20)){
      const row=group[0],card=button('',()=>editHistory(group,rev));card.classList.add('pt-batch-row');const info=element('div'),pics=element('div',null,'pt-batch-mini');
-     info.append(element('strong',(row.curated?'MediVisa Farewell':row.archive_copy?[row.company||'Original archive',row.taken||'Date unconfirmed'].join(' · '):row.caption)||'Untitled batch'),element('small',[row.taken,row.company,group.length+' photos',group.filter(r=>r.published).length+' published'].filter(Boolean).join(' · ')));
+     info.append(element('strong',(row.curated?'MediVisa Farewell':row.archive_copy?[row.company||'Original archive',row.taken||'Date unconfirmed'].join(' · '):row.caption)||'Untitled batch'),element('small',[...new Set(group.flatMap(reasons)),row.taken,row.company,group.length+' photos',group.filter(r=>r.published).length+' published'].filter(Boolean).join(' · ')));
      for(const photo of group.slice(0,4)){const img=element('img');img.alt='Photo thumbnail';pics.append(img);thumb(photo,img,rev)}
      card.append(info,pics);historyList.append(card);
     }
@@ -399,26 +420,48 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
    });
   }
   function editHistory(group,rev){
-   editor.replaceChildren();const row=group[0],locked=group.some(protectedRow),inputs={};
-   editor.append(element('h3','Selected batch · '+group.length+' photos'),element('p',locked?'Protected archive / curated album. View only.':'Edit shared details or select a photo to edit individually.'));
+   editor.replaceChildren();
+   const row=group[0],locked=group.some(r=>r.curated||(r.tags||[]).some(t=>t.toLowerCase()==='medivisafarewell'));
+   const archive=group.some(r=>r.archive_copy),inputs={},originals={};
+   editor.append(element('h3','Selected · '+group.length+' photos'),element('p',locked?'Curated album. View only.':archive?'Edit the date or categories. The original images and captions stay protected.':'Edit shared details or select one photo.'));
    const tiles=element('div',null,'pt-batch-tiles');editor.append(tiles);
-   for(const photo of group){const tile=element('div'),img=element('img'),zoom=button('',()=>inspect(photo,group));img.alt=photo.caption||'Photo';zoom.append(img);tile.append(zoom,element('small',photo.published?'Published':'Draft'));thumb(photo,img,rev);
-    if(!protectedRow(photo))tile.append(button('Edit',()=>editHistory([photo],rev)),button('Delete',()=>inspect(photo,group,true)));tiles.append(tile);}
+   for(const photo of group){
+    const tile=element('div'),img=element('img'),zoom=button('',()=>inspect(photo,group));
+    img.alt=photo.caption||'Photo';zoom.append(img);
+    tile.append(zoom,element('small',reasons(photo).join(' · ')||(photo.published?'Published':'Draft')));
+    thumb(photo,img,rev);
+    if(!locked&&group.length>1)tile.append(button('Edit',()=>editHistory([photo],rev)));
+    if(!protectedRow(photo))tile.append(button('Delete',()=>inspect(photo,group,true)));
+    tiles.append(tile);
+   }
    const form=element('div',null,'pt-batch-fields');editor.append(form);
-   for(const [key,label] of Object.entries({caption:'Caption / Description',taken:'Month and Year',company:'Company',place:'Place / Location',position:'Position',tags:'Hashtags / Categories'})){inputs[key]=field(form,label,key==='tags'?(row.tags||[]).join(', '):row[key]||'',key==='caption'?'textarea':'text');inputs[key].disabled=locked;}
-   if(!locked)editor.append(button('Add photos',()=>addToBatch(group)),button('Save changes',()=>run(async()=>{
-    if(!owner||!await identity())fail('Owner sign-in required.');
-    const patch=Object.fromEntries(Object.entries(inputs).filter(([k,v])=>v.value.trim()!==(k==='tags'?(row.tags||[]).join(', '):row[k]||'')).map(([k,v])=>[k,v.value.trim()]));
-    if(!Object.keys(patch).length)return;
+   const value=(r,k)=>k==='tags'?(r.tags||[]).join(', '):r[k]||'';
+   for(const [key,label] of Object.entries({caption:'Caption / Description',taken:'Year or month and year',company:'Company',place:'Place / Location',position:'Position',tags:'Categories, comma separated'})){
+    if(archive&&!['taken','tags'].includes(key))continue;
+    const values=new Set(group.map(r=>value(r,key)));
+    originals[key]=values.size===1?value(row,key):'';
+    inputs[key]=field(form,label,originals[key],key==='caption'?'textarea':'text');
+    inputs[key].disabled=locked;
+    if(values.size>1)inputs[key].placeholder='Mixed values. Leave blank to keep.';
+    else if(key==='taken')inputs[key].placeholder='2017 or January 2017';
+    if(key==='tags')inputs[key].setAttribute('list',suggestions.id);
+   }
+   if(!locked&&!archive)editor.append(button('Add photos',()=>addToBatch(group)));
+   if(!locked)editor.append(button('Save changes',()=>run(async()=>{
+    if(rev!==historyVersion||!owner||!await identity())fail('Reopen this batch with your owner account.');
+    const patch=Object.fromEntries(Object.entries(inputs).filter(([k,v])=>v.value.trim()!==originals[k]).map(([k,v])=>[k,v.value.trim()]));
+    if(!Object.keys(patch).length)fail('No changes to save.');
     if(patch.taken&&!/^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(?:200[5-9]|201[0-9]|2020)$/i.test(patch.taken))fail('Enter month and year or year only, 2005–2020.');
     if('tags' in patch){patch.tags=validTags(patch.tags);if(patch.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('Curated category is protected.');}
-    if(!confirm('Apply changed fields to '+group.length+' photos?'))return;
+    if(!confirm('Apply '+Object.keys(patch).join(', ')+' to '+group.length+' photos?'+('tags' in patch?' This replaces the categories on the selected photos.':''))){status.textContent='No changes saved.';return}
     const updated=await result(table().update(patch).in('id',group.map(r=>r.id)).select('id'));if(updated.length!==group.length)fail('Some entries were not updated. Refresh history.');
-    await loadHistory(historyOffset);await loadDrafts(offset);status.textContent='Details saved. Reload gallery to see changes.';
+    await loadHistory(historyOffset);await loadDrafts(offset);
+    $('#tt-shuffle')?.click();
+    status.textContent='Saved changes to '+updated.length+' photos. Unconfirmed list updated.';
    })));
    editor.scrollIntoView({block:'nearest'});
   }
-  const managementStyle=element('style');managementStyle.textContent=`.pt-history{background:#233442!important;color:#fff!important;padding:10px;border-radius:8px}.pt-history :is(p,small,strong,h3,label,summary){color:#e6ebef!important;-webkit-text-fill-color:#e6ebef!important}.pt-history .pt-btn{background:#30495d!important;color:white!important;-webkit-text-fill-color:white!important;border:1px solid #8199ad!important;border-radius:6px!important;font-size:12px!important;padding:6px!important}.pt-history-list{display:grid;gap:4px}.pt-history .pt-batch-row{display:flex!important;flex-direction:column;align-items:stretch;text-align:left;width:100%;min-width:0;gap:4px}.pt-batch-row strong,.pt-batch-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pt-batch-mini{display:flex;gap:4px}.pt-batch-mini img{width:30px!important;height:22px!important;object-fit:cover;border-radius:3px}.pt-batch-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px}.pt-batch-tiles img{width:100%;height:60px;object-fit:cover}.pt-batch-tiles small{display:block}.pt-batch-editor{margin-top:8px;border-top:1px solid #8199ad;padding-top:8px}.pt-batch-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.pt-batch-fields label:first-child{grid-column:1/-1}.pt-photo-confirm{background:#233442!important;color:white!important;width:min(680px,92vw)!important}.pt-photo-confirm img{width:100%;max-height:60dvh;object-fit:contain}.pt-photo-confirm :is(p,h2){color:white!important;-webkit-text-fill-color:white!important}@media(max-width:480px){.pt-batch-fields{grid-template-columns:1fr}}`;d.append(managementStyle);
+  const managementStyle=element('style');managementStyle.textContent=`html body dialog.pt-card .pt-history .pt-btn[aria-pressed=true]{background:#fff!important;color:#163854!important;-webkit-text-fill-color:#163854!important}.pt-history{background:#233442!important;color:#fff!important;padding:10px;border-radius:8px}.pt-history :is(p,small,strong,h3,label,summary){color:#e6ebef!important;-webkit-text-fill-color:#e6ebef!important}.pt-history .pt-btn{background:#30495d!important;color:white!important;-webkit-text-fill-color:white!important;border:1px solid #8199ad!important;border-radius:6px!important;font-size:12px!important;padding:6px!important}.pt-history-list{display:grid;gap:4px}.pt-history .pt-batch-row{display:flex!important;flex-direction:column;align-items:stretch;text-align:left;width:100%;min-width:0;gap:4px}.pt-batch-row strong,.pt-batch-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pt-batch-mini{display:flex;gap:4px}.pt-batch-mini img{width:30px!important;height:22px!important;object-fit:cover;border-radius:3px}.pt-batch-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px}.pt-batch-tiles img{width:100%;height:60px;object-fit:cover}.pt-batch-tiles small{display:block}.pt-batch-editor{margin-top:8px;border-top:1px solid #8199ad;padding-top:8px}.pt-batch-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.pt-batch-fields label:first-child{grid-column:1/-1}.pt-photo-confirm{background:#233442!important;color:white!important;width:min(680px,92vw)!important}.pt-photo-confirm img{width:100%;max-height:60dvh;object-fit:contain}.pt-photo-confirm :is(p,h2){color:white!important;-webkit-text-fill-color:white!important}@media(max-width:480px){.pt-batch-fields{grid-template-columns:1fr}}`;d.append(managementStyle);
   loadDrafts();
   
   function save(publish){return run(async()=>{
@@ -479,7 +522,7 @@ function register(node,key,attr){
 }
 function validTags(value){
  const tags=[...new Set(value.split(',').map(x=>x.trim().replace(/^#+/,'')).filter(Boolean))];
- if(tags.some(t=>t.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(t)))fail('Use short category names separated by commas. Put links and long titles in Caption.');
+ if(tags.some(t=>/^(?:200[5-9]|201\d|2020|unconfirmed|date unconfirmed|category unconfirmed)$/i.test(t)||t.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(t)))fail('Use short category names separated by commas. Put links and long titles in Caption.');
  return tags;
 }
 async function editCategories(){

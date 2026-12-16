@@ -241,7 +241,7 @@ window.startRiyadhImporter = async db=>{
      else if(!gallery.dataset.loading){
        gallery.dataset.loading='1'
        const js=document.createElement('script')
-       js.src='those-times.js?v=20261216-catalog1'
+       js.src='those-times.js?v=20261216-review2'
        js.onerror=()=>{delete gallery.dataset.loading;panel.textContent='Unable to load gallery. Try again.'}
        document.head.append(js)
      }

@@ -183,10 +183,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      if(years.includes(name)||name===undated){
        const count=all.filter(r=>match(r,name)).length
        b.title=name+' · '+count+' photos'
-       const total=document.createElement('small')
-       total.textContent=String(count);total.style.cssText='display:block;font-size:11px;line-height:1.2;color:inherit'
-       b.style.setProperty('display','block','important')
-       b.append(total)
+       b.setAttribute('aria-description',b.title)
      }
      b.setAttribute('aria-pressed',String(name===tag))
      b.onclick=()=>{
