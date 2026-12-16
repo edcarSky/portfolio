@@ -188,7 +188,7 @@ function photoDraftStore(key,value,write=false){
  open.onsuccess=()=>{const db=open.result,tx=db.transaction('drafts',write?'readwrite':'readonly'),store=tx.objectStore('drafts');const req=write?store.put(value,key):store.get(key);tx.oncomplete=()=>{db.close();resolve(req.result)};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('Draft storage failed'))};};
  });
 }
-function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manage=false,initialFiles=[]){
+function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manage=false,initialFiles=[],initialTag=''){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
  const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
  let persist=async()=>{},restore=Promise.resolve(),batchPaste=null;
@@ -241,11 +241,11 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
   main.append(element('p','Choose or paste a photo to open the crop editor automatically.'));
  }else{
   const caption=field(main,'Caption'),taken=field(main,'Month and Year (e.g. January 2017 or 2017)'),tags=field(main,'Hashtags / categories, comma separated (e.g. Office, Riyadh)'),place=field(main,'Place'),company=field(main,'Company');
-  let batchId=batchSeed?.upload_batch_id||uid();
+  let batchId=batchSeed?.upload_batch_id||uid();if(initialTag)tags.value=initialTag;
   if(batchSeed){caption.value=batchSeed.caption||'';taken.value=batchSeed.taken||'';tags.value=(batchSeed.tags||[]).join(', ');place.value=batchSeed.place||'';company.value=batchSeed.company||'';for(const f of [caption,taken,tags,place,company])f.readOnly=true;}
   if(!manage){
    const fields={caption,taken,tags,place,company};
-   const key='owner:'+current+':'+(batchSeed?JSON.stringify([batchSeed.upload_batch_id,batchSeed.taken,batchSeed.caption,batchSeed.company]):'new-upload');
+   const key='owner:'+current+':'+(batchSeed?JSON.stringify([batchSeed.upload_batch_id,batchSeed.taken,batchSeed.caption,batchSeed.company]):'new-upload:'+initialTag);
    let writes=Promise.resolve();
    persist=()=>{const snapshot={batchId,files:files.slice(),selected:files.map(f=>reviews.has(f)),fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))};writes=writes.catch(()=>{}).then(()=>photoDraftStore(key,snapshot,true));return writes.then(()=>{status.textContent=files.length+' photos saved locally for recovery.'},()=>{status.textContent='Local recovery storage failed. Save private drafts before closing.'});};
    restore=photoDraftStore(key).then(saved=>{if(!saved||!d.open)return;batchId=saved.batchId||batchId;files.splice(0,files.length,...(saved.files||[]));files.forEach((f,i)=>{if(saved.selected?.[i])reviews.add(f)});for(const [k,v] of Object.entries(fields))if(!v.readOnly&&saved.fields?.[k]!=null)v.value=saved.fields[k];draw();status.textContent=files.length+' recovered photos. Review before publishing.';}).catch(()=>{status.textContent='Local draft recovery unavailable.'});
@@ -371,9 +371,11 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
    if(value===unpublished)return !row.published;
    if(value===unconfirmed)return reasons(row).length>0;
    if(value===uncategorized)return missingCategory(row);
+   if(value.startsWith('#'))return normalize(row).tags.some(t=>t.toLowerCase()===value.slice(1).toLowerCase());
    return match(row,value);
   }
   let filterYear='';
+  const hashtagBar=element('div',null,'pt-row');hashtagBar.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin:8px 0';
   const suggestions=element('datalist');suggestions.id='pt-tags-'+uid();history.append(suggestions);
 
   for(const title of ['All',unconfirmed,undated,uncategorized,unpublished,...Array.from({length:16},(_,i)=>String(i+2005))]){
@@ -381,7 +383,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
    const btn=button(title,()=>{filterYear=year;search.value='';loadHistory(0)});
    buttons.set(year,btn);dates.append(btn);
   }
-  history.append(dates);
+  history.append(dates,element('strong','Hashtags'),hashtagBar);
   let historyOffset=0,historyVersion=0,historyUrls=[];
   const releaseHistory=()=>{historyUrls.forEach(u=>URL.revokeObjectURL(u));historyUrls=[]};
   d.addEventListener('close',()=>{historyVersion++;releaseHistory()});
@@ -415,7 +417,9 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
     const allRows=[...groups.values()].flat();
     const openId=requestedPhoto;requestedPhoto=null;
     showEditor(false);
-    suggestions.replaceChildren();
+    suggestions.replaceChildren();hashtagBar.replaceChildren();
+    for(const tag of [...new Set(allRows.flatMap(r=>normalize(r).tags))].sort((a,b)=>a.localeCompare(b))){const b=button('#'+tag,()=>{filterYear='#'+tag;search.value='';loadHistory(0)});b.setAttribute('aria-pressed',String(filterYear==='#'+tag));b.title=allRows.filter(r=>fits(r,'#'+tag)).length+' photos';hashtagBar.append(b);}
+    if(filterYear.startsWith('#')){const tag=filterYear.slice(1);hashtagBar.append(button('Add photos to #'+tag,()=>picker('gallery',null,null,4/5,null,null,false,[],tag)),button('Rename #'+tag,()=>editCategories(tag)));batchPaste=async pending=>{try{picker('gallery',null,null,4/5,null,null,false,await pending,tag)}catch(e){status.textContent=e.message}};}else batchPaste=null;
     for(const tag of new Set(allRows.flatMap(r=>normalize(r).tags))){
      if(tag.toLowerCase()==='medivisafarewell')continue;
      const opt=element('option');opt.value=tag;suggestions.append(opt);
@@ -587,9 +591,9 @@ function validTags(value){
  if(tags.some(t=>/^(?:200[5-9]|201\d|2020|unconfirmed|date unconfirmed|category unconfirmed)$/i.test(t)||t.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(t)))fail('Use short category names separated by commas. Put links and long titles in Caption.');
  return tags;
 }
-async function editCategories(){
+async function editCategories(initialTag=''){
  const {d,main,run}=modal('Edit Those Times categories');
- const old=field(main,'Existing category'),next=field(main,'New category name (blank removes category)');
+ const old=field(main,'Existing category',typeof initialTag==='string'?initialTag:''),next=field(main,'New category name (blank removes category)');
  main.append(element('p','Enter the exact existing category, without the #. This updates saved photo categories, not the photo itself.'));
  main.append(button('Save category changes',()=>run(async()=>{
  if(!owner||!await identity())fail('Owner sign-in required.');
