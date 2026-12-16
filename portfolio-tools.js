@@ -16,15 +16,19 @@ async function result(request){
 }
 let current='',owner=false,editing=false,version=0;
 function modal(title){
- const d=element('dialog',null,'pt-card'),bar=element('div',null,'pt-row'),close=button('Close',()=>d.close());
- bar.append(element('h2',title),close);
+ const d=element('dialog',null,'pt-card'),bar=element('div',null,'pt-row'),close=button('×',()=>requestClose());
+ close.setAttribute('aria-label','Close popup');close.title='Close';close.classList.add('pt-close-x');
+ let dirty=false;function requestClose(){if(d.inert)return;if(dirty&&!confirm('Close this window? Unsaved changes will be discarded.'))return;d.close()}
+ d.addEventListener('input',e=>{if(e.target.matches('input,textarea,select'))dirty=true});
+ let outside=false;const isOutside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};d.addEventListener('pointerdown',e=>{outside=isOutside(e)});d.addEventListener('click',e=>{if(outside&&isOutside(e))requestClose();outside=false});
+ bar.append(element('h2',title),close);close.style.cssText='margin-left:auto;flex:0 0 40px;width:40px;height:40px;font-size:24px!important;line-height:1!important;color:#20374b!important;background:#edf1f4!important;-webkit-text-fill-color:#20374b!important';bar.style.cssText='position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;background:inherit';
  const main=element('div',null,'pt-main'),status=element('div',null,'pt-status');
  status.setAttribute('role','status');
  d.append(bar,main,status);document.body.append(d);
- d.oncancel=e=>{if(d.inert)e.preventDefault()};d.onclose=()=>d.remove();d.showModal();
+ d.oncancel=e=>{e.preventDefault();requestClose()};d.onclose=()=>d.remove();d.showModal();
  const run=async fn=>{
   if(d.inert)return;d.inert=true;status.textContent='Working…';
-  try{await fn()}catch(e){status.textContent=e instanceof Error&&e.name==='OwnerNotice'?e.message:'Unable to finish. Check your connection and try again.'}
+  try{await fn();dirty=false}catch(e){status.textContent=e instanceof Error&&e.name==='OwnerNotice'?e.message:'Unable to finish. Check your connection and try again.'}
   finally{d.inert=false}
  };
  return {d,main,status,run};
