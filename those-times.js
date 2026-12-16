@@ -162,6 +162,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    dates.setAttribute('role','group')
    dates.setAttribute('aria-label','Filter by year')
    for(const name of [...tags,...years]){
+     if(!ownerView&&name===undated)continue
      const b=document.createElement('button')
      b.type='button'
      b.className='tt-refresh'
