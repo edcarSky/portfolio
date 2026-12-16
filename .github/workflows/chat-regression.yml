@@ -22,7 +22,7 @@ jobs:
           node-version: '24'
       - run: node --check app.js && node scripts/chat_regression.cjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: source
     timeout-minutes: 8
     steps:
