@@ -89,12 +89,6 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    else if(row.archive_copy&&row.thumbnail?.data)img.src=URL.createObjectURL(row.thumbnail.data)
    else load(img,'photo')
  }
- function category(raw){
-   const key=String(raw).trim().replace(/^#+/,'').replace(/\s+/g,' ').trim()
-   const alias={'ksa':'Saudi Arabia','saudiarabia':'Saudi Arabia','saudi arabia':'Saudi Arabia','riyadh':'Riyadh','office':'Office','travel':'Travel','corporate life':'Corporate Life','professional portraits':'Professional Portraits','personal memories':'Personal Memories','officememories':'Office Moments','technicalsupport':'Technical Support','satellitetv':'Satellite TV','ofwlife':'OFW Life','pandemic2020':'Pandemic 2020','pandemic 2020':'Pandemic 2020'}
-   if(key.length>48||!/^[\p{L}\p{N}][\p{L}\p{N} &'-]*$/u.test(key))return '';
-   return alias[key.toLowerCase()]||key
- }
  // Each group fills two tracks. Pair landscape shots and keep portraits tall.
  function mix(items){
    for(let i=items.length-1;i>0;i--){
@@ -136,25 +130,18 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
    if(Array.isArray(saved))prior=saved.slice(0,12)
  }catch{}
- const farewell="MedivisaFarewell"
- const memories=["The group under the MediVisa sign", "Three colleagues at reception", "A colleague at reception", "The team around a workstation", "Thumbs up from the team", "Three colleagues by the window", "Standing beside a colleague", "A selfie by the window", "A candid selfie", "Two colleagues smiling", "A handshake across a desk", "Gathered around a desk", "A desk selfie", "Standing by the office window", "At my desk", "Elevator mirror portrait", "Seated portrait", "One last mirror photo"].map((caption,i)=>({
-   id:"medivisa-farewell-"+i,caption,company:"MediVisa",place:"Riyadh",taken:"January 2017",
-   tags:[farewell,"MediVisa","Riyadh","Saudi Arabia","Office","Personal Memories"],
-   photo:"assets/medivisa-farewell/"+String(i+1).padStart(2,"0")+".webp"
- }))
+ const {farewell,memories,normalize,match,undated}=window.ThoseTimesCatalog
  const requested=location.hash.toLowerCase()==="#medivisafarewell"?farewell:new URLSearchParams(location.search).get('memory')||''
- if(years.includes(requested)||[farewell,'Alhokair','Dar Al Arkan','MediVisa','Innovative Solutions','Thursday Style'].includes(requested))tag=requested
+ if(requested)tag=requested
  let fallback=false,filtered=!!ownerView||!!tag
  let latestIds=new Set()
  function setBatches(){
-   const rows=all.filter(r=>!tag||(years.includes(tag)?(yearOf(r)===tag||r.taken==='2009–2010'&&tag==='2010'):r.tags.includes(tag)))
+   const rows=all.filter(r=>!tag||(years.includes(tag)||tag===undated?match(r,tag):r.tags.includes(tag)))
    const recent=new Set(tag?list.map(r=>r.id):prior)
    const rotated=items=>mix(items).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)))
    fallback=false
    let ordered
-   if(fallback){
-     ordered=rotated(all.slice()).slice(0,12)
-   }else if(!tag&&!filtered){
+   if(!tag&&!filtered){
      // Pick a fresh mix from the controlling uploads before later imports.
      const pool=rotated(rows.filter(r=>r.archive_copy))
      const fresh=pool.filter(r=>!recent.has(r.id))
@@ -183,7 +170,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    const root=el('filters')
    root.replaceChildren()
    if(el('farewell'))el('farewell').hidden=tag!==farewell
-   const tags=new Set(['',farewell,...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
+   const tags=new Set(['',farewell,undated,...all.flatMap(r=>r.tags).filter(v=>!years.includes(v))])
    const dates=document.createElement('div')
    dates.id='tt-years'
    dates.setAttribute('role','group')
@@ -192,14 +179,28 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      const b=document.createElement('button')
      b.type='button'
      b.className='tt-refresh'
-     b.textContent=years.includes(name)?name:name?'#'+name:'All'
+     b.textContent=years.includes(name)||name===undated?name:name?'#'+name:'All'
+     if(years.includes(name)||name===undated){
+       const count=all.filter(r=>match(r,name)).length
+       b.title=name+' · '+count+' photos'
+       const total=document.createElement('small')
+       total.textContent=String(count);total.style.cssText='display:block;font-size:11px;line-height:1.2;color:inherit'
+       b.style.setProperty('display','block','important')
+       b.append(total)
+     }
      b.setAttribute('aria-pressed',String(name===tag))
      b.onclick=()=>{
        filtered=true
        tag=name
-       if(name===farewell||location.hash.toLowerCase()==="#medivisafarewell")history.replaceState(null,"",name===farewell?"#MedivisaFarewell":"#those-times")
+       if(!ownerView){
+         const url=new URL(location.href)
+         if(name&&name!==farewell)url.searchParams.set('memory',name)
+         else url.searchParams.delete('memory')
+         url.hash=name===farewell?'MedivisaFarewell':'those-times'
+         history.replaceState(null,'',url)
+       }
        root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
-       return refresh(true)
+       setBatches();filters();el('filters').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});return render()
      }
      ;(years.includes(name)?dates:root).append(b)
    }
@@ -278,7 +279,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      try{localStorage.setItem(storageKey,JSON.stringify(prior))}catch{}
    }
    const total=batches.reduce((n,items)=>n+items.length,0)
-   const note=fallback?'No published match for '+tag+'. Showing other Riyadh memories. ':years.includes(tag)&&rows.some(r=>r.taken==='2009–2010')?'Includes photos dated 2009–2010. ':''
+   const note=years.includes(tag)&&batches.flat().some(r=>r.taken==='2009–2010')?'Includes photos dated 2009–2010. ':''
    if(rows.length)el('info').textContent=note+(total>12?(batch*12+1)+'–'+(batch*12+list.length)+' of '+total:list.length)+' '+(total===1?'photograph':'photographs')+(rows.length===list.length?'':' · Some photos failed to load. Refresh memories to retry.')
    el('shuffle-only').disabled=list.length<2
    for(const row of all)if(!rows.includes(row))delete row.thumbnail
@@ -291,7 +292,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      rows.push(...data)
      if(data.length<500)break
    }
-   return rows.map(r=>({...r,tags:[...new Set([...(r.tags||[]),({'innovative solutions':'Innovative Solutions','medivisa':'MediVisa','fawaz alhokair':'Alhokair','fawaz alhokair group':'Alhokair','dar al arkan':'Dar Al Arkan'})[String(r.company).trim().toLowerCase()]||''].map(category).filter(Boolean))]}))
+   return rows.map(normalize)
  }
  async function refresh(focus=false){
    const run=++generation
@@ -307,6 +308,7 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      if(run!==generation)return
      const privateRows=ownerView?.getReviewed?.()||[]
      all=privateRows.concat(originals,imports,memories)
+     if(tag&&!years.includes(tag)&&tag!==undated)tag=all.flatMap(r=>r.tags).find(t=>t.toLowerCase()===tag.toLowerCase())||tag
      if(ownerView)ownerView.textContent='Private view · '+privateRows.length+' reviewed Google Photos previews plus '+(originals.length+imports.length)+' published photographs. Only you see the previews.'
      setBatches()
      filters()
@@ -320,8 +322,8 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
      if(run===generation)grid.setAttribute('aria-busy','false')
    }
  }
- el('back').onclick=()=>{if(batch>0){batch--;updateControls();render()}}
- el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();render()}}
+ el('back').onclick=()=>{if(batch>0){batch--;updateControls();return render()}}
+ el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();return render()}}
  window.showPublishedMemories=(ids,year)=>{
    latestIds=new Set(ids)
    tag=yearOf({taken:year})
