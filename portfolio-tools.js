@@ -117,6 +117,7 @@ window.portfolioDownloads=async()=>{
 };
 async function transfer(t){
  if(t.files.length)return [...t.files];
+ const items=Array.from(t.items||[]).filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(items.length)return items;
  const raw=t.getData('text/html'),urls=Array.from(raw.matchAll(/<img\b[^>]*?\bsrc=["']([^"']+)["']/gi),m=>m[1].replaceAll('&amp;','&'));
  if(!urls.length)urls.push(...t.getData('text/uri-list').split(/\r?\n/).filter(x=>x.startsWith('https://')));
  if(!urls.length)fail('Choose Copy image in the source tab, then paste here.');
@@ -179,9 +180,18 @@ async function cropPhoto(file,onImage,ratio,layoutPreview=null){
  status.textContent='';
  });
 }
-function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manage=false){
+function photoDraftStore(key,value,write=false){
+ return new Promise((resolve,reject)=>{
+ const open=indexedDB.open('edcarsky-owner-photo-drafts',1);
+ open.onupgradeneeded=()=>open.result.createObjectStore('drafts');
+ open.onerror=()=>reject(open.error);
+ open.onsuccess=()=>{const db=open.result,tx=db.transaction('drafts',write?'readwrite':'readonly'),store=tx.objectStore('drafts');const req=write?store.put(value,key):store.get(key);tx.oncomplete=()=>{db.close();resolve(req.result)};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('Draft storage failed'))};};
+ });
+}
+function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manage=false,initialFiles=[]){
  const gallery=k==='gallery',image=k==='image',privateMode=!gallery&&!image;
  const max=gallery?20:image?1:3,files=[...(queues[k]||[])];
+ let persist=async()=>{},restore=Promise.resolve(),batchPaste=null;
  const {main,d,status,run}=modal(manage?'Edit photos':gallery?'Upload photos':image?'Replace image':'Private attachments');if(gallery||image)d.classList.add('pt-photo-editor');
  const zone=element('div',null,'pt-zone'),grid=element('div',null,'pt-grid'),input=element('input'),count=element('strong');
  zone.tabIndex=0;input.type='file';input.multiple=max>1;input.accept='image/png,image/webp,image/jpeg'+(privateMode?',application/pdf':'');input.hidden=true;input.style.display='none';
@@ -198,26 +208,26 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
     const img=element('img');img.src=URL.createObjectURL(f);urls.push(img.src);img.alt=f.name;
     const zoom=button('',()=>{const view=modal('Review photo');view.d.classList.add('pt-photo-confirm');view.main.append(img.cloneNode(),button('Confirm selection',()=>view.d.close()))});zoom.append(img);card.append(zoom);
    }
-   card.append(element('small',f.name),button('Remove',()=>{files.splice(files.indexOf(f),1);reviews.delete(f);draw()}));
+   card.append(element('small',f.name),button('Remove',()=>{files.splice(files.indexOf(f),1);reviews.delete(f);draw();persist()}));
    if(gallery){
-    const review=check(card,'Selected');review.checked=reviews.has(f);review.onchange=()=>review.checked?reviews.add(f):reviews.delete(f);
+    const review=check(card,'Selected');review.checked=reviews.has(f);review.onchange=()=>{review.checked?reviews.add(f):reviews.delete(f);persist()};
    }
    grid.append(card);
   }
  }
  draw();
  function add(source){return run(async()=>{
-  const items=await source();
+  const items=await source();await restore;
   if(items.length+files.length>max)fail('Choose up to '+max+' files in total. Your selection is unchanged.');
   if([...files,...items].some(f=>!input.accept.split(',').includes(f.type)||!f.type||!f.size||f.size>16*MB))fail('Check file types and sizes. No files added.');
   if(privateMode&&[...files,...items].reduce((s,f)=>s+f.size,0)>5*MB)fail('Choose files under 5 MB combined.');
-  files.push(...items);if(image){const chosen=files[0];d.close();await cropPhoto(chosen,onImage,ratio,layoutPreview);return;}if(gallery)items.forEach(f=>reviews.add(f));draw();status.textContent='';
+  files.push(...items);if(image){const chosen=files[0];d.close();await cropPhoto(chosen,onImage,ratio,layoutPreview);return;}if(gallery)items.forEach(f=>reviews.add(f));draw();await persist();if(!gallery)status.textContent='';
  })}
  input.onchange=()=>{const items=Array.from(input.files||[]);if(!items.length)return;add(()=>items)};
- d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();if(main.classList.contains('pt-edit-existing'))return;add(()=>transfer(e.dataTransfer))};
+ d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();if(main.classList.contains('pt-edit-existing')){batchPaste?.(transfer(e.dataTransfer));return;}add(()=>transfer(e.dataTransfer))};
  d.onpaste=e=>{
-  if(main.classList.contains('pt-edit-existing'))return;
-  if(!e.clipboardData.files.length&&e.target.matches('input,textarea'))return;
+  if(!e.clipboardData.files.length&&!Array.from(e.clipboardData.items||[]).some(i=>i.kind==='file')&&e.target.matches('input,textarea'))return;
+  if(main.classList.contains('pt-edit-existing')){if(batchPaste){e.preventDefault();batchPaste(transfer(e.clipboardData));}return;}
   e.preventDefault();add(()=>transfer(e.clipboardData));
  };
  if(privateMode){
@@ -231,8 +241,18 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
   main.append(element('p','Choose or paste a photo to open the crop editor automatically.'));
  }else{
   const caption=field(main,'Caption'),taken=field(main,'Month and Year (e.g. January 2017 or 2017)'),tags=field(main,'Hashtags / categories, comma separated (e.g. Office, Riyadh)'),place=field(main,'Place'),company=field(main,'Company');
-  const batchId=batchSeed?.upload_batch_id||uid();
+  let batchId=batchSeed?.upload_batch_id||uid();
   if(batchSeed){caption.value=batchSeed.caption||'';taken.value=batchSeed.taken||'';tags.value=(batchSeed.tags||[]).join(', ');place.value=batchSeed.place||'';company.value=batchSeed.company||'';for(const f of [caption,taken,tags,place,company])f.readOnly=true;}
+  if(!manage){
+   const fields={caption,taken,tags,place,company};
+   const key='owner:'+current+':'+(batchSeed?JSON.stringify([batchSeed.upload_batch_id,batchSeed.taken,batchSeed.caption,batchSeed.company]):'new-upload');
+   let writes=Promise.resolve();
+   persist=()=>{const snapshot={batchId,files:files.slice(),selected:files.map(f=>reviews.has(f)),fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))};writes=writes.catch(()=>{}).then(()=>photoDraftStore(key,snapshot,true));return writes.then(()=>{status.textContent=files.length+' photos saved locally for recovery.'},()=>{status.textContent='Local recovery storage failed. Save private drafts before closing.'});};
+   restore=photoDraftStore(key).then(saved=>{if(!saved||!d.open)return;batchId=saved.batchId||batchId;files.splice(0,files.length,...(saved.files||[]));files.forEach((f,i)=>{if(saved.selected?.[i])reviews.add(f)});for(const [k,v] of Object.entries(fields))if(!v.readOnly&&saved.fields?.[k]!=null)v.value=saved.fields[k];draw();status.textContent=files.length+' recovered photos. Review before publishing.';}).catch(()=>{status.textContent='Local draft recovery unavailable.'});
+   for(const v of Object.values(fields))v.addEventListener('input',()=>restore.then(persist));
+   if(initialFiles.length)add(()=>initialFiles);
+   zone.focus();
+  }
   main.append(element('p','For public photos, confirm that only Edcar appears and no sensitive details are visible. Other images belong in private drafts.'));
   const shelf=element('div',null,'pt-drafts'),heading=element('h3','Private drafts'),cards=element('div',null,'pt-grid');
   const note=element('p'),pager=element('div'),selected=new Set(),cache=new Map();
@@ -420,13 +440,13 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
     }
    }catch{if(rev===historyVersion)historyStatus.textContent='Unable to load batches. Retry.'}
   }
-  async function addToBatch(group){
+  async function addToBatch(group,initialFiles=[]){
    await run(async()=>{
     if(!owner||!await identity())fail('Owner sign-in required.');
     const row=group[0],id=row.upload_batch_id||uid();
     if(group.some(r=>r.archive_copy))fail('Original archive is protected. Use a new upload.');
     if(!row.upload_batch_id){if(!confirm('Group '+group.length+' matching older photos into one batch?'))return;await result(table().update({upload_batch_id:id}).in('id',group.map(r=>r.id)));}
-    picker('gallery',null,null,4/5,{...row,upload_batch_id:id});
+    picker('gallery',null,null,4/5,{...row,upload_batch_id:id},null,false,initialFiles);
    });
   }
   function protectedRow(r){return r.curated||r.archive_copy||(r.tags||[]).some(t=>t.toLowerCase()==='medivisafarewell')}
@@ -447,7 +467,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
   }
   function editHistory(group,rev,parent=null){
    if(rev!==historyVersion)return;
-   showEditor(true);editor.replaceChildren();
+   showEditor(true);editor.replaceChildren();batchPaste=null;
    if(parent)editor.append(button('Back to batch',()=>editHistory(parent,rev)));
    editor.append(button('Close details',()=>showEditor(false)));
    const row=group[0],locked=group.some(r=>r.curated||(r.tags||[]).some(t=>t.toLowerCase()==='medivisafarewell'));
@@ -486,7 +506,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
     else inputs[key].placeholder='Not recorded';
     if(key==='tags')inputs[key].setAttribute('list',suggestions.id);
    }
-   if(!locked&&!archive)editor.append(button('Add photos',()=>addToBatch(group)));
+   if(!locked&&!archive){batchPaste=async pending=>{try{await addToBatch(group,await pending)}catch(e){status.textContent=e.message}};editor.append(element('p','Paste copied photos here (Ctrl+V) or use Add photos. Unpublished selections are recovered on this browser.'),button('Add photos / recover draft',()=>addToBatch(group)));}
    if(!locked)editor.append(button('Save changes',()=>run(async()=>{
     if(rev!==historyVersion||!owner||!await identity())fail('Reopen this batch with your owner account.');
     const patch=Object.fromEntries(Object.entries(inputs).filter(([k,v])=>!v.readOnly&&v.value.trim()!==originals[k].trim()).map(([k,v])=>[k,v.value.trim()]));
@@ -518,10 +538,10 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
    if(meta.tags.some(t=>t.toLowerCase()==='medivisafarewell'))fail('This album is curated separately. Choose another category.');
    const saved=[],checked=new Set();
    try{
-    for(const file of files){
+    for(const file of files.slice()){
      status.textContent='Saving '+(saved.length+1)+' of '+files.length+'…';
      const id=await saveMemory(file,meta);
-     saved.push(id);if(reviews.has(file))checked.add(id);
+     saved.push(id);if(reviews.has(file))checked.add(id);files.splice(files.indexOf(file),1);reviews.delete(file);await persist();
     }
     if(publish){
      const published=await result(table().update({published:true,solo_reviewed:true}).in('id',saved).select('id'));
@@ -529,7 +549,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
      showPublished(published,meta.taken);
     }else status.textContent=saved.length+' saved privately. Review them above, then publish.';
    }finally{
-    files.splice(0,saved.length);draw();reviews.clear();
+    draw();await persist();
     await loadDrafts(0,checked);shelf.scrollIntoView({block:'start'});
    }
   })}
@@ -747,7 +767,7 @@ async function photoAudit(){
  const duplicates=button('Found Duplicate Photos',()=>{out.replaceChildren();let n=0;for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){const a=entries[i],b=entries[j];const exact=a.sha===b.sha;let dist=0;for(let k=0;k<64;k++)if(a.hash[k]!==b.hash[k])dist++;if(!exact&&dist>5)continue;n++;const group=element('section'),grid=element('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';group.append(element('h3',exact?'Exact file duplicate':'Possible visual duplicate · distance '+dist),grid);grid.append(card(a.r,a),card(b.r,b));out.append(group);}if(!n)out.append(element('p','No matching pairs among '+entries.length+' scanned files.'));});
  nav.append(duplicates,button('Date Unconfirmed ('+rows.filter(missing).length+')',()=>show(rows.filter(missing))),button('Incomplete Details ('+rows.filter(incomplete).length+')',()=>show(rows.filter(incomplete))));
  duplicates.disabled=true;status.textContent='Scanning '+rows.length+' saved photographs. No automatic removal.';
- for(const r of rows){if(stopped)return;try{let blob;if(r.curated){const res=await fetch(r.photo);if(!res.ok)throw Error('Image unavailable');blob=await res.blob();}else if(r.archive_copy){const a=await result(db.from('riyadh_archive').select('webp').eq('id',r.id).single());blob=new Blob([Uint8Array.from(atob(a.webp),c=>c.charCodeAt(0))],{type:'image/webp'});}else blob=await result(db.storage.from('riyadh-memories').download(r.id+'/full.webp'));
+ for(const r of rows){if(stopped)return;try{let blob;if(r.curated){const res=await fetch(r.photo);if(!res.ok)throw Error('Image unavailable');blob=await res.blob();}else if(r.archive_copy){const a=await result(db.from('riyadh_archive').select('webp').eq('id',r.id).single());blob=new Blob([Uint8Array.from(atob(a.webp),c=>c.charCodeAt(0))],{type:'image/webp'});}else blob=await result(db.storage.from('riyadh-memories').download(r.id+'/photo.webp'));
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');const bmp=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=9;canvas.height=8;const ctx=canvas.getContext('2d');ctx.drawImage(bmp,0,0,9,8);const px=ctx.getImageData(0,0,9,8).data;const lum=i=>px[i*4]*.299+px[i*4+1]*.587+px[i*4+2]*.114;let hash='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)hash+=lum(y*9+x)>lum(y*9+x+1)?'1':'0';const w=bmp.width,h=bmp.height;bmp.close();if(stopped)return;const url=URL.createObjectURL(blob);urls.push(url);entries.push({r,sha,hash,w,h,bytes:blob.size,url});}catch(e){failures.push(r.id||r.photo);}status.textContent='Scanned '+entries.length+' / '+rows.length+' · unavailable '+failures.length;}
  duplicates.disabled=false;duplicates.click();status.textContent='Scan complete: '+entries.length+' / '+rows.length+' files; '+failures.length+' unavailable. Visual matches require owner review.';
 }
