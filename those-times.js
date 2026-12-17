@@ -125,13 +125,15 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
        (albumTrigger?.isConnected?albumTrigger:el('filters')?.querySelector('[data-secondary-album]'))?.focus({preventScroll:true})
      })
      window.addEventListener('message',e=>{
-       if(e.origin===location.origin&&e.source===albumFrame.contentWindow&&e.data?.type==='edcarsky-album-close'&&albumHost.open)albumHost.close()
+       if(e.origin!==location.origin||e.source!==albumFrame.contentWindow||!albumHost.open)return
+       if(e.data?.type==='edcarsky-album-close')albumHost.close()
+       else if(e.data?.type==='edcarsky-album-upload')el('add-photo')?.click()
      })
    }
    previousOverflow=document.body.style.overflow
    document.body.style.overflow='hidden'
    albumHost.showModal()
-   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-shuffle-collage'
+   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-owner-add'
  }
 
  let all=[], list=[], tag='', index=0, start=0, generation=0
@@ -420,7 +422,7 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
      if(run!==generation)return
      el('info').textContent=list.length?'Unable to refresh. Showing the previous selection. Try Refresh memories.':'Gallery unavailable. Select Refresh memories to retry.'
    }finally{
-     if(run===generation)grid.setAttribute('aria-busy','false')
+     if(run===generation){grid.setAttribute('aria-busy','false');if(albumHost?.open&&albumFrame?.contentWindow)albumFrame.contentWindow.postMessage({type:'edcarsky-album-refresh'},location.origin)}
    }
  }
  el('back').onclick=()=>{if(batch>0){batch--;updateControls();return render()}}
