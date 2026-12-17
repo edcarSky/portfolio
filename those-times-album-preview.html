@@ -25,13 +25,73 @@ html.album-embedded,html.album-embedded body{width:100%;height:100%;margin:0;ove
 .album-embedded #album{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
 .album-embedded #album[open]{animation:none}
 .album-embedded #album::backdrop{background:transparent;backdrop-filter:none}
+
+/* Blue editorial palette, applied consistently in desktop and mobile. */
+:root{--ink:#18354e;--quiet:#46627a;--paper:#f4f8fc;--edge:#c4d4e4;--accent:#1f537d}
+body{background:#e5edf6}
+button:focus-visible,a:focus-visible{outline-color:#2879b8}
+header.backdrop-header{background:#173a59}
+.underlay p{color:#405d75}.underlay-filter button{background:#f7fbff;border-color:#b7ccdf}
+.underlay-filter button:first-child{background:#1c4e78;border-color:#1c4e78}
+#album{border-color:#b8d1e6;box-shadow:0 28px 96px #0a274d66}
+#album::backdrop{background:rgba(15,36,59,.57)}
+.album-head{background:linear-gradient(115deg,#14344f 0%,#224e73 60%,#376b92 100%);color:#fff;border-bottom:1px solid #9ab9d5}
+.album-head-left img{border:2px solid #c2dbea;box-shadow:0 3px 12px #122a4866}
+.album-title{color:#f7fbff;text-shadow:0 1px 2px #16335144}
+.album-subtitle,.collection-count{color:#dbe9f6}
+.collection-count strong{color:#fff}
+.album-head-right{gap:10px}
+.album-head .close,.album-head .refresh-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #c8def08c;color:#f8fbff;background:#ffffff10;line-height:1;transition:background .2s,border .2s}
+.album-head .refresh-icon{font-size:25px;font-weight:600}
+.album-head .close:hover,.album-head .refresh-icon:not(:disabled):hover,.album-head .close:active,.album-head .refresh-icon:not(:disabled):active{background:#f5faff;color:#214d70;border-color:#f5faff}
+.album-head .refresh-icon:disabled{opacity:.65;cursor:wait}
+.album-head .refresh-icon[aria-busy=true] span{animation:refresh-turn 1s linear infinite}
+@keyframes refresh-turn{to{transform:rotate(360deg)}}
+.album-scroll{scrollbar-color:#9cb6d0 transparent}
+.spread-line span,.page-control .count,.page-nav span{color:#45627a}
+.cover,.tile{background:#dce7f1;border-radius:5px;box-shadow:0 1px 5px #102d4c24}
+.cover:after{background:linear-gradient(180deg,transparent 30%,#0b213814 48%,#102e4cb5 77%,#0d243ee0)}
+.tile .stamp{background:#173c63ee;color:white}
+.tile .tile-cap{background:linear-gradient(transparent,#102d4bc9)}
+.wall.empty{grid-template-columns:minmax(0,1fr);background:#e8f0f8;border-color:#b2c9df;color:#254a6c}
+.empty-msg,.wall.empty .empty-msg,.photo-error{color:#3e5e7b}
+.page-control button{border-color:#b9cee2;color:#1d4b72;background:#fff}
+.page-control button:not(:disabled):hover{background:#214f79;color:#fff}
+.album-filters{background:linear-gradient(180deg,#e8f1fa,#e0ebf5)}
+.filter-label,.filter-actions .status{color:#345875}
+.filter-list{scrollbar-color:#91afc9 transparent}
+.filter-list button{background:#f9fcff;border-color:#b8cde1;color:#204b70}
+.filter-list button:hover{background:#dceaf7;border-color:#80a8cb}
+.filter-list button[aria-pressed=true]{background:#214f79;color:#fff;border-color:#214f79;box-shadow:0 2px 5px #173c6326}
+.filter-list button[data-empty=true]{opacity:.75}
+.filter-actions button{color:#174e7b}
+.viewer{background:#102a43f7}.viewer-meta span{color:#e2edf8}.viewer-meta .viewer-index{color:#c2d8eb}
+.wall[data-count="1"]{grid-template-columns:minmax(0,1fr);justify-items:center}
+.wall[data-count="1"] .cover{width:min(100%,440px);min-height:310px}
+.wall[data-count="1"] .mosaic{display:none}
+.wall.few:not([data-count="1"]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wall.few .mosaic{grid-template-columns:repeat(var(--small-cols,2),minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(96px,1fr)}
+.wall.few .tile:nth-child(1){grid-row:auto}
+@media(max-width:620px){
+ .album-head{padding-inline:12px;gap:7px}
+ .album-head-left{gap:8px}.album-title{font-size:clamp(25px,8vw,35px)}.album-subtitle{font-size:9px}
+ .album-head-right{gap:5px}
+ .album-head .close,.album-head .refresh-icon{width:42px;height:42px}
+ .wall[data-count="1"] .cover{width:100%;min-height:210px}
+ .wall.few .mosaic{grid-template-columns:repeat(var(--mobile-small-cols,2),minmax(0,1fr));grid-auto-rows:minmax(86px,1fr)}
+ .wall.few .tile{aspect-ratio:1.35}
+ .filter-actions{flex-wrap:wrap;row-gap:3px;margin-left:0;padding-left:60px}
+ .filter-actions .status{flex:1 0 100%}
+}
+@media(prefers-reduced-motion:reduce){.album-head .refresh-icon[aria-busy=true] span{animation:none!important}}
+
 </style>
 </head>
 <body>
 <header class="backdrop-header"><a class="brand" href="index.html#those-times"><img src="assets/edcar-profile.webp" alt=""><span>edcarSky™<small>Professional portfolio</small></span></a><a href="index.html#those-times">Back to portfolio</a></header>
 <main class="underlay"><div class="eyebrow">06 / Those times · When in Riyadh, KSA</div><h1>Those times.</h1><p>The years that shaped my professional journey, 2005–2020. Discover the places, experiences and memories of those years.</p><div class="underlay-filter" id="outsideFilters"><button type="button" id="openAll">All photographs</button><button type="button" data-tag="MediVisa">#MediVisa</button><button type="button" data-tag="Riyadh">#Riyadh</button><button type="button" data-tag="Office">#Office</button><button type="button" data-year="2017">2017</button></div><div class="underlay-strip" id="outsidePhotos"></div><p class="underlay-note">Interactive design preview. The original live portfolio gallery is unchanged.</p></main>
 <dialog id="album" aria-labelledby="albumTitle">
- <div class="album-head"><div class="album-head-left"><img src="assets/edcar-profile.webp" alt=""><div><h2 class="album-title" id="albumTitle">Those times.</h2><p class="album-subtitle">RIYADH, SAUDI ARABIA · 2005–2020</p></div></div><div class="album-head-right"><div class="collection-count"><strong id="totalPhotos">18 photographs</strong><span id="collectionLabel">Personal archive</span></div><button class="close" id="closeAlbum" type="button" aria-label="Close album">×</button></div></div>
+ <div class="album-head"><div class="album-head-left"><img src="assets/edcar-profile.webp" alt=""><div><h2 class="album-title" id="albumTitle">Those times.</h2><p class="album-subtitle">RIYADH, SAUDI ARABIA · 2005–2020</p></div></div><div class="album-head-right"><div class="collection-count"><strong id="totalPhotos">18 photographs</strong><span id="collectionLabel">Personal archive</span></div><button class="refresh-icon" id="refreshAlbum" type="button" aria-label="Refresh photographs" title="Refresh photographs"><span aria-hidden="true">↻</span></button><button class="close" id="closeAlbum" type="button" aria-label="Close album">×</button></div></div>
  <div class="album-scroll" id="albumScroll">
  <div class="album-main">
  <div class="spread-line"><strong id="albumContext">All memories</strong><span id="spreadRange" role="status">Loading archive…</span></div>
@@ -94,18 +154,19 @@ function makeFilter(text,pressed,fn,title,disabled=false){
 function filters(){
  const tags=[...new Set(all.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b));
  const y=$('yearFilters'),t=$('tagFilters');y.replaceChildren();t.replaceChildren();
- y.append(makeFilter('All years',!year,()=>setFilter('',tag),'All dates'));
- for(const v of years){const n=all.filter(r=>matchYear(r,v)&&hasTag(r,tag)).length;
-   y.append(makeFilter(v,year===v,()=>setFilter(v,tag),v+' · '+n+' photographs',!n))}
- t.append(makeFilter('All tags',!tag,()=>setFilter(year,''),'All categories'));
- for(const v of tags){const n=all.filter(r=>(!year||matchYear(r,year))&&hasTag(r,v)).length;
-   t.append(makeFilter('#'+v,normTag(v)===normTag(tag),()=>setFilter(year,v),n+' photographs',!n))}
+ // Select a single dimension at a time. The counts always describe the whole published collection.
+ y.append(makeFilter('All years',!year&&!tag,()=>setFilter(),'All dates'));
+ for(const v of years){const n=all.filter(r=>matchYear(r,v)).length;
+   y.append(makeFilter(v,year===v,()=>setFilter(v,''),v+' · '+n+' photographs',!n))}
+ t.append(makeFilter('All tags',!year&&!tag,()=>setFilter(),'All categories'));
+ for(const v of tags){const n=all.filter(r=>hasTag(r,v)).length;
+   t.append(makeFilter('#'+v,normTag(v)===normTag(tag),()=>setFilter('',v),n+' photographs',!n))}
  // Keep active filters within reach when a new category is selected.
  if(year)y.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
  if(tag)t.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-function setFilter(y='',t=''){year=y;tag=t;page=0;filters();render();}
-function currentList(){return sortRows(all.filter(r=>(!year||matchYear(r,year))&&hasTag(r,tag)))}
+function setFilter(y='',t=''){year=y;tag=y?'':t;page=0;filters();render();}
+function currentList(){return sortRows(all.filter(r=>year?matchYear(r,year):hasTag(r,tag)))}
 async function getPhoto(row,size){
  if(row.photo)return {url:row.photo,owned:false};
  if(!db)throw Error('Photograph unavailable');
@@ -141,7 +202,11 @@ function render(){
  $('pageStatus').textContent='Spread '+(page+1)+' of '+pages;
  for(const id of ['prevPage','edgePrev'])$(id).disabled=page===0;
  for(const id of ['nextPage','edgeNext'])$(id).disabled=page>=pages-1;
- $('wall').classList.toggle('empty',!rows.length);
+ const wall=$('wall');wall.classList.toggle('empty',!rows.length);
+ wall.dataset.count=String(rows.length);
+ wall.classList.toggle('few',rows.length>0&&rows.length<=8);
+ wall.style.setProperty('--small-cols',rows.length<=3?'1':'2');
+ wall.style.setProperty('--mobile-small-cols',rows.length<=2?'1':'2');
  const mosaic=$('mosaic');mosaic.replaceChildren();
  const cover=$('coverPhoto');cover.querySelectorAll('.photo-error').forEach(x=>x.remove());
  const coverImg=cover.querySelector('img');coverImg.removeAttribute('src');coverImg.classList.remove('loaded');
@@ -178,6 +243,7 @@ function closeViewer(){if(viewer.hidden)return;viewer.hidden=true;for(const n of
 function viewNav(d){const i=viewIndex+d;if(i>=0&&i<filtered.length){viewIndex=i;showViewer();}}
 function openAlbum(y='',t=''){if(!album.open)album.showModal();openedOnce=true;setFilter(y,t);}
 $('openAll').onclick=()=>openAlbum();$('closeAlbum').onclick=()=>album.close();
+$('refreshAlbum').onclick=()=>hydrate(true);
 $('allTagsToggle').onclick=()=>{const active=$('tagFilters').classList.toggle('expanded');$('allTagsToggle').textContent=active?'Collapse hashtags':'Show all hashtags';$('allTagsToggle').setAttribute('aria-expanded',String(active));};$('resetFilters').onclick=()=>setFilter();$('prevPage').onclick=$('edgePrev').onclick=()=>nav(-1);$('nextPage').onclick=$('edgeNext').onclick=()=>nav(1);
 $('closeViewer').onclick=closeViewer;$('viewerPrev').onclick=()=>viewNav(-1);$('viewerNext').onclick=()=>viewNav(1);
 album.addEventListener('click',e=>{if(e.target===album)album.close()});
@@ -197,20 +263,28 @@ async function fetchRows(archive){
  }
  return catalog?.normalize?rows.map(catalog.normalize):rows;
 }
-async function hydrate(){
+// Cache each successfully loaded source, so a temporary connection error never
+// empties a previously verified collection or erases its year and hashtag labels.
+const sourceCache=[[],[]];let hydrating=false;
+async function hydrate(refresh=false){
+ if(hydrating)return;
+ hydrating=true;const btn=$('refreshAlbum');btn.disabled=true;btn.setAttribute('aria-busy','true');
+ $('sourceStatus').textContent=refresh?'Refreshing published photographs…':'Loading published photographs…';
  try{
  const results=await Promise.allSettled([fetchRows(true),fetchRows(false)]);
- const live=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+ results.forEach((r,i)=>{if(r.status==='fulfilled')sourceCache[i]=r.value;});
+ const live=sourceCache.flat();
  const seen=new Set();all=[...live,...fallback].filter(r=>!seen.has(r.id)&&seen.add(r.id));
  sourceLabel=live.length?'Published memories':'Archive preview';
  $('sourceStatus').textContent=results.some(r=>r.status==='rejected')?'Some sources unavailable · '+all.length+' photographs shown.':'Published collection · '+all.length+' photographs';
- // Expand the background's filtering links; every year and hashtag opens this album.
  const outside=$('outsideFilters'),inside=outside.querySelectorAll('button:not(#openAll)');inside.forEach(b=>b.remove());
  for(const y of years){const b=makeFilter(y,false,()=>{},'Open album for '+y);b.dataset.year=y;outside.append(b)}
  const tags=[...new Set(all.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b));
  for(const t of tags){const b=makeFilter('#'+t,false,()=>{},'Open album for '+t);b.dataset.tag=t;outside.append(b)}
+ if(refresh)page=0;
  if(viewer.hidden){filters();render();}
- }catch{$('sourceStatus').textContent='Archive preview only. Published sources unavailable.';}
+ }catch{$('sourceStatus').textContent='Published sources unavailable. Please refresh again.';}
+ finally{hydrating=false;btn.disabled=false;btn.setAttribute('aria-busy','false');}
 }
 openAlbum();
 hydrate();
