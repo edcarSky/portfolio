@@ -111,7 +111,7 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
    previousOverflow=document.body.style.overflow
    document.body.style.overflow='hidden'
    albumHost.showModal()
-   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-blue-filters'
+   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-fit-spread'
  }
 
  let all=[], list=[], tag='', index=0, start=0, generation=0
