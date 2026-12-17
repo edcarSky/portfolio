@@ -84,7 +84,7 @@ A GitHub commit confirms source was written to main. It does not, by itself, pro
 - The AI Assistant is not verified: six recent `portfolio-ai-chat` POST requests returned HTTP 503. The Edge Function source returns 503 when `GEMINI_API_KEY` is unavailable. Configure the secret in Supabase Edge Function Secrets without publishing it, then test an actual chat response.
 - The public site, OAuth, documents, forms, Admin operations, external links and cross-device layouts still require browser acceptance tests.
 - GitHub Pages deployment must be checked against the exact latest commit. Do not treat source commits as live verification.
-- An offline ZIP matching the final verified production commit is still required.
+- Every major change requires a full, downloadable offline source ZIP matching the final verified production commit. Verify ZIP integrity and deliver it to the owner. Distinguish repository source backups from separately hosted Supabase database and storage backups.
 
 
 ## Private document delivery
