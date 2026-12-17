@@ -85,6 +85,59 @@ header.backdrop-header{background:#173a59}
 }
 @media(prefers-reduced-motion:reduce){.album-head .refresh-icon[aria-busy=true] span{animation:none!important}}
 
+
+/* Desktop album is one fitted spread, not a vertically scrolling document.
+   Header, page controls and filter tray stay in the viewport at every spread. */
+@media(min-width:621px){
+ #albumScroll{overflow:hidden;min-height:0;flex:1 1 0;overscroll-behavior:none}
+ .album-main{height:100%;min-height:0;max-height:100%;padding:16px 26px 12px;overflow:hidden;display:flex;flex-direction:column}
+ .spread-line{flex:0 0 auto;margin:0 0 10px;min-width:0}
+ .spread-line strong{min-width:0;overflow-wrap:anywhere}
+ .spread-line span{flex:0 0 auto}
+ .wall,.wall.empty{flex:1 1 0;min-height:0;max-height:none}
+ .cover,.wall[data-count="1"] .cover{height:100%;min-height:0;max-height:none;aspect-ratio:auto;align-self:stretch}
+ .mosaic{height:100%;min-height:0;max-height:none;grid-template-rows:repeat(3,minmax(0,1fr))}
+ .mosaic .tile{min-height:0;max-height:none;aspect-ratio:auto}
+ .wall.few .mosaic{grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+ .page-control{flex:0 0 auto;margin-top:10px;flex-wrap:nowrap;min-height:40px}
+ .page-control .count{min-width:0;overflow-wrap:anywhere}
+ .page-nav{flex-shrink:0}
+ .album-filters{flex-shrink:0;min-height:0}
+ .cover-caption strong{font-size:clamp(22px,2.6vw,40px)}
+}
+@media(min-width:621px) and (max-width:900px){
+ .album-main{padding-inline:20px}
+ .mosaic{grid-template-rows:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:621px) and (max-height:740px){
+ .album-head{padding:13px 26px 12px}
+ .album-head-left img{width:41px;height:41px}
+ .album-title{font-size:clamp(32px,3.5vw,46px)}
+ .album-subtitle{margin-top:4px;font-size:11px}
+ .album-main{padding:12px 26px 10px}
+ .spread-line{margin-bottom:8px}
+ .spread-line strong{font-size:19px}
+ .album-filters{padding:9px 26px 11px;gap:6px}
+ .filter-list button{min-height:32px}
+ .page-control{margin-top:8px;min-height:36px}
+ .page-control button{height:36px}
+ .cover-caption{left:19px;right:19px;bottom:17px}
+ .cover-caption strong{font-size:clamp(22px,2.4vw,34px);margin:5px 0}
+ .cover-caption small{font-size:11px}
+}
+@media(min-width:621px) and (max-height:520px){
+ .album-head{padding-block:8px}
+ .album-title{font-size:29px}
+ .album-head-left img{width:32px;height:32px}
+ .album-main{padding-block:7px}
+ .spread-line{margin-bottom:5px}
+ .cover-caption{bottom:8px;left:10px;right:10px}
+ .cover-caption strong{font-size:18px}
+ .cover-caption small,.cover-caption .date{font-size:9px}
+ .album-filters{padding-block:5px;gap:2px}
+ .filter-list.expanded{max-height:80px}
+}
+
 </style>
 </head>
 <body>
