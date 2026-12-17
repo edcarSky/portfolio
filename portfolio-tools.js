@@ -338,6 +338,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
    finally{if(rev===revision){pending=false;retry.disabled=false;selection()}}
   }
   async function publishSaved(){
+   await requireGalleryOwner();
    if(pending)fail('Wait for the saved photos to load.');
    if(!selected.size)fail('Select Solo reviewed on the drafts you want to publish.');
    const chosen=rows.filter(row=>selected.has(row.id));
@@ -531,6 +532,7 @@ function picker(k,user,onImage,ratio=4/5,batchSeed=null,layoutPreview=null,manag
   loadDrafts();
   
   function save(publish){return run(async()=>{
+   await requireGalleryOwner();
    if(!files.length){
     if(publish)return publishSaved();
     fail('Choose new photos first. Previously saved photos are in Private drafts.');
@@ -828,17 +830,69 @@ async function sync(session){
  const ok=await db.rpc('is_portfolio_owner').then(r=>r.data===true&&!r.error).catch(()=>false);
  if(v===version)controls(ok);
 }
-if(!db)return;
-document.addEventListener('click',async e=>{
- const b=e.target.closest('#tt-add-photo');if(!b)return;
- if(owner&&await identity()){picker('gallery');return;}
+// Both galleries use exactly the same owner-verified upload and draft workflow.
+async function verifiedGalleryOwner(){
+ if(!db)return null;
+ const user=await identity().catch(()=>null);
+ if(!user||user.app_metadata?.role!=='portfolio_owner')return null;
+ const ok=await db.rpc('is_portfolio_owner').then(r=>r.data===true&&!r.error).catch(()=>false);
+ return ok?user:null;
+}
+async function requireGalleryOwner(){
+ const user=await verifiedGalleryOwner();
+ if(!user||current!==user.id){fail('Owner authorization required. Sign in again before modifying photos.')}
+ return user;
+}
+function galleryAccessNotice(message='Owner authorization is required to add or modify portfolio photos.'){
+ if($('#pt-owner-access-notice[open]'))return;
+ const m=modal('Restricted portfolio access');m.d.id='pt-owner-access-notice';m.d.setAttribute('aria-label','Restricted portfolio access');
+ m.main.append(element('p',message),element('p','This gallery is open for viewing. Uploading, altering, deleting, or bypassing protected portfolio controls without permission is prohibited. Do not misuse personal information or protected images for impersonation, fraud, or other unlawful purposes.'));
+ const law=element('div',null,'pt-legal-notice');
+ for(const [name,description,url] of [
+  ['RA 10175, Section 4(a)(1) and (3)','Cybercrime Prevention Act of 2012: unauthorized access and unlawful interference with computer data.','https://lawphil.net/statutes/repacts/ra2012/ra_10175_2012.html'],
+  ['RA 10173, Sections 25 and 29','Data Privacy Act of 2012: unlawful processing of personal information and unauthorized entry into protected data systems, when applicable.','https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html'],
+  ['RA 8293, Sections 172.1(k) and 177, as amended','Intellectual Property Code: protection of qualifying photographic works and the rights holder’s exclusive rights, subject to legal exceptions.','https://lawphil.net/statutes/repacts/ra1997/ra_8293_1997.html']
+ ]){
+  const line=element('p'),link=element('a',name);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:#dceeff!important;-webkit-text-fill-color:#dceeff!important;text-decoration:underline;font-weight:700';
+  line.append(link,document.createTextNode(' — '+description));law.append(line);
+ }
+ m.main.append(law,element('p','Applicable violations may be reported to the proper authorities and pursued through lawful remedies. Ordinary lawful viewing and statutory exceptions are not prohibited.'));
+ if(db)m.main.append(button('Owner sign in',()=>{m.d.close();galleryOwnerSignIn()}));
+ m.main.append(button('Close',()=>m.d.close()));
+}
+function galleryOwnerSignIn(){
  const m=modal('Owner sign in'),email=field(m.main,'Email','','email'),password=field(m.main,'Password','','password');
- m.main.append(button('Sign in',()=>m.run(async()=>{
-  await result(db.auth.signInWithPassword({email:email.value.trim(),password:password.value}));
-  const ok=await result(db.rpc('is_portfolio_owner'));if(!ok)fail('Owner access required.');
-  m.d.close();setTimeout(()=>picker('gallery'),500);
+ email.required=true;password.required=true;password.autocomplete='current-password';email.autocomplete='username';
+ m.main.append(element('p','Only the verified portfolio owner has permission to manage photographs.'),button('Sign in',()=>m.run(async()=>{
+  if(!email.reportValidity()||!password.reportValidity())return;
+  let data;
+  try{data=await result(db.auth.signInWithPassword({email:email.value.trim(),password:password.value}));}finally{password.value='';}
+  await sync(data?.session);
+  const user=await verifiedGalleryOwner();
+  if(m.d.open)m.d.close();
+  if(!user||current!==user.id||!owner){galleryAccessNotice('Access denied. This account does not have verified portfolio owner permissions.');return;}
+  picker('gallery');
  })));
-});
+}
+let galleryUploadChecking=false;
+async function requestGalleryUpload(){
+ if(galleryUploadChecking||$('#pt-owner-access-notice[open]')||document.querySelector('dialog.pt-photo-editor[open]'))return;
+ galleryUploadChecking=true;
+ try{
+  const user=await verifiedGalleryOwner();
+  if(!user){galleryAccessNotice(db?'Access restricted. Sign in with the authorized owner account to upload or modify photos.':'Owner verification is unavailable. Photo management stays locked.');return;}
+  if(!owner||current!==user.id)await sync({user});
+  if(!owner||current!==user.id){galleryAccessNotice('Owner verification is incomplete. Please sign in again.');return;}
+  picker('gallery');
+ }catch{galleryAccessNotice('Owner verification is unavailable. Photo management stays locked.')}
+ finally{galleryUploadChecking=false}
+}
+document.addEventListener('click',e=>{if(e.target.closest('#tt-add-photo')){void requestGalleryUpload()}});
+if(new URLSearchParams(location.search).get('gallery-upload')==='1'&&$('#tt-add-photo')){
+ const url=new URL(location.href);url.searchParams.delete('gallery-upload');history.replaceState(null,'',url.pathname+url.search+url.hash);
+ setTimeout(()=>{$('#tt-open-full-album')?.click();void requestGalleryUpload()},0);
+}
+if(!db)return;
 if(!$('#dashboard')){
  const rows=db.from('portfolio_edits').select('target,value').eq('page',page);
  Promise.all([rows,window.portfolioReady]).then(([{data}])=>{
