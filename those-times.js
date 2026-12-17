@@ -74,6 +74,46 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
 
 `
  document.head.append(style)
+ // Public All is the only entrance to the independent editorial album.
+ // The existing inline gallery and its individual filters remain in place.
+ let albumHost,albumFrame,previousOverflow=''
+ function openSecondaryAlbum(){
+   if(ownerView||albumHost?.open)return
+   if(!albumHost){
+     const css=document.createElement('style')
+     css.textContent=`html body #tt-secondary-album{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;width:min(1360px,calc(100vw - 52px))!important;height:min(880px,calc(100dvh - 48px))!important;max-width:none!important;max-height:none!important;border:1px solid #ffffffbb!important;border-radius:23px!important;background:#f8f6f1!important;box-shadow:0 30px 100px #0c182d66!important;overflow:hidden!important;box-sizing:border-box!important}
+html body #tt-secondary-album:not([open]){display:none!important}
+html body #tt-secondary-album[open]{display:block!important;animation:tt-secondary-in .4s cubic-bezier(.16,1,.3,1)}
+html body #tt-secondary-album::backdrop{background:rgba(26,35,43,.53)!important;backdrop-filter:blur(14px) saturate(.72)!important}
+html body #tt-secondary-album iframe{display:block!important;width:100%!important;height:100%!important;max-width:none!important;border:0!important;margin:0!important}
+@keyframes tt-secondary-in{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:none}}
+@media(max-width:900px){html body #tt-secondary-album{width:calc(100vw - 32px)!important;height:calc(100dvh - 32px)!important;border-radius:17px!important}}
+@media(max-width:620px){html body #tt-secondary-album{width:100vw!important;height:100dvh!important;border:0!important;border-radius:0!important}}
+@media(prefers-reduced-motion:reduce){html body #tt-secondary-album[open]{animation:none}}`
+     document.head.append(css)
+     albumHost=document.createElement('dialog')
+     albumHost.id='tt-secondary-album'
+     albumHost.setAttribute('aria-label','Those Times photo album')
+     albumFrame=document.createElement('iframe')
+     albumFrame.title='Those Times interactive photo album'
+     albumHost.append(albumFrame)
+     document.body.append(albumHost)
+     albumHost.addEventListener('click',e=>{if(e.target===albumHost)albumHost.close()})
+     albumHost.addEventListener('close',()=>{
+       albumFrame.removeAttribute('src')
+       document.body.style.overflow=previousOverflow
+       el('filters')?.querySelector('[data-secondary-album]')?.focus({preventScroll:true})
+     })
+     window.addEventListener('message',e=>{
+       if(e.origin===location.origin&&e.source===albumFrame.contentWindow&&e.data?.type==='edcarsky-album-close'&&albumHost.open)albumHost.close()
+     })
+   }
+   previousOverflow=document.body.style.overflow
+   document.body.style.overflow='hidden'
+   albumHost.showModal()
+   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-secondary'
+ }
+
  let all=[], list=[], tag='', index=0, start=0, generation=0
  const label=row=>[row.privateBlob?'Private Google Photos preview':'',row.caption,row.position,row.company,row.place,row.taken].filter(Boolean).join(' · ')||'Edcar in Riyadh'
  const clear=node=>{
@@ -212,7 +252,25 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
        b.setAttribute('aria-description',b.title)
      }
      b.setAttribute('aria-pressed',String(name===tag))
+     if(!ownerView&&!name){
+       b.dataset.secondaryAlbum=''
+       b.setAttribute('aria-haspopup','dialog')
+       b.title='Open the full photo album'
+     }
      b.onclick=()=>{
+       if(!ownerView&&!name){
+         // Preserve the existing All filter/reset behavior, but do not reshuffle
+         // an already-unfiltered inline gallery merely for opening the popup.
+         if(tag){
+           tag='';filtered=true
+           const url=new URL(location.href)
+           url.searchParams.delete('memory');url.hash='those-times'
+           history.replaceState(null,'',url)
+           setBatches();filters();render()
+         }
+         openSecondaryAlbum()
+         return
+       }
        filtered=true
        tag=name
        if(!ownerView){
