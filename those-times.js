@@ -81,10 +81,10 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    if(ownerView||albumHost?.open)return
    if(!albumHost){
      const css=document.createElement('style')
-     css.textContent=`html body #tt-secondary-album{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;width:min(1360px,calc(100vw - 52px))!important;height:min(880px,calc(100dvh - 48px))!important;max-width:none!important;max-height:none!important;border:1px solid #ffffffbb!important;border-radius:23px!important;background:#f8f6f1!important;box-shadow:0 30px 100px #0c182d66!important;overflow:hidden!important;box-sizing:border-box!important}
+     css.textContent=`html body #tt-secondary-album{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;width:min(1360px,calc(100vw - 52px))!important;height:min(880px,calc(100dvh - 48px))!important;max-width:none!important;max-height:none!important;border:1px solid #ffffffbb!important;border-radius:23px!important;background:#f4f8fc!important;box-shadow:0 30px 100px #0c182d66!important;overflow:hidden!important;box-sizing:border-box!important}
 html body #tt-secondary-album:not([open]){display:none!important}
 html body #tt-secondary-album[open]{display:block!important;animation:tt-secondary-in .4s cubic-bezier(.16,1,.3,1)}
-html body #tt-secondary-album::backdrop{background:rgba(26,35,43,.53)!important;backdrop-filter:blur(14px) saturate(.72)!important}
+html body #tt-secondary-album::backdrop{background:rgba(15,36,59,.57)!important;backdrop-filter:blur(14px) saturate(.72)!important}
 html body #tt-secondary-album iframe{display:block!important;width:100%!important;height:100%!important;max-width:none!important;border:0!important;margin:0!important}
 @keyframes tt-secondary-in{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:none}}
 @media(max-width:900px){html body #tt-secondary-album{width:calc(100vw - 32px)!important;height:calc(100dvh - 32px)!important;border-radius:17px!important}}
@@ -111,7 +111,7 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
    previousOverflow=document.body.style.overflow
    document.body.style.overflow='hidden'
    albumHost.showModal()
-   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-secondary'
+   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-blue-filters'
  }
 
  let all=[], list=[], tag='', index=0, start=0, generation=0
