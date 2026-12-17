@@ -138,13 +138,59 @@ header.backdrop-header{background:#173a59}
  .filter-list.expanded{max-height:80px}
 }
 
+
+/* Alternate collage spreads. Photo order is stable until Refresh + Shuffle. */
+@media(min-width:621px){
+ .wall:not(.empty):not(.few)[data-layout="right"]{grid-template-columns:minmax(0,1.75fr) minmax(0,.94fr)}
+ .wall:not(.empty):not(.few)[data-layout="right"] .cover{grid-column:2;grid-row:1}
+ .wall:not(.empty):not(.few)[data-layout="right"] .mosaic{grid-column:1;grid-row:1}
+ .wall:not(.empty):not(.few)[data-layout="right"] .tile:nth-child(1){grid-row:auto;grid-column:span 2}
+ .wall.few:not([data-count="1"])[data-layout="right"] .cover{grid-column:2;grid-row:1}
+ .wall.few:not([data-count="1"])[data-layout="right"] .mosaic{grid-column:1;grid-row:1}
+ .wall:not(.empty):not(.few)[data-layout="panorama"]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.02fr) minmax(0,1fr)}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .cover{grid-column:1;grid-row:1}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .mosaic{grid-column:1;grid-row:2;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .tile:nth-child(1){grid-row:auto;grid-column:span 2}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .cover-caption{left:20px;right:20px;bottom:12px}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .cover-caption strong{font-size:clamp(20px,2.3vw,32px);margin:3px 0}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .cover img{object-position:center 40%}
+ .wall:not(.empty):not(.few)[data-layout="grid"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));justify-items:stretch}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .mosaic{display:contents}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover,.wall:not(.empty):not(.few)[data-layout="grid"] .tile{height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .tile:nth-child(1){grid-row:auto}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption{left:10px;right:10px;bottom:8px}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption strong{font:600 clamp(12px,1.35vw,19px)/1.15 Inter,system-ui,sans-serif;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption small{display:none}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption .date{font-size:9px;letter-spacing:.04em}
+}
+@media(min-width:621px) and (max-width:900px){
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .mosaic{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .wall:not(.empty):not(.few)[data-layout="right"] .cover{aspect-ratio:1.25;min-height:200px;max-height:320px}
+ .wall:not(.empty):not(.few)[data-layout="right"] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(100px,1fr)}
+ .wall:not(.empty):not(.few)[data-layout="right"] .tile:nth-child(1){grid-row:auto;grid-column:span 2;aspect-ratio:2.35}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .cover{aspect-ratio:2.05;min-height:160px;max-height:235px}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .cover-caption strong{font-size:clamp(21px,6vw,27px)}
+ .wall:not(.empty):not(.few)[data-layout="panorama"] .tile:nth-child(1){grid-row:auto;grid-column:span 2;aspect-ratio:2}
+ .wall:not(.empty):not(.few)[data-layout="grid"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(100px,auto);gap:5px}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .mosaic{display:contents}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover,.wall:not(.empty):not(.few)[data-layout="grid"] .tile{min-height:100px;max-height:none;aspect-ratio:.9}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .tile:nth-child(1){grid-row:auto}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption{left:6px;right:6px;bottom:6px}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption strong{font:600 11px/1.15 Inter,system-ui,sans-serif;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption .date{font-size:8px;letter-spacing:0}
+ .wall:not(.empty):not(.few)[data-layout="grid"] .cover-caption small{display:none}
+ .wall.few:not([data-count="1"])[data-layout="right"] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wall.few:not([data-count="1"])[data-layout="right"] .cover{aspect-ratio:2;min-height:165px}
+}
 </style>
 </head>
 <body>
 <header class="backdrop-header"><a class="brand" href="index.html#those-times"><img src="assets/edcar-profile.webp" alt=""><span>edcarSky™<small>Professional portfolio</small></span></a><a href="index.html#those-times">Back to portfolio</a></header>
 <main class="underlay"><div class="eyebrow">06 / Those times · When in Riyadh, KSA</div><h1>Those times.</h1><p>The years that shaped my professional journey, 2005–2020. Discover the places, experiences and memories of those years.</p><div class="underlay-filter" id="outsideFilters"><button type="button" id="openAll">All photographs</button><button type="button" data-tag="MediVisa">#MediVisa</button><button type="button" data-tag="Riyadh">#Riyadh</button><button type="button" data-tag="Office">#Office</button><button type="button" data-year="2017">2017</button></div><div class="underlay-strip" id="outsidePhotos"></div><p class="underlay-note">Interactive design preview. The original live portfolio gallery is unchanged.</p></main>
 <dialog id="album" aria-labelledby="albumTitle">
- <div class="album-head"><div class="album-head-left"><img src="assets/edcar-profile.webp" alt=""><div><h2 class="album-title" id="albumTitle">Those times.</h2><p class="album-subtitle">RIYADH, SAUDI ARABIA · 2005–2020</p></div></div><div class="album-head-right"><div class="collection-count"><strong id="totalPhotos">18 photographs</strong><span id="collectionLabel">Personal archive</span></div><button class="refresh-icon" id="refreshAlbum" type="button" aria-label="Refresh photographs" title="Refresh photographs"><span aria-hidden="true">↻</span></button><button class="close" id="closeAlbum" type="button" aria-label="Close album">×</button></div></div>
+ <div class="album-head"><div class="album-head-left"><img src="assets/edcar-profile.webp" alt=""><div><h2 class="album-title" id="albumTitle">Those times.</h2><p class="album-subtitle">RIYADH, SAUDI ARABIA · 2005–2020</p></div></div><div class="album-head-right"><div class="collection-count"><strong id="totalPhotos">18 photographs</strong><span id="collectionLabel">Personal archive</span></div><button class="refresh-icon" id="refreshAlbum" type="button" aria-label="Refresh and shuffle photographs" title="Refresh and shuffle photographs"><span aria-hidden="true">↻</span></button><button class="close" id="closeAlbum" type="button" aria-label="Close album">×</button></div></div>
  <div class="album-scroll" id="albumScroll">
  <div class="album-main">
  <div class="spread-line"><strong id="albumContext">All memories</strong><span id="spreadRange" role="status">Loading archive…</span></div>
@@ -186,6 +232,25 @@ const matchYear=(r,y)=>catalog?.match?catalog.match(r,y):yearOf(r)===y;
 const normTag=t=>String(t||'').toLowerCase();
 const hasTag=(r,t)=>!t||(r.tags||[]).some(x=>normTag(x)===normTag(t));
 const yearsFor=r=>yearOf(r);
+const layouts=['left','right','panorama','grid'];
+let shuffleRanks=null,layoutBase=0;
+const eligible=()=>all.filter(r=>year?matchYear(r,year):hasTag(r,tag));
+function shuffleCollection(previousFirst,previousLayout){
+ const ordered=all.slice();
+ for(let i=ordered.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
+ const matching=ordered.map((r,i)=>({r,i})).filter(({r})=>year?matchYear(r,year):hasTag(r,tag));
+ if(matching.length>1&&matching[0].r.id===previousFirst){
+  const a=matching[0].i,b=matching[1].i;[ordered[a],ordered[b]]=[ordered[b],ordered[a]];
+ }
+ shuffleRanks=new Map(ordered.map((r,i)=>[r.id,i]));
+ const previous=Math.max(0,layouts.indexOf(previousLayout));
+ layoutBase=matching.length>=9?(previous+1+Math.floor(Math.random()*(layouts.length-1)))%layouts.length:previous===1?0:1;
+}
+function spreadLayout(count){
+ if(count<2)return 'left';
+ const choice=(layoutBase+page)%layouts.length;
+ return count<9?(choice%2?'right':'left'):layouts[choice];
+}
 const sortRows=rows=>{
  // Interleave years so an unfiltered spread represents different periods.
  const buckets=new Map();
@@ -219,7 +284,7 @@ function filters(){
  if(tag)t.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function setFilter(y='',t=''){year=y;tag=y?'':t;page=0;filters();render();}
-function currentList(){return sortRows(all.filter(r=>year?matchYear(r,year):hasTag(r,tag)))}
+function currentList(){const rows=eligible();return shuffleRanks?rows.sort((a,b)=>(shuffleRanks.get(a.id)??Number.MAX_SAFE_INTEGER)-(shuffleRanks.get(b.id)??Number.MAX_SAFE_INTEGER)):sortRows(rows)}
 async function getPhoto(row,size){
  if(row.photo)return {url:row.photo,owned:false};
  if(!db)throw Error('Photograph unavailable');
@@ -256,7 +321,7 @@ function render(){
  for(const id of ['prevPage','edgePrev'])$(id).disabled=page===0;
  for(const id of ['nextPage','edgeNext'])$(id).disabled=page>=pages-1;
  const wall=$('wall');wall.classList.toggle('empty',!rows.length);
- wall.dataset.count=String(rows.length);
+ wall.dataset.count=String(rows.length);wall.dataset.layout=spreadLayout(rows.length);
  wall.classList.toggle('few',rows.length>0&&rows.length<=8);
  wall.style.setProperty('--small-cols',rows.length<=3?'1':'2');
  wall.style.setProperty('--mobile-small-cols',rows.length<=2?'1':'2');
@@ -321,8 +386,8 @@ async function fetchRows(archive){
 const sourceCache=[[],[]];let hydrating=false;
 async function hydrate(refresh=false){
  if(hydrating)return;
- hydrating=true;const btn=$('refreshAlbum');btn.disabled=true;btn.setAttribute('aria-busy','true');
- $('sourceStatus').textContent=refresh?'Refreshing published photographs…':'Loading published photographs…';
+ hydrating=true;const previousFirst=filtered[page*12]?.id,previousLayout=$('wall').dataset.layout;const btn=$('refreshAlbum');btn.disabled=true;btn.setAttribute('aria-busy','true');
+ $('sourceStatus').textContent=refresh?'Refreshing and shuffling photographs…':'Loading published photographs…';
  try{
  const results=await Promise.allSettled([fetchRows(true),fetchRows(false)]);
  results.forEach((r,i)=>{if(r.status==='fulfilled')sourceCache[i]=r.value;});
@@ -334,7 +399,7 @@ async function hydrate(refresh=false){
  for(const y of years){const b=makeFilter(y,false,()=>{},'Open album for '+y);b.dataset.year=y;outside.append(b)}
  const tags=[...new Set(all.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b));
  for(const t of tags){const b=makeFilter('#'+t,false,()=>{},'Open album for '+t);b.dataset.tag=t;outside.append(b)}
- if(refresh)page=0;
+ if(refresh){shuffleCollection(previousFirst,previousLayout);page=0;}
  if(viewer.hidden){filters();render();}
  }catch{$('sourceStatus').textContent='Published sources unavailable. Please refresh again.';}
  finally{hydrating=false;btn.disabled=false;btn.setAttribute('aria-busy','false');}
