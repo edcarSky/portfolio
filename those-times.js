@@ -7,8 +7,44 @@
  // Mount the controls with their script so cached portfolio pages also work.
  if(!grid||!dialog)return
  if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button" aria-label="Previous batch"><span aria-hidden="true">‹</span> Back</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button" aria-label="Next batch">Next <span aria-hidden="true">›</span></button></div>`)
+ // Keep batch rails beside the gallery without covering any photo tiles.
+ const railFrame=document.createElement('div')
+ railFrame.id='tt-gallery-rail-frame'
+ const railButton=(direction,label,arrow)=>{
+   const button=document.createElement('button')
+   button.type='button'
+   button.className='tt-edge-nav tt-edge-'+direction
+   button.id='tt-edge-'+direction
+   button.setAttribute('aria-label',label)
+   button.setAttribute('aria-controls','tt-grid')
+   button.title=label
+   button.disabled=true
+   const icon=document.createElement('span')
+   icon.setAttribute('aria-hidden','true')
+   icon.textContent=arrow
+   button.append(icon)
+   return button
+ }
+ const railBack=railButton('back','Previous photo batch','‹')
+ const railNext=railButton('next','Next photo batch','›')
+ grid.before(railFrame)
+ railFrame.append(railBack,grid,railNext)
  const style=document.createElement('style')
- style.textContent=`#those-times #tt-grid{max-width:100%;border-radius:9px;overflow:hidden}
+ style.textContent=`#those-times #tt-gallery-rail-frame{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+#those-times #tt-gallery-rail-frame.tt-paged{--tt-rail:44px;display:grid;grid-template-columns:var(--tt-rail) minmax(0,1fr) var(--tt-rail);margin-inline:-12px}
+#those-times #tt-gallery-rail-frame #tt-grid{width:100%;min-width:0}
+html body #those-times #tt-gallery-rail-frame .tt-edge-nav{display:none!important}
+html body #those-times #tt-gallery-rail-frame.tt-paged .tt-edge-nav{display:flex!important;align-items:center!important;justify-content:center!important;align-self:stretch!important;min-height:44px;min-width:44px;width:100%;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#17354b!important;-webkit-text-fill-color:#17354b!important;box-shadow:none!important;opacity:1!important;cursor:pointer;touch-action:manipulation;transition:background .2s,box-shadow .2s,border-color .2s}
+html body #those-times #tt-gallery-rail-frame .tt-edge-nav span{display:grid;place-items:center;width:100%;font:600 35px/1 system-ui,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
+html body #those-times #tt-gallery-rail-frame.tt-paged .tt-edge-nav:not(:disabled):is(:hover,:focus-visible,:active){background:rgba(255,255,255,.69)!important;border-color:rgba(79,108,129,.30)!important;box-shadow:0 5px 20px rgba(27,57,80,.22)!important}
+html body #those-times #tt-gallery-rail-frame .tt-edge-nav:not(:disabled):is(:hover,:focus-visible,:active) span{opacity:1}
+html body #those-times #tt-gallery-rail-frame .tt-edge-nav:disabled{visibility:hidden;pointer-events:none;cursor:default}
+html body #those-times #tt-gallery-rail-frame .tt-edge-nav:focus-visible{outline:2px solid #315d79!important;outline-offset:-3px}
+@media(min-width:1320px){#those-times #tt-gallery-rail-frame.tt-paged{--tt-rail:clamp(44px,calc((100vw - 1180px)/2 - 22px),88px);margin-inline:calc(-1 * var(--tt-rail))}}
+@media(max-width:767px){#those-times #tt-gallery-rail-frame.tt-paged{margin-inline:-12px;--tt-rail:44px}}
+@media(hover:none),(pointer:coarse){html body #those-times #tt-gallery-rail-frame .tt-edge-nav:not(:disabled) span{opacity:.65}html body #those-times #tt-gallery-rail-frame .tt-edge-nav:not(:disabled):active span{opacity:1}}
+@media(prefers-reduced-motion:reduce){html body #those-times #tt-gallery-rail-frame .tt-edge-nav,html body #those-times #tt-gallery-rail-frame .tt-edge-nav span{transition:none}}
+#those-times #tt-grid{max-width:100%;border-radius:9px;overflow:hidden}
 #those-times #tt-grid[data-count="1"]{max-width:420px;margin-inline:auto}
 #those-times #tt-grid[data-count="2"]{max-width:840px;margin-inline:auto}
 #those-times #tt-grid{display:grid;grid-auto-rows:auto;grid-auto-flow:row;grid-template-columns:repeat(var(--groups,1),minmax(0,1fr));gap:4px;margin-inline:auto}
@@ -121,6 +157,9 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
    el('page').textContent=batches.length?'Batch '+(batch+1)+' of '+batches.length:'No matching photos'
    el('back').disabled=batch===0
    el('more').disabled=batch+1>=batches.length
+   railFrame.classList.toggle('tt-paged',batches.length>1)
+   railBack.disabled=el('back').disabled
+   railNext.disabled=el('more').disabled
  }
  const years=Array.from({length:16},(_,i)=>String(2005+i))
  const yearOf=r=>String(r.taken||'').match(/\b(?:200[5-9]|201\d|2020)\b/)?.[0]||''
@@ -308,6 +347,9 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  }
  el('back').onclick=()=>{if(batch>0){batch--;updateControls();return render()}}
  el('more').onclick=()=>{if(batch+1<batches.length){batch++;updateControls();return render()}}
+ railBack.onclick=()=>{if(!railBack.disabled)return el('back').onclick()}
+ railNext.onclick=()=>{if(!railNext.disabled)return el('more').onclick()}
+
  window.showPublishedMemories=(ids,year)=>{
    latestIds=new Set(ids)
    tag=''
