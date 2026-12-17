@@ -7,6 +7,20 @@
  // Mount the controls with their script so cached portfolio pages also work.
  if(!grid||!dialog)return
  if(!el('pages'))grid.insertAdjacentHTML('afterend',`<div id="tt-pages" hidden><button id="tt-back" class="tt-refresh" type="button" aria-label="Previous batch"><span aria-hidden="true">‹</span> Back</button><span id="tt-page" role="status"></span><button id="tt-more" class="tt-refresh" type="button" aria-label="Next batch">Next <span aria-hidden="true">›</span></button></div>`)
+ // Provide a second, explicit entry point to the existing public album.
+ if(!ownerView&&!el('open-full-album')){
+   const a=document.createElement('a')
+   a.id='tt-open-full-album'
+   a.href='those-times-album-preview.html'
+   a.textContent='To see full gallery, click here.'
+   a.setAttribute('aria-haspopup','dialog')
+   a.addEventListener('click',e=>{
+     if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+     e.preventDefault();openSecondaryAlbum(a)
+   })
+   el('pages').classList.add('tt-public-pagination')
+   el('pages').append(a)
+ }
  // Keep batch rails beside the gallery without covering any photo tiles.
  const railFrame=document.createElement('div')
  railFrame.id='tt-gallery-rail-frame'
@@ -59,6 +73,11 @@ html body #those-times #tt-pages button.tt-refresh{display:flex;align-items:cent
 #those-times #tt-pages button span{font-size:20px;line-height:1}
 #those-times #tt-page{white-space:nowrap;text-align:center;font:500 12px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 @media(max-width:767px){#those-times #tt-pages:not([hidden]){max-width:320px;width:100%;margin:12px auto 24px;gap:6px}html body #those-times #tt-pages button.tt-refresh{padding:6px 5px!important}#those-times #tt-page{font-size:11px}#those-times .tt-grid{min-width:0}}
+#those-times #tt-pages.tt-public-pagination:not([hidden]){max-width:680px;grid-template-columns:minmax(0,136px) auto minmax(0,136px) minmax(0,1fr);width:100%;column-gap:8px}
+html body #those-times #tt-open-full-album{display:inline-flex!important;align-items:center;justify-self:start;margin-left:8px;min-height:44px;color:#184d75!important;-webkit-text-fill-color:#184d75!important;background:transparent!important;border:0!important;font:600 13px/1.35 system-ui,sans-serif!important;text-decoration:underline!important;text-underline-offset:3px;text-wrap:balance}
+html body #those-times #tt-open-full-album:hover{color:#0f3556!important;-webkit-text-fill-color:#0f3556!important;text-decoration-thickness:2px!important}
+html body #those-times #tt-open-full-album:focus-visible{outline:2px solid #315d79;outline-offset:3px;border-radius:3px}
+@media(max-width:767px){#those-times #tt-pages.tt-public-pagination:not([hidden]){max-width:360px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}html body #those-times #tt-open-full-album{grid-column:1/-1;justify-self:center;margin:0;text-align:center;min-height:44px}}
 #those-times #tt-pages button:disabled{opacity:.55;cursor:default}
 #those-times #tt-years{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;flex:0 0 100%;min-width:0;margin:4px 0 0}
 html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!important;border-radius:6px!important;min-height:34px;font-variant-numeric:tabular-nums!important}
@@ -76,9 +95,10 @@ html body #those-times #tt-filters #tt-years button.tt-refresh{padding:6px 0!imp
  document.head.append(style)
  // Public All is the only entrance to the independent editorial album.
  // The existing inline gallery and its individual filters remain in place.
- let albumHost,albumFrame,previousOverflow=''
- function openSecondaryAlbum(){
+ let albumHost,albumFrame,albumTrigger,previousOverflow=''
+ function openSecondaryAlbum(trigger){
    if(ownerView||albumHost?.open)return
+   albumTrigger=trigger||el('filters')?.querySelector('[data-secondary-album]')
    if(!albumHost){
      const css=document.createElement('style')
      css.textContent=`html body #tt-secondary-album{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;width:min(1360px,calc(100vw - 52px))!important;height:min(880px,calc(100dvh - 48px))!important;max-width:none!important;max-height:none!important;border:1px solid #ffffffbb!important;border-radius:23px!important;background:#f4f8fc!important;box-shadow:0 30px 100px #0c182d66!important;overflow:hidden!important;box-sizing:border-box!important}
@@ -101,8 +121,8 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
      albumHost.addEventListener('click',e=>{if(e.target===albumHost)albumHost.close()})
      albumHost.addEventListener('close',()=>{
        albumFrame.removeAttribute('src')
-       document.body.style.overflow=previousOverflow
-       el('filters')?.querySelector('[data-secondary-album]')?.focus({preventScroll:true})
+       document.body.style.overflow=previousOverflow;
+       (albumTrigger?.isConnected?albumTrigger:el('filters')?.querySelector('[data-secondary-album]'))?.focus({preventScroll:true})
      })
      window.addEventListener('message',e=>{
        if(e.origin===location.origin&&e.source===albumFrame.contentWindow&&e.data?.type==='edcarsky-album-close'&&albumHost.open)albumHost.close()
