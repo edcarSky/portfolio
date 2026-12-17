@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Those Times · Album Preview | edcarSky™</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light;--ink:#26333a;--quiet:#68777a;--paper:#f8f6f1;--edge:#e2ded4;--accent:#526d6f;--serif:"Iowan Old Style","Palatino Linotype",Baskerville,Georgia,serif;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:#e9e8e1;color:var(--ink)}button,a{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #a48451;outline-offset:3px}button{border:0}a{color:inherit}body:has(dialog[open]){overflow:hidden}header.backdrop-header{height:76px;background:#25343d;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1230px)/2));color:white;gap:18px}.brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:20px;text-decoration:none}.brand img{width:43px;height:43px;object-fit:cover;border-radius:50%;border:1px solid #fff8}.brand small{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:400;white-space:nowrap;margin-top:2px}.backdrop-header>a:last-child{font-size:13px;text-decoration:none;white-space:nowrap}.underlay{max-width:1240px;padding:50px 30px;margin:auto}.underlay h1{font:500 clamp(40px,7vw,80px)/.95 var(--serif);letter-spacing:-.045em;margin:12px 0 20px}.underlay p{color:#4c5b61;max-width:640px;line-height:1.6}.underlay .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--quiet)}.underlay-filter{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 14px}.underlay-filter button{background:#fff9;border:1px solid #c7c9c1;border-radius:6px;color:var(--ink);padding:9px 14px;font-size:13px}.underlay-filter button:first-child{background:#344e56;color:white;border-color:#344e56}.underlay-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.underlay-strip img{width:100%;height:170px;object-fit:cover}.underlay-strip button{padding:0;background:none}.underlay-note{font-size:12px;margin-top:16px}
+#album{margin:auto;padding:0;width:min(1360px,calc(100vw - 52px));height:min(880px,calc(100dvh - 48px));max-width:none;max-height:none;border:1px solid #ffffffbb;border-radius:23px;background:var(--paper);color:var(--ink);box-shadow:0 30px 100px #0c182d66;overflow:hidden;isolation:isolate}
+#album:not([open]){display:none}#album[open]{display:flex;flex-direction:column;animation:album-in .46s cubic-bezier(.16,1,.3,1)}
+#album::backdrop{background:rgba(26,35,43,.53);backdrop-filter:blur(14px) saturate(.72);animation:backdrop-in .35s ease}
+@keyframes album-in{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:none}}@keyframes backdrop-in{from{opacity:0}to{opacity:1}}@keyframes reveal{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:none}}
+.album-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 31px 17px;border-bottom:1px solid var(--edge);flex:0 0 auto;background:linear-gradient(105deg,#f9f7f3,#f4f1e9)}.album-head-left{display:flex;align-items:center;gap:17px;min-width:0}.album-head-left img{width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid #d1c8b9}.album-title{margin:0;font:500 clamp(34px,4.1vw,56px)/.91 var(--serif);letter-spacing:-.045em}.album-subtitle{margin:6px 0 0;font-size:12px;color:#607075;letter-spacing:.045em}.album-head-right{display:flex;gap:16px;align-items:center}.collection-count{font-size:12px;font-weight:500;text-align:right;white-space:nowrap;color:#657472;line-height:1.5}.collection-count strong{display:block;font-weight:600;font-size:16px;color:#263b42}.close{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:#34484d;background:transparent;border:1px solid #d5d7ce;font-size:29px;font-weight:300;line-height:1;transition:background .2s,border .2s}.close:hover,.close:active{background:#263b42;color:#fff;border-color:#263b42}.album-scroll{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#bdbdb3 transparent;overscroll-behavior:contain}.album-main{padding:21px 31px 15px;display:flex;flex-direction:column;min-height:100%}.spread-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.spread-line strong{font:500 21px/1.1 var(--serif)}.spread-line span{color:#67777a;font-size:12px;text-align:right}.wall{position:relative;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.75fr);gap:7px;min-height:310px;flex:1;touch-action:pan-y}.cover,.tile{position:relative;display:block;margin:0;padding:0;width:100%;min-width:0;min-height:0;overflow:hidden;background:#d7d8d1;text-align:left;isolation:isolate;border-radius:3px;box-shadow:0 1px 5px #172c3510;animation:reveal .45s both;animation-delay:var(--delay,0ms)}.cover{min-height:320px;aspect-ratio:0.91;max-height:460px;align-self:stretch}.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#0e171f14 48%,#152127b5 77%,#131d23e0);pointer-events:none;z-index:1}.photo-frame img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:brightness(.99) contrast(1.025);transition:transform .65s cubic-bezier(.2,.75,.2,1),filter .5s,opacity .3s;opacity:0}.photo-frame img.loaded{opacity:1}.photo-frame:not(:disabled):hover img,.photo-frame:not(:disabled):focus-visible img{transform:scale(1.045);filter:brightness(1.04) contrast(1.02)}.cover-caption{position:absolute;z-index:2;left:25px;right:24px;bottom:22px;color:white}.cover-caption .date{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:2px;display:block;color:#f4eee0}.cover-caption strong{font:500 clamp(25px,3vw,42px)/1.02 var(--serif);letter-spacing:-.02em;display:block;margin:8px 0;overflow-wrap:anywhere}.cover-caption small{display:block;color:#efeeea;font-size:12px;line-height:1.45;max-width:280px}.mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(96px,1fr));gap:7px;min-height:0}.tile:nth-child(1){grid-row:span 2}.tile{min-height:96px;aspect-ratio:auto}.tile .tile-cap{position:absolute;inset:auto 0 0;z-index:1;padding:26px 10px 9px;background:linear-gradient(transparent,#172126ba);color:white;opacity:0;transform:translateY(3px);font-size:10px;line-height:1.35;transition:opacity .2s,transform .2s;pointer-events:none}.tile .tile-cap strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile:hover .tile-cap,.tile:focus-visible .tile-cap{opacity:1;transform:none}.tile .stamp{position:absolute;z-index:1;top:7px;left:7px;padding:4px 6px;color:#f8f6f0;background:#17252ee0;border-radius:3px;line-height:1;font-size:10px;font-weight:500;letter-spacing:.02em;pointer-events:none}.photo-error{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#52656b;font-size:11px;padding:8px}.wall.empty{display:grid;place-items:center;min-height:260px;text-align:center;background:#eeece4;border:1px dashed #cac7be;padding:26px}.wall.empty .cover,.wall.empty .mosaic{display:none}.empty-msg{display:none}.wall.empty .empty-msg{display:block;max-width:320px;color:#52656b}.empty-msg strong{display:block;font:500 26px/1.2 var(--serif);color:var(--ink);margin-bottom:8px}.page-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px}.page-control .count{color:#647174;font-size:12px;line-height:1.45}.page-control button{height:40px;padding:0 14px;border:1px solid #d9d7cd;border-radius:9px;color:#34484d;background:#fff8;font-size:12px;font-weight:600;transition:background .2s,color .2s,box-shadow .2s}.page-control button:not(:disabled):hover{background:#34484d;color:white;box-shadow:0 4px 10px #263b4230}.page-control button:disabled{opacity:.32}.page-nav{display:flex;align-items:center;gap:9px}.page-nav span{font-size:12px;color:#5d6e73;white-space:nowrap}.album-filters{padding:13px 31px 17px;background:#efede6;border-top:1px solid var(--edge);flex:0 0 auto;display:grid;gap:9px}.filter-line{display:grid;grid-template-columns:71px minmax(0,1fr);align-items:center;gap:10px}.filter-label{font-weight:600;color:#506366;font-size:11px;white-space:nowrap}.filter-list{display:flex;gap:5px;overflow:auto;padding:3px 2px 5px;scrollbar-width:thin;scrollbar-color:#c0c4bb transparent;overscroll-behavior-inline:contain}.filter-list button{min-height:35px;flex:0 0 auto;padding:6px 11px;border:1px solid #d9d7ce;background:#fbf9f4;color:#3d5154;border-radius:7px;font-size:12px;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s;line-height:1.2}.filter-list button:hover{border-color:#829a94;background:#fff;transform:translateY(-1px)}.filter-list button[aria-pressed=true]{background:#394f53;color:white;border-color:#394f53}.filter-list button[aria-disabled=true]{opacity:.5}.filter-list button:focus-visible{outline-offset:-2px}.filter-list.years button{padding-inline:9px}.filter-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-left:81px}.filter-actions button{padding:0 2px;background:transparent;color:#52676a;font-size:11px;text-decoration:underline;text-underline-offset:3px}.filter-actions .status{font-size:11px;color:#68777a;margin-right:auto;line-height:1.3}
+.edge-nav{position:absolute;z-index:4;top:0;bottom:0;width:38px;background:transparent;color:#fff;border:0;border-radius:5px;font-size:34px;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .2s,box-shadow .2s;text-shadow:0 1px 8px #0b1828;pointer-events:none}.edge-prev{left:-12px}.edge-next{right:-12px}.wall:hover .edge-nav:not(:disabled),.edge-nav:focus-visible:not(:disabled){opacity:1;pointer-events:auto}.edge-nav:not(:disabled):hover{background:#25343d70;box-shadow:0 8px 22px #15242d38}.edge-nav:disabled{display:none}
+.viewer{position:absolute;z-index:10;inset:0;background:#172126f5;color:white;display:flex;flex-direction:column;animation:backdrop-in .22s;box-sizing:border-box}.viewer[hidden]{display:none}.viewer-top{display:flex;align-items:center;justify-content:space-between;padding:13px 20px}.viewer-top strong{font:500 18px var(--serif)}.viewer-top .close{color:white;border-color:#ffffff55}.viewer-image{flex:1;min-height:0;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:8px;padding:0 16px}.viewer-image img{display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;opacity:0;transition:opacity .28s}.viewer-image img.loaded{opacity:1}.viewer-image button{color:white;background:#ffffff12;border:1px solid #ffffff30;width:44px;height:44px;border-radius:50%;font-size:28px}.viewer-image button:hover{background:#ffffff30}.viewer-image button:disabled{opacity:.2}.viewer-meta{padding:15px 24px 21px;text-align:center;line-height:1.45}.viewer-meta strong{font:500 24px var(--serif);display:block}.viewer-meta span{font-size:12px;color:#e4ddd1;display:block;margin-top:5px}.viewer-meta .viewer-index{font-size:11px;color:#b3c0be}.viewer-load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#d7ded7;font-size:13px;pointer-events:none}
+@media(min-width:1100px){.album-main{min-height:100%}.wall{min-height:350px}.mosaic{max-height:460px}.cover{aspect-ratio:auto}.album-head{padding-top:23px;padding-bottom:20px}}
+@media(max-width:900px){#album{width:calc(100vw - 32px);height:calc(100dvh - 32px);border-radius:17px}.album-head,.album-main,.album-filters{padding-left:20px;padding-right:20px}.wall{grid-template-columns:minmax(0,.92fr) minmax(0,1.42fr);min-height:310px}.mosaic{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(74px,1fr))}.tile{min-height:74px}.cover{max-height:none}.album-title{font-size:39px}}
+@media(max-width:620px){header.backdrop-header{padding:0 15px}.brand{font-size:17px}.brand img{width:35px;height:35px}.underlay{padding:32px 17px}.underlay-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.underlay-strip img{height:115px}#album{inset:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0;margin:0}.album-head{padding:max(14px,env(safe-area-inset-top)) 15px 13px;gap:8px}.album-head-left{gap:10px}.album-head-left img{width:36px;height:36px}.album-title{font-size:36px}.album-subtitle{font-size:10px;margin-top:4px}.album-head-right{gap:8px}.collection-count{display:none}.close{width:42px;height:42px;font-size:27px}.album-main{padding:15px 12px 14px;min-height:0}.spread-line strong{font-size:18px}.spread-line span{font-size:10px}.wall{display:flex;flex-direction:column;min-height:0;gap:6px}.cover{aspect-ratio:1.55;min-height:210px;max-height:300px}.cover-caption{left:17px;bottom:14px;right:17px}.cover-caption .date{font-size:10px}.cover-caption strong{font-size:27px;margin:4px 0}.cover-caption small{font-size:11px}.mosaic{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(86px,1fr);grid-template-rows:none;gap:5px}.tile{aspect-ratio:1.1;min-height:86px}.tile:nth-child(1){grid-row:span 2;aspect-ratio:auto}.tile .stamp{font-size:9px;top:5px;left:5px}.tile .tile-cap{display:none}.page-control{margin-top:10px;gap:10px}.page-control .count{font-size:11px}.page-nav{gap:5px}.page-nav button{height:44px;padding:0 11px}.page-nav span{font-size:11px}.album-filters{padding:8px 12px max(10px,env(safe-area-inset-bottom));gap:5px}.filter-line{grid-template-columns:56px minmax(0,1fr);gap:4px}.filter-label{font-size:10px}.filter-list button,.filter-list.years button{min-height:44px;padding:5px 10px;font-size:11px}.filter-actions{margin-left:60px;gap:8px}.filter-actions .status{font-size:10px}.filter-actions button{font-size:10px;min-height:27px;white-space:nowrap}.edge-nav{width:34px;height:62px;top:calc(50% - 31px);bottom:auto;opacity:.78;background:#1e333b55;pointer-events:auto;border-radius:7px;font-size:29px}.edge-prev{left:1px}.edge-next{right:1px}.viewer-image{grid-template-columns:37px minmax(0,1fr) 37px;padding:0 5px;gap:5px}.viewer-image button{width:36px;height:40px}.viewer-meta strong{font-size:21px}.viewer-meta{padding-bottom:max(17px,env(safe-area-inset-bottom))}}
+@media(hover:none){.tile .tile-cap{opacity:1;transform:none}.photo-frame:hover img{transform:none}.edge-nav:not(:disabled){opacity:.8;pointer-events:auto;background:#263b4245}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="backdrop-header"><a class="brand" href="index.html#those-times"><img src="assets/edcar-profile.webp" alt=""><span>edcarSky™<small>Professional portfolio</small></span></a><a href="index.html#those-times">Back to portfolio</a></header>
+<main class="underlay"><div class="eyebrow">06 / Those times · When in Riyadh, KSA</div><h1>Those times.</h1><p>The years that shaped my professional journey, 2005–2020. Discover the places, experiences and memories of those years.</p><div class="underlay-filter" id="outsideFilters"><button type="button" id="openAll">All photographs</button><button type="button" data-tag="MediVisa">#MediVisa</button><button type="button" data-tag="Riyadh">#Riyadh</button><button type="button" data-tag="Office">#Office</button><button type="button" data-year="2017">2017</button></div><div class="underlay-strip" id="outsidePhotos"></div><p class="underlay-note">Interactive design preview. The original live portfolio gallery is unchanged.</p></main>
+<dialog id="album" aria-labelledby="albumTitle">
+ <div class="album-head"><div class="album-head-left"><img src="assets/edcar-profile.webp" alt=""><div><h2 class="album-title" id="albumTitle">Those times.</h2><p class="album-subtitle">RIYADH, SAUDI ARABIA · 2005–2020</p></div></div><div class="album-head-right"><div class="collection-count"><strong id="totalPhotos">18 photographs</strong><span id="collectionLabel">Personal archive</span></div><button class="close" id="closeAlbum" type="button" aria-label="Close album">×</button></div></div>
+ <div class="album-scroll" id="albumScroll">
+ <div class="album-main">
+ <div class="spread-line"><strong id="albumContext">All memories</strong><span id="spreadRange" role="status">Loading archive…</span></div>
+ <div class="wall" id="wall">
+  <div class="empty-msg"><strong>No photographs here yet.</strong>Choose another year or category.</div>
+  <button type="button" class="cover photo-frame" id="coverPhoto"><img alt=""><div class="cover-caption"><span class="date" id="coverDate"></span><strong id="coverTitle"></strong><small id="coverLocation"></small></div></button>
+  <div class="mosaic" id="mosaic"></div>
+  <button type="button" class="edge-nav edge-prev" id="edgePrev" aria-label="Previous photo spread">‹</button>
+  <button type="button" class="edge-nav edge-next" id="edgeNext" aria-label="Next photo spread">›</button>
+ </div>
+ <div class="page-control"><span id="rangeStatus" class="count">Loading photographs…</span><div class="page-nav"><button type="button" id="prevPage" aria-label="Previous batch">‹ Back</button><span id="pageStatus">Spread 1</span><button type="button" id="nextPage" aria-label="Next batch">Next ›</button></div></div>
+ </div></div>
+ <footer class="album-filters">
+  <div class="filter-line"><span class="filter-label">Year</span><div class="filter-list years" id="yearFilters" role="group" aria-label="Filter by year"></div></div>
+  <div class="filter-line"><span class="filter-label">Hashtags</span><div class="filter-list" id="tagFilters" role="group" aria-label="Filter by hashtag"></div></div>
+  <div class="filter-actions"><span class="status" id="sourceStatus" role="status">Loading published portfolio photographs…</span><button type="button" id="resetFilters">Reset filters</button></div>
+ </footer>
+ <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+  <div class="viewer-top"><strong>Photo preview</strong><button class="close" id="closeViewer" aria-label="Close photo preview" type="button">×</button></div>
+  <div class="viewer-image" id="viewerImage"><div class="viewer-load" id="viewerLoad">Loading photograph…</div><button id="viewerPrev" type="button" aria-label="Previous photograph">‹</button><img id="viewerPhoto" alt=""><button id="viewerNext" type="button" aria-label="Next photograph">›</button></div>
+  <div class="viewer-meta"><strong id="viewerTitle"></strong><span id="viewerDetails"></span><span id="viewerIndex" class="viewer-index"></span></div>
+ </div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="those-times-catalog.js?v=2"></script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),album=$('album'),viewer=$('viewer');
+const catalog=window.ThoseTimesCatalog, fallback=(catalog?.memories||[]).slice(), years=Array.from({length:16},(_,i)=>String(2005+i));
+const cfg=window.PORTFOLIO_CONFIG;
+const db=cfg&&window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'tt-album-preview-public'}});
+let all=fallback.slice(),filtered=[],page=0,year='',tag='',renderEpoch=0,viewEpoch=0,viewIndex=0,currentFocus=null,openedOnce=false,sourceLabel='Archive preview',gestureStart=null,lastSwipe=0,assetUrls=new Set(),viewerUrl='';
+const yearOf=r=>String(r.taken||'').match(/\b(?:200[5-9]|201\d|2020)\b/)?.[0]||'';
+const dateFor=r=>r.taken||'Date unconfirmed';
+const label=r=>r.caption||'Riyadh memory';
+const detail=r=>[r.company,r.place].filter(Boolean).join(' · ')||'Riyadh, Saudi Arabia';
+const matchYear=(r,y)=>catalog?.match?catalog.match(r,y):yearOf(r)===y;
+const normTag=t=>String(t||'').toLowerCase();
+const hasTag=(r,t)=>!t||(r.tags||[]).some(x=>normTag(x)===normTag(t));
+const yearsFor=r=>yearOf(r);
+const sortRows=rows=>{
+ // Interleave years so an unfiltered spread represents different periods.
+ const buckets=new Map();
+ for(const r of rows){const y=yearsFor(r)||'Unknown';if(!buckets.has(y))buckets.set(y,[]);buckets.get(y).push(r)}
+ const ordered=[...buckets].sort((a,b)=>b[0].localeCompare(a[0]));
+ const result=[];
+ let added=true;
+ while(added){added=false;for(const [,arr] of ordered)if(arr.length){result.push(arr.shift());added=true}}
+ const chosen=result.findIndex(r=>/portrait|mirror|at my desk/i.test(label(r)));
+ if(chosen>0)result.unshift(result.splice(chosen,1)[0]);
+ return result;
+};
+function makeFilter(text,pressed,fn,title,disabled=false){
+ const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(pressed));
+ if(title)b.title=title;
+ if(disabled)b.setAttribute('aria-disabled','true');
+ b.addEventListener('click',fn);return b;
+}
+function filters(){
+ const tags=[...new Set(all.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b));
+ const y=$('yearFilters'),t=$('tagFilters');y.replaceChildren();t.replaceChildren();
+ y.append(makeFilter('All years',!year,()=>setFilter('',tag),'All dates'));
+ for(const v of years){const n=all.filter(r=>matchYear(r,v)&&hasTag(r,tag)).length;
+   y.append(makeFilter(v,year===v,()=>setFilter(v,tag),v+' · '+n+' photographs',!n))}
+ t.append(makeFilter('All tags',!tag,()=>setFilter(year,''),'All categories'));
+ for(const v of tags){const n=all.filter(r=>(!year||matchYear(r,year))&&hasTag(r,v)).length;
+   t.append(makeFilter('#'+v,normTag(v)===normTag(tag),()=>setFilter(year,v),n+' photographs',!n))}
+ // Keep active filters within reach when a new category is selected.
+ if(year)y.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(tag)t.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function setFilter(y='',t=''){year=y;tag=t;page=0;filters();render();}
+function currentList(){return sortRows(all.filter(r=>(!year||matchYear(r,year))&&hasTag(r,tag)))}
+async function getPhoto(row,size){
+ if(row.photo)return {url:row.photo,owned:false};
+ if(!db)throw Error('Photograph unavailable');
+ let data,error;
+ if(row.archive_copy){
+   const result=await db.from('riyadh_archive').select('webp').eq('id',row.id).single();
+   if(result.error||!result.data?.webp)throw Error('Photo unavailable');
+   const bytes=Uint8Array.from(atob(result.data.webp),c=>c.charCodeAt(0));data=new Blob([bytes],{type:'image/webp'});
+ }else{({data,error}=await db.storage.from('riyadh-memories').download(row.id+'/'+size+'.webp'));if(error||!data)throw Error('Photo unavailable')}
+ return {url:URL.createObjectURL(data),owned:true};
+}
+function releaseUrls(){for(const u of assetUrls)URL.revokeObjectURL(u);assetUrls.clear();}
+async function loadImg(img,row,run,frame){
+ try{
+  const v=await getPhoto(row,'thumb');
+  if(run!==renderEpoch){if(v.owned)URL.revokeObjectURL(v.url);return}
+  if(v.owned)assetUrls.add(v.url);
+  img.src=v.url;await img.decode();
+  if(run===renderEpoch)img.classList.add('loaded');
+ }catch{
+  if(run!==renderEpoch)return;
+  const error=document.createElement('span');error.className='photo-error';error.textContent='Photo unavailable';frame.append(error);
+ }
+}
+function render(){
+ const epoch=++renderEpoch;releaseUrls();
+ filtered=currentList();const pages=Math.max(1,Math.ceil(filtered.length/12));page=Math.min(page,pages-1);
+ const start=page*12,rows=filtered.slice(start,start+12),title=[year||'All memories',tag?'#'+tag:''].filter(Boolean).join(' · ');
+ $('albumContext').textContent=title;
+ $('totalPhotos').textContent=all.length.toLocaleString()+' photographs';$('collectionLabel').textContent=sourceLabel;
+ $('spreadRange').textContent=rows.length?(start+1)+'–'+(start+rows.length)+' of '+filtered.length:'0 photographs';
+ $('rangeStatus').textContent=rows.length?(year?year+' · ':'')+(tag?'#'+tag+' · ':'')+filtered.length+' matching photographs':'No photographs match these filters.';
+ $('pageStatus').textContent='Spread '+(page+1)+' of '+pages;
+ for(const id of ['prevPage','edgePrev'])$(id).disabled=page===0;
+ for(const id of ['nextPage','edgeNext'])$(id).disabled=page>=pages-1;
+ $('wall').classList.toggle('empty',!rows.length);
+ const mosaic=$('mosaic');mosaic.replaceChildren();
+ const cover=$('coverPhoto');cover.querySelectorAll('.photo-error').forEach(x=>x.remove());
+ const coverImg=cover.querySelector('img');coverImg.removeAttribute('src');coverImg.classList.remove('loaded');
+ if(!rows.length)return;
+ const first=rows[0];coverImg.alt=label(first);$('coverDate').textContent=dateFor(first);$('coverTitle').textContent=label(first);$('coverLocation').textContent=detail(first);
+ cover.setAttribute('aria-label','Open photograph: '+label(first));cover.onclick=()=>openViewer(start);loadImg(coverImg,first,epoch,cover);
+ for(let i=1;i<rows.length;i++){
+   const row=rows[i],b=document.createElement('button'),img=new Image(),stamp=document.createElement('span'),caption=document.createElement('span'),s=document.createElement('strong');
+   b.type='button';b.className='tile photo-frame';b.style.setProperty('--delay',(i*29)+'ms');
+   b.setAttribute('aria-label','Open photograph: '+label(row));img.alt=label(row);img.decoding='async';
+   stamp.className='stamp';stamp.textContent=yearOf(row)||'Undated';
+   caption.className='tile-cap';s.textContent=label(row);caption.append(s,document.createTextNode(detail(row)));
+   b.append(img,stamp,caption);b.onclick=()=>openViewer(start+i);mosaic.append(b);loadImg(img,row,epoch,b);
+ }
+}
+function nav(delta){const newPage=page+delta;if(newPage<0||newPage>=Math.ceil(filtered.length/12))return;page=newPage;render();$('albumScroll').scrollTo({top:0,behavior:'smooth'});}
+function openViewer(i){
+ if(Date.now()-lastSwipe<270)return;
+ if(i<0||i>=filtered.length)return;
+ if(viewer.hidden){currentFocus=document.activeElement;viewer.hidden=false;$('closeViewer').focus();}
+ viewIndex=i;showViewer();
+}
+async function showViewer(){
+ const run=++viewEpoch,row=filtered[viewIndex];if(!row)return;
+ if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=''}
+ const img=$('viewerPhoto');img.classList.remove('loaded');img.removeAttribute('src');img.alt=label(row);
+ $('viewerTitle').textContent=label(row);$('viewerDetails').textContent=[dateFor(row),detail(row)].join(' · ');$('viewerIndex').textContent=(viewIndex+1)+' / '+filtered.length;
+ $('viewerPrev').disabled=viewIndex<=0;$('viewerNext').disabled=viewIndex+1>=filtered.length;$('viewerLoad').hidden=false;$('viewerLoad').textContent='Loading photograph…';
+ try{const v=await getPhoto(row,'photo');if(run!==viewEpoch||viewer.hidden){if(v.owned)URL.revokeObjectURL(v.url);return}
+ if(v.owned)viewerUrl=v.url;img.src=v.url;await img.decode();if(run===viewEpoch){img.classList.add('loaded');$('viewerLoad').hidden=true}}
+ catch{if(run===viewEpoch)$('viewerLoad').textContent='Photograph unavailable. Return to album and try another photo.'}
+}
+function closeViewer(){if(viewer.hidden)return;viewer.hidden=true;viewEpoch++;if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=''}$('viewerPhoto').removeAttribute('src');if(currentFocus?.isConnected)currentFocus.focus({preventScroll:true});}
+function viewNav(d){const i=viewIndex+d;if(i>=0&&i<filtered.length){viewIndex=i;showViewer();}}
+function openAlbum(y='',t=''){if(!album.open)album.showModal();openedOnce=true;setFilter(y,t);}
+$('openAll').onclick=()=>openAlbum();$('closeAlbum').onclick=()=>album.close();
+$('resetFilters').onclick=()=>setFilter();$('prevPage').onclick=$('edgePrev').onclick=()=>nav(-1);$('nextPage').onclick=$('edgeNext').onclick=()=>nav(1);
+$('closeViewer').onclick=closeViewer;$('viewerPrev').onclick=()=>viewNav(-1);$('viewerNext').onclick=()=>viewNav(1);
+album.addEventListener('click',e=>{if(e.target===album)album.close()});
+album.addEventListener('cancel',e=>{if(!viewer.hidden){e.preventDefault();closeViewer()}});
+album.addEventListener('close',()=>{closeViewer();});
+album.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.target.closest('.filter-list'))return;e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;viewer.hidden?nav(dir):viewNav(dir)});
+function addSwipe(node,fn){node.addEventListener('touchstart',e=>{gestureStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});node.addEventListener('touchend',e=>{if(!gestureStart)return;const x=e.changedTouches[0].clientX-gestureStart.x,y=e.changedTouches[0].clientY-gestureStart.y;gestureStart=null;if(Math.abs(x)>56&&Math.abs(x)>Math.abs(y)*1.4){lastSwipe=Date.now();fn(x>0?-1:1)}},{passive:true});}
+addSwipe($('wall'),nav);addSwipe($('viewerImage'),viewNav);
+$('outsideFilters').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.year)openAlbum(b.dataset.year,'');else if(b?.dataset.tag)openAlbum('',b.dataset.tag)});
+for(const p of fallback.slice(12,18)){const b=document.createElement('button'),img=new Image();b.type='button';b.setAttribute('aria-label','Open photo album');img.src=p.photo;img.alt=label(p);b.append(img);b.onclick=()=>openAlbum();$('outsidePhotos').append(b)}
+async function fetchRows(archive){
+ if(!db)throw Error('Gallery unavailable');
+ let rows=[];
+ for(let i=0;;i+=500){
+  const {data,error}=await db.from('riyadh_memories').select('id,archive_copy,caption,tags,taken,place,company,position,created_at').eq('published',true).eq('solo_reviewed',true).eq('archive_copy',archive).order('created_at',{ascending:false}).order('id').range(i,i+499);
+  if(error)throw error;rows.push(...data);if(data.length<500)break;
+ }
+ return catalog?.normalize?rows.map(catalog.normalize):rows;
+}
+async function hydrate(){
+ try{
+ const results=await Promise.allSettled([fetchRows(true),fetchRows(false)]);
+ const live=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+ const seen=new Set();all=[...live,...fallback].filter(r=>!seen.has(r.id)&&seen.add(r.id));
+ sourceLabel=live.length?'Published memories':'Archive preview';
+ $('sourceStatus').textContent=results.some(r=>r.status==='rejected')?'Some sources unavailable · '+all.length+' photographs shown.':'Published collection · '+all.length+' photographs';
+ // Expand the background's filtering links; every year and hashtag opens this album.
+ const outside=$('outsideFilters'),inside=outside.querySelectorAll('button:not(#openAll)');inside.forEach(b=>b.remove());
+ for(const y of years){const b=makeFilter(y,false,()=>{},'Open album for '+y);b.dataset.year=y;outside.append(b)}
+ const tags=[...new Set(all.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b));
+ for(const t of tags){const b=makeFilter('#'+t,false,()=>{},'Open album for '+t);b.dataset.tag=t;outside.append(b)}
+ if(viewer.hidden){filters();render();}
+ }catch{$('sourceStatus').textContent='Archive preview only. Published sources unavailable.';}
+}
+openAlbum();
+hydrate();
+})();
+</script>
+</body></html>
