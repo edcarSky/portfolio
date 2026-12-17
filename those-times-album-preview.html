@@ -184,7 +184,59 @@ header.backdrop-header{background:#173a59}
  .wall.few:not([data-count="1"])[data-layout="right"] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}
  .wall.few:not([data-count="1"])[data-layout="right"] .cover{aspect-ratio:2;min-height:165px}
 }
-.filter-actions #addAlbumPhoto{padding:4px 9px;min-height:28px;border:1px solid #9db8d1;border-radius:6px;background:#f9fcff;color:#174e7b;font-weight:700;text-decoration:none;white-space:nowrap}.filter-actions #addAlbumPhoto:hover{background:#214f79;color:white;border-color:#214f79}@media(max-width:620px){.filter-actions #addAlbumPhoto{min-height:35px;padding:5px 10px}}</style>
+.filter-actions #addAlbumPhoto{padding:4px 9px;min-height:28px;border:1px solid #9db8d1;border-radius:6px;background:#f9fcff;color:#174e7b;font-weight:700;text-decoration:none;white-space:nowrap}.filter-actions #addAlbumPhoto:hover{background:#214f79;color:white;border-color:#214f79}@media(max-width:620px){.filter-actions #addAlbumPhoto{min-height:35px;padding:5px 10px}}
+/* Mobile fitted spread: all twelve photographs, no gallery scrolling. */
+@media (max-width:620px), (hover:none) and (pointer:coarse) and (max-height:620px){
+ #album{inset:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh;margin:0;border:0;border-radius:0}
+ .album-embedded #album{height:100%;max-height:100%}
+ .album-head{padding:6px 10px;gap:6px;flex:none}
+ .album-head-left{gap:7px}.album-head-left img{width:30px;height:30px}
+ .album-title{font-size:clamp(23px,6vw,30px)}.album-subtitle{font-size:8px;margin-top:3px}
+ .album-head-right{gap:5px}.collection-count{display:none}
+ .album-head .close,.album-head .refresh-icon{width:36px;height:36px;font-size:23px}
+ #albumScroll{overflow:hidden;min-height:0;flex:1 1 0}
+ .album-main{height:100%;min-height:0;max-height:100%;padding:6px 8px;overflow:hidden}
+ .spread-line{flex:none;margin:0 0 5px;gap:5px}.spread-line strong{font-size:16px;min-width:0;overflow-wrap:anywhere}.spread-line span{font-size:10px;flex:none}
+ #wall:not(.empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;flex:1 1 0;min-height:0;max-height:none;overflow:hidden;justify-items:stretch}
+ #wall:not(.empty) .mosaic{display:contents}
+ #wall:not(.empty) .cover,#wall:not(.empty) .tile{grid-column:auto;grid-row:auto;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+ #wall:not(.empty) .cover{grid-column:span 2;grid-row:span 2}
+ #wall[data-count="1"] .cover{grid-column:1/-1;grid-row:1/-1}
+ #wall.few:not([data-count="1"]){grid-template-rows:repeat(3,minmax(0,1fr))}
+ #wall.empty{flex:1 1 0;min-height:0}
+ #wall .cover-caption{left:7px;right:7px;bottom:6px}
+ #wall .cover-caption strong{font:500 clamp(12px,4vw,20px)/1.1 var(--serif);margin:3px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #wall .cover-caption small{display:block;font-size:9px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #wall .cover-caption .date{font-size:8px;letter-spacing:.04em}
+ #wall .tile .stamp{font-size:8px;top:3px;left:3px;padding:3px}
+ #wall .tile-cap{display:none}
+ .page-control{flex:none;min-height:0;margin-top:4px;gap:4px;flex-wrap:nowrap}
+ .page-control .count,.page-nav span{font-size:9px}.page-nav{gap:4px;flex:none}.page-nav button{height:30px;padding:0 8px;font-size:10px}
+ .album-filters{position:relative;flex:none;padding:4px 8px max(5px,env(safe-area-inset-bottom));gap:2px}
+ .filter-line{grid-template-columns:46px minmax(0,1fr);gap:3px}.filter-label{font-size:9px}
+ .filter-list{padding:2px 0;gap:4px;min-width:0}
+ .filter-list button,.filter-list.years button{min-height:30px;padding:3px 7px;font-size:10px}
+ .filter-actions{padding:0;margin:0;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+ .filter-actions .status{flex:1 0 100%;font-size:9px;line-height:1.1}
+ .filter-actions button{min-height:26px;font-size:10px}
+ .filter-actions #addAlbumPhoto{min-height:28px;padding:3px 8px}
+ .filter-list.expanded{position:absolute;z-index:8;bottom:100%;left:8px;right:8px;max-height:35dvh;padding:8px;background:#e8f1fa;border:1px solid #b8cde1;border-radius:8px;box-shadow:0 4px 20px #173c6340}
+ .edge-nav{width:27px;height:40px;top:calc(50% - 20px);bottom:auto;font-size:23px}
+ .viewer-top{padding:5px 10px}.viewer-meta{padding:6px 10px max(8px,env(safe-area-inset-bottom));max-height:32%;overflow:auto}.viewer-meta strong{font-size:16px}.viewer-meta span{font-size:10px;margin-top:3px}
+}
+@media (orientation:landscape) and (hover:none) and (pointer:coarse) and (max-height:620px){
+ #wall:not(.empty){grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ #wall:not(.empty) .cover{grid-column:auto;grid-row:auto}
+ #wall[data-count="1"] .cover{grid-column:1/-1;grid-row:1/-1}
+ #wall.few:not([data-count="1"]){grid-template-rows:repeat(2,minmax(0,1fr))}
+ .album-head{padding-block:3px}.album-title{font-size:22px}.album-head-left img{width:26px;height:26px}
+ .album-filters{grid-template-columns:1fr 1fr;gap:2px 8px}
+ .filter-actions{grid-column:1/-1;flex-wrap:nowrap;align-items:center}
+ .filter-actions .status{flex:1 1 auto}
+ .filter-list button,.filter-list.years button{min-height:26px}
+ .album-main{padding-block:3px}.page-nav button{height:26px}
+}
+</style>
 </head>
 <body>
 <header class="backdrop-header"><a class="brand" href="index.html#those-times"><img src="assets/edcar-profile.webp" alt=""><span>edcarSky™<small>Professional portfolio</small></span></a><a href="index.html#those-times">Back to portfolio</a></header>
