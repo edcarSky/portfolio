@@ -267,7 +267,7 @@ header.backdrop-header{background:#173a59}
  </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="those-times-catalog.js?v=2"></script>
+<script src="config.js"></script><script src="those-times-catalog.js?v=20261221-details"></script><script src="photo-details.js?v=20261221-details"></script>
 <script>
 (()=>{
 "use strict";
@@ -393,6 +393,14 @@ function render(){
  }
 }
 function nav(delta){const newPage=page+delta;if(newPage<0||newPage>=Math.ceil(filtered.length/12))return;page=newPage;render();$('albumScroll').scrollTo({top:0,behavior:'smooth'});}
+let parentClient;try{parentClient=window.parent.portfolioSupabaseClient}catch{}
+const ownerDb=parentClient||cfg&&window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{detectSessionInUrl:false}});
+let changed=false;
+const actions=window.PhotoDetails.bind(ownerDb,viewer.querySelector('.viewer-meta'),null,()=>$('addAlbumPhoto').click(),item=>{
+ changed=true;
+ if(!viewer.hidden&&filtered[viewIndex]===item)showViewer();
+ if(window.parent!==window)window.parent.postMessage({type:'edcarsky-album-edited'},location.origin);
+});
 function openViewer(i){
  if(Date.now()-lastSwipe<270)return;
  if(i<0||i>=filtered.length)return;
@@ -400,7 +408,7 @@ function openViewer(i){
  viewIndex=i;showViewer();
 }
 async function showViewer(){
- const run=++viewEpoch,row=filtered[viewIndex];if(!row)return;
+ const run=++viewEpoch,row=filtered[viewIndex];if(!row)return;actions(row);
  if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=''}
  const img=$('viewerPhoto');img.classList.remove('loaded');img.removeAttribute('src');img.alt=label(row);
  $('viewerTitle').textContent=label(row);$('viewerDetails').textContent=[dateFor(row),detail(row)].join(' · ');$('viewerIndex').textContent=(viewIndex+1)+' / '+filtered.length;
@@ -409,7 +417,7 @@ async function showViewer(){
  if(v.owned)viewerUrl=v.url;img.src=v.url;await img.decode();if(run===viewEpoch){img.classList.add('loaded');$('viewerLoad').hidden=true}}
  catch{if(run===viewEpoch)$('viewerLoad').textContent='Photograph unavailable. Return to album and try another photo.'}
 }
-function closeViewer(){if(viewer.hidden)return;viewer.hidden=true;for(const n of album.querySelectorAll('.album-head,.album-scroll,.album-filters'))n.inert=false;viewEpoch++;if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=''}$('viewerPhoto').removeAttribute('src');if(currentFocus?.isConnected)currentFocus.focus({preventScroll:true});}
+function closeViewer(){if(viewer.hidden)return;viewer.hidden=true;if(changed){changed=false;filters();render()}for(const n of album.querySelectorAll('.album-head,.album-scroll,.album-filters'))n.inert=false;viewEpoch++;if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=''}$('viewerPhoto').removeAttribute('src');if(currentFocus?.isConnected)currentFocus.focus({preventScroll:true});}
 function viewNav(d){const i=viewIndex+d;if(i>=0&&i<filtered.length){viewIndex=i;showViewer();}}
 function openAlbum(y='',t=''){if(!album.open)album.showModal();openedOnce=true;setFilter(y,t);}
 $('openAll').onclick=()=>openAlbum();$('closeAlbum').onclick=()=>album.close();
@@ -452,8 +460,8 @@ async function hydrate(refresh=false){
  hydrating=true;const previousFirst=filtered[page*12]?.id,previousLayout=$('wall').dataset.layout;const btn=$('refreshAlbum');btn.disabled=true;btn.setAttribute('aria-busy','true');
  $('sourceStatus').textContent=refresh?'Refreshing and shuffling photographs…':'Loading published photographs…';
  try{
- const results=await Promise.allSettled([fetchRows(true),fetchRows(false)]);
- results.forEach((r,i)=>{if(r.status==='fulfilled')sourceCache[i]=r.value;});
+ const results=await Promise.allSettled([fetchRows(true),fetchRows(false),window.PhotoDetails.hydrate(db)]);
+ results.slice(0,2).forEach((r,i)=>{if(r.status==='fulfilled')sourceCache[i]=r.value;});
  const live=sourceCache.flat();
  const seen=new Set();all=[...live,...fallback].filter(r=>!seen.has(r.id)&&seen.add(r.id));
  sourceLabel=live.length?'Published memories':'Archive preview';

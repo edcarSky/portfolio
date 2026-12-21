@@ -32,5 +32,5 @@
      return name&&!/^(?:200[5-9]|201\d|2020|unconfirmed|date unconfirmed|category unconfirmed)$/i.test(name);
    });
  }
- window.ThoseTimesCatalog={farewell,memories,normalize,match,undated,missingCategory};
+ window.ThoseTimesCatalog={farewell,memories,category,normalize,match,undated,missingCategory};
 })();

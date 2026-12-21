@@ -43,6 +43,7 @@
  const railNext=railButton('next','Next photo batch','›')
  grid.before(railFrame)
  railFrame.append(railBack,grid,railNext)
+ if(!ownerView)railFrame.after(el('info'),el('filters'))
  const style=document.createElement('style')
  style.textContent=`#those-times #tt-gallery-rail-frame{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
 #those-times #tt-gallery-rail-frame.tt-paged{--tt-rail:44px;display:grid;grid-template-columns:var(--tt-rail) minmax(0,1fr) var(--tt-rail);margin-inline:-12px}
@@ -126,14 +127,15 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
      })
      window.addEventListener('message',e=>{
        if(e.origin!==location.origin||e.source!==albumFrame.contentWindow||!albumHost.open)return
-       if(e.data?.type==='edcarsky-album-close')albumHost.close()
+       if(e.data?.type==='edcarsky-album-edited')void refresh()
+       else if(e.data?.type==='edcarsky-album-close')albumHost.close()
        else if(e.data?.type==='edcarsky-album-upload')el('add-photo')?.click()
      })
    }
    previousOverflow=document.body.style.overflow
    document.body.style.overflow='hidden'
    albumHost.showModal()
-   albumFrame.src='those-times-album-preview.html?embed=1&v=20261217-owner-add'
+   albumFrame.src='those-times-album-preview.html?embed=1&v=20261221-details'
  }
 
  let all=[], list=[], tag='', index=0, start=0, generation=0
@@ -158,9 +160,22 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
    if(error){img.replaceWith('Photo unavailable. Refresh memories.');return}
    img.src=URL.createObjectURL(data)
  }
+ const actions=!ownerView&&window.PhotoDetails?.bind(window.portfolioSupabaseClient,dialog.querySelector('.tt-controls'),el('full-gallery'),
+   ()=>el('add-photo').click(),item=>{
+     if(dialog.open&&list[index]===item)show(index)
+     filters()
+     for(const img of grid.querySelectorAll('img'))if(img.dataset.id===item.id){
+       img.alt=label(item);img.parentElement.setAttribute('aria-label','Open '+img.alt)
+     }
+     if(tag&&!(years.includes(tag)?match(item,tag):item.tags.includes(tag))){
+       const repaint=()=>{setBatches();render()}
+       if(dialog.open)dialog.addEventListener('close',repaint,{once:true});else repaint()
+     }
+   })
  function show(i){
    index=(i+list.length)%list.length
    const row=list[index]
+   if(actions)actions(row)
    el('caption').textContent=(fallback?'Other Riyadh memories · ':'')+label(row)
    el('count').textContent=(index+1)+' / '+list.length
    clear(preview)
@@ -307,7 +322,7 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
      }
      ;(years.includes(name)?dates:root).append(b)
    }
-   root.append(dates)
+   if(ownerView)root.append(dates);else root.prepend(dates)
  }
  async function render(){
    const run=++painting
@@ -405,7 +420,7 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
    el('pages').hidden=false
    grid.setAttribute('aria-busy','true')
    try{
-     const [uploads,picker]=await Promise.allSettled([fetchRows(true),fetchRows(false)])
+     const [uploads,picker,details]=await Promise.allSettled([fetchRows(true),fetchRows(false),window.PhotoDetails?.hydrate(db)])
 
      const originals=uploads.value||[],imports=picker.value||[]
      if(run!==generation)return
@@ -417,7 +432,7 @@ html body #tt-secondary-album iframe{display:block!important;width:100%!importan
      filters()
      if(focus===true)el('filters').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
      await render()
-     if(run===generation&&(uploads.status==='rejected'||picker.status==='rejected'))el('info').textContent+=' Some sources are unavailable. Try Refresh memories.'
+     if(run===generation&&(uploads.status==='rejected'||picker.status==='rejected'||details.status==='rejected'))el('info').textContent+=' Some sources are unavailable. Try Refresh memories.'
    }catch{
      if(run!==generation)return
      el('info').textContent=list.length?'Unable to refresh. Showing the previous selection. Try Refresh memories.':'Gallery unavailable. Select Refresh memories to retry.'
